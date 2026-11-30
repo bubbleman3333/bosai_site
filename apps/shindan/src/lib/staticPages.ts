@@ -5,7 +5,7 @@ import { allPairs, pairOf } from './pair.ts';
 import { LEGAL_PAGES } from '../data/legal.ts';
 import { DEFAULT_SITE_URL, hasPlaceholders, siteConfigFrom, SITE_NAME } from '../data/site.ts';
 import { OSHIKATSU_JA } from '../quizzes/oshikatsu/ja.ts';
-import { articleJsonLd, buildRobots, buildSitemap, websiteJsonLd, type SitemapEntry } from './seo.ts';
+import { articleJsonLd, buildAdsTxt, buildRobots, buildSitemap, websiteJsonLd, type SitemapEntry } from './seo.ts';
 import { t } from './i18n.ts';
 
 type Alt = { hreflang: string; href: string };
@@ -75,6 +75,9 @@ export function buildStaticPages(
     robots: 'noindex',
     canonical: false,
   });
+
+  // ads.txt は AdSense を使うときだけ
+  if (cfg.adsenseClient) files['ads.txt'] = buildAdsTxt(cfg.adsenseClient);
 
   files['sitemap.xml'] = buildSitemap(sitemap);
   files['robots.txt'] = buildRobots(root);

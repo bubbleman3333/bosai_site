@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { articleJsonLd, buildRobots, buildSitemap } from '../src/lib/seo';
+import { articleJsonLd, buildAdsTxt, buildRobots, buildSitemap } from '../src/lib/seo';
+import { buildStaticPages } from '../src/lib/staticPages';
 import { renderHtml } from '../src/lib/ogp';
 
 describe('seo', () => {
@@ -28,5 +29,18 @@ describe('seo', () => {
     expect(html).toContain('<script type="application/ld+json">');
     expect(html).not.toContain('</script><b>');
     expect(html).toContain('\\u003c/script>');
+  });
+
+  it('ads.txt は AdSense の設定があるときだけ', () => {
+    expect(buildAdsTxt('ca-pub-123')).toBe('google.com, pub-123, DIRECT, f08c47fec0942fa0\n');
+    const tpl = '<html lang="ja"><head><title>x</title><!--SHINDAN_META--></head></html>';
+    expect(buildStaticPages(tpl, 'https://e.test/', {}).files['ads.txt']).toBeUndefined();
+    expect(buildStaticPages(tpl, 'https://e.test/', { VITE_ADSENSE_CLIENT: 'ca-pub-9' }).files['ads.txt']).toContain('pub-9');
+  });
+
+  it('本番 URL で仮の文字が残っていると警告', () => {
+    const tpl = '<html lang="ja"><head><title>x</title><!--SHINDAN_META--></head></html>';
+    expect(buildStaticPages(tpl, 'https://e.test/', {}).warnings.join()).toMatch(/仮の文字/);
+    expect(buildStaticPages(tpl, 'https://e.test/', { VITE_OPERATOR_NAME: 'a', VITE_CONTACT_URL: 'mailto:a@e.test' }).warnings).toEqual([]);
   });
 });

@@ -56,3 +56,9 @@ export function articleJsonLd(o: { headline: string; description: string; url: s
     publisher: { '@type': 'Organization', name: o.publisher },
   };
 }
+
+/** ads.txt（AdSense）。client は ca-pub-XXXX または pub-XXXX */
+export function buildAdsTxt(client: string): string {
+  const pub = client.replace(/^ca-/, '');
+  return `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`;
+}

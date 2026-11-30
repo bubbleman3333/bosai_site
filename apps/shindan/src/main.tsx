@@ -8,6 +8,8 @@ import { OgPreview } from './components/OgPreview';
 import { parseRoute } from './lib/route';
 import { BASE } from './lib/config';
 import { DEFAULT_SLUG, getQuiz } from './quizzes';
+import { setupThirdParty } from './lib/analytics-adapters';
+import { SITE } from './data/site';
 
 const root = document.getElementById('app')!;
 const og = new URLSearchParams(location.search).get('og');
@@ -18,5 +20,7 @@ if (og) {
   const def = getQuiz(r.quiz ?? DEFAULT_SLUG, r.lang ?? 'ja') ?? getQuiz()!;
   render(<OgPreview id={og} def={def} />, root);
 } else {
+  // 計測・広告タグは環境変数があるときだけ読みこむ（既定では外部通信なし）
+  setupThirdParty(SITE);
   render(<App />, root);
 }
