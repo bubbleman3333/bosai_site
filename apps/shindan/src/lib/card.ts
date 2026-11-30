@@ -99,6 +99,17 @@ function drawAnimal(ctx: Ctx, type: ShindanType, image: CanvasImageSource | null
   }
 }
 
+/** 1 行に収まるまでフォントを縮める（下限 min）。収まった（または下限の）サイズを返す */
+function fitFont(ctx: Ctx, text: string, weight: number, size: number, min: number, maxWidth: number, family: string): number {
+  let s = size;
+  font(ctx, weight, s, family);
+  while (s > min && ctx.measureText(text).width > maxWidth) {
+    s -= 2;
+    font(ctx, weight, s, family);
+  }
+  return s;
+}
+
 function fillLines(ctx: Ctx, lines: string[], x: number, y: number, lineHeight: number) {
   lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
 }
@@ -125,11 +136,11 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
     ctx.fillStyle = PURPLE_DEEP;
     ctx.fillText(SITE_NAME, x, 140);
 
-    font(ctx, 700, 80, family);
+    const nameSize = fitFont(ctx, type.name, 700, 80, 56, W - x - 90, family);
     ctx.fillStyle = INK;
     const nameLines = wrapText(measure, type.name, W - x - 90);
-    fillLines(ctx, nameLines, x, 245, 92);
-    const afterName = 245 + (nameLines.length - 1) * 92;
+    fillLines(ctx, nameLines, x, 245, nameSize * 1.15);
+    const afterName = 245 + (nameLines.length - 1) * nameSize * 1.15;
 
     font(ctx, 500, 38, family);
     ctx.fillStyle = INK_SOFT;
@@ -171,7 +182,7 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
   ctx.fillStyle = INK_SOFT;
   ctx.fillText('わたしの推し活タイプは', W / 2, py + 400);
 
-  font(ctx, 700, 86, family);
+  fitFont(ctx, type.name, 700, 86, 60, pw - 80, family);
   ctx.fillStyle = INK;
   const nameLines = wrapText(measure, type.name, pw - 80);
   fillLines(ctx, nameLines, W / 2, py + 500, 96);
@@ -246,19 +257,19 @@ export function drawDefaultOg(
   ctx.fillStyle = INK;
   ctx.fillText(SITE_NAME, W / 2, 250);
   // 12 いきもの
-  const size = 120;
-  const gap = 20;
+  const size = 110;
+  const gap = 24;
   const perRow = 6;
   const rowW = perRow * size + (perRow - 1) * gap;
   images.forEach(({ type, image }, i) => {
     const r = Math.floor(i / perRow);
     const c = i % perRow;
-    drawAnimal(ctx, type, image, (W - rowW) / 2 + c * (size + gap), 290 + r * (size + 10), size, fontFamily);
+    drawAnimal(ctx, type, image, (W - rowW) / 2 + c * (size + gap), 282 + r * (size + 10), size, fontFamily);
   });
   ctx.textAlign = 'center';
   font(ctx, 700, 26, fontFamily);
   ctx.fillStyle = INK_SOFT;
-  ctx.fillText(`12 問・約 1 分・全 12 タイプ　#${HASHTAG}`, W / 2, 565);
+  ctx.fillText(`12 問・約 1 分・全 12 タイプ　#${HASHTAG}`, W / 2, 558);
 }
 
 /** 画像を読み込む。失敗時は null（代替描画に切り替える） */
