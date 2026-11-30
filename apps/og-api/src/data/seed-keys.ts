@@ -1,0 +1,13 @@
+import type { KVStore } from '../core/store/kv';
+import type { KeyRecord } from '../core/store/plans';
+
+/** MVP 用のシードキー（README・ドキュメントに記載。公開キー扱い） */
+export const SEED_KEYS: Array<{ key: string } & KeyRecord> = [
+  { key: 'og_live_free_demo000000000000', id: 'seed-free', plan: 'free', active: true },
+  { key: 'og_live_hobby_demo00000000000', id: 'seed-hobby', plan: 'hobby', active: true },
+  { key: 'og_live_pro_demo0000000000000', id: 'seed-pro', plan: 'pro', active: true },
+];
+
+export async function seedKeys(kv: KVStore): Promise<void> {
+  for (const { key, ...rec } of SEED_KEYS) await kv.put(`key:${key}`, JSON.stringify(rec));
+}
