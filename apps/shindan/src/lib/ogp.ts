@@ -34,6 +34,8 @@ export interface PageMeta {
   alternates?: { hreflang: string; href: string }[];
   /** 構造化データ（JSON-LD） */
   jsonLd?: object;
+  /** false で canonical・og:url を出さない（404 用） */
+  canonical?: boolean;
 }
 
 function metaTags(m: PageMeta): string {
@@ -42,12 +44,12 @@ function metaTags(m: PageMeta): string {
     `<title>${e(m.title)}</title>`,
     `<meta name="description" content="${e(m.description)}" />`,
     ...(m.robots ? [`<meta name="robots" content="${e(m.robots)}" />`] : []),
-    `<link rel="canonical" href="${e(m.url)}" />`,
+    ...(m.canonical === false ? [] : [`<link rel="canonical" href="${e(m.url)}" />`]),
     ...(m.alternates ?? []).map((a) => `<link rel="alternate" hreflang="${e(a.hreflang)}" href="${e(a.href)}" />`),
     `<meta property="og:site_name" content="${e(m.siteName ?? SITE_NAME)}" />`,
     `<meta property="og:title" content="${e(m.title)}" />`,
     `<meta property="og:description" content="${e(m.description)}" />`,
-    `<meta property="og:url" content="${e(m.url)}" />`,
+    ...(m.canonical === false ? [] : [`<meta property="og:url" content="${e(m.url)}" />`]),
     `<meta property="og:image" content="${e(m.image)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
