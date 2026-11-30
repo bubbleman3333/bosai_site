@@ -12,7 +12,7 @@ describe('normalizeMenu', () => {
   });
 
   it('未知の ID を除き、重複を 1 つにする', () => {
-    const m = normalizeMenu({ shop: '', shopEn: '', items: [{ ...base, allergens: ['egg', 'unknown', 'egg', 'wheat'], pictograms: ['pork', 'halal', 'pork'] }] });
+    const m = normalizeMenu({ shop: '', shopEn: '', items: [{ ...base, allergens: ['egg', 'unknown', 'egg', 'wheat'], pictograms: ['pork', 'certified', 'pork'] }] });
     expect(m?.items[0].allergens).toEqual(['wheat', 'egg']); // カタログ順
     expect(m?.items[0].pictograms).toEqual(['pork']);
   });

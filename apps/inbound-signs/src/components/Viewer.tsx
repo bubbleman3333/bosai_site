@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ALLERGEN_IDS, ALLERGENS } from '../data/allergens';
 import { DIET_NOTE_IDS, PICTOGRAMS } from '../data/pictograms';
 import { getRaw, save } from '../lib/storage';
+import { defaultCurrency, formatFx, type Fx, type FxRate } from '../lib/fx';
 import { allergenName, dict, LANGS, pickLang, pictogramName, type Lang } from '../i18n';
 import { decodeMenu } from '../lib/codec';
 import { fill } from '../lib/template';
@@ -26,7 +27,7 @@ function loadMine(): string[] {
   }
 }
 
-function Item({ item, lang, mine }: { item: MenuItem; lang: Lang; mine: string[] }) {
+function Item({ item, lang, mine, rate }: { item: MenuItem; lang: Lang; mine: string[]; rate: FxRate | null }) {
   const v = dict[lang].viewer;
   // 料理名は翻訳しない。en では英語名を主に、他言語ではローマ字と英語名を補助にする
   const primaryEn = lang === 'en' && item.en;
@@ -68,6 +69,11 @@ function Item({ item, lang, mine }: { item: MenuItem; lang: Lang; mine: string[]
           <p class="v-price">
             {priceText(lang, item.price)}
             <small> {v.taxIncluded}</small>
+            {rate && (
+              <span class="v-fx" data-fx={rate.code}>
+                ≈ {formatFx(item.price, rate, lang)}
+              </span>
+            )}
           </p>
         )}
       </div>
@@ -108,6 +114,7 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
   const result = useMemo(() => decodeMenu(payload), [payload]);
   const [lang, setLang] = useState<Lang>(() => initialLang ?? pickLang(navigator.languages ?? [navigator.language]));
   const [mine, setMine] = useState<string[]>(loadMine);
+  const [currency, setCurrency] = useState<string | null>(null);
   const toggleMine = (id: string) =>
     setMine((m) => {
       const next = m.includes(id) ? m.filter((x) => x !== id) : ALLERGEN_IDS.filter((x) => x === id || m.includes(x));
@@ -155,6 +162,8 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
 
   const { menu, part } = result;
   const v = dict[lang].viewer;
+  const fx: Fx | null = menu.fx;
+  const rate = fx ? (fx.rates.find((r) => r.code === currency) ?? fx.rates.find((r) => r.code === defaultCurrency(lang, fx)) ?? null) : null;
   const catTitle = (c: number) => {
     const cat = c >= 0 ? menu.categories[c] : null;
     if (!cat) return { main: lang === 'ja' ? 'その他' : 'Other', sub: '' };
@@ -226,6 +235,22 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
       <p class="v-filter-note">{v.filterNote}</p>
 
       <h2 class="v-title">{v.menuTitle}</h2>
+      {fx && rate && (
+        <div class="v-fx-bar">
+          {fx.rates.length > 1 && (
+            <div class="v-currencies" role="group" aria-label={v.currency}>
+              {fx.rates.map((r) => (
+                <button key={r.code} type="button" aria-pressed={r.code === rate.code} data-currency={r.code} onClick={() => setCurrency(r.code)}>
+                  {r.code}
+                </button>
+              ))}
+            </div>
+          )}
+          <p class="v-fx-note" data-testid="fx-note">
+            {fill(v.fxNote, { date: fx.asOf })}
+          </p>
+        </div>
+      )}
       {usedCats.length > 1 && (
         <nav class="v-jump" aria-label={v.jumpTo}>
           {usedCats.map((c) => (
@@ -248,14 +273,14 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
               )}
             </h3>
             <ul class="v-items">
-              {menu.items.map((it, i) => (it.category === c ? <Item key={i} item={it} lang={lang} mine={mine} /> : null))}
+              {menu.items.map((it, i) => (it.category === c ? <Item key={i} item={it} lang={lang} mine={mine} rate={rate} /> : null))}
             </ul>
           </section>
         ))
       ) : (
         <ul class="v-items">
           {menu.items.map((it, i) => (
-            <Item key={i} item={it} lang={lang} mine={mine} />
+            <Item key={i} item={it} lang={lang} mine={mine} rate={rate} />
           ))}
         </ul>
       )}

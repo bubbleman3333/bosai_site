@@ -212,6 +212,8 @@
     "filterSummary": "Dishes marked with your selected allergens: {count} of {total}",
     "filterNote": "Dishes without a mark may still contain trace amounts. Please check with our staff before ordering.",
     "dietNote": "“Not used” labels do not cover shared cooking utensils or frying oil.",
-    "clearSelection": "Clear"
+    "clearSelection": "Clear",
+    "fxNote": "Approximate amount based on the shop's exchange rate as of {date}. Payment is in Japanese yen.",
+    "currency": "Currency"
   }
 }

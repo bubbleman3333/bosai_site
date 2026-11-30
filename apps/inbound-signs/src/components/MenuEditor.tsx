@@ -16,6 +16,7 @@ import type { StateProps } from '../lib/appTypes';
 import { setPageSize, type Paper } from '../lib/paper';
 import { AllergenDisclaimer } from './Disclaimer';
 import { ItemRow } from './ItemRow';
+import { FxEditor } from './FxEditor';
 import { MenuSheet } from './MenuSheet';
 import { QrPanel } from './QrPanel';
 
@@ -108,6 +109,7 @@ export function MenuEditor({ state, setState }: StateProps) {
   const setMenu = (fn: (m: MenuDoc) => MenuDoc) => setState((s) => ({ ...s, menu: fn(s.menu) }));
   const share = shareMenu(state);
   const [paper, setPaper] = useState<Paper>('A4');
+  const [cleared, setCleared] = useState(0); // 「すべて消す」で入力欄（通貨など）を作り直すため
   useLayoutEffect(() => setPageSize(paper, 'portrait'), [paper]);
 
   const updateItem = (i: number, patch: Partial<MenuItem>) =>
@@ -120,6 +122,7 @@ export function MenuEditor({ state, setState }: StateProps) {
   const clearAll = () => {
     if (window.confirm('入力中のメニュー（品目・カテゴリ・通貨）をすべて消します。店舗情報は残ります。よろしいですか？')) {
       setMenu(() => emptyMenuDoc());
+      setCleared((c) => c + 1);
     }
   };
   const full = menu.items.length >= MAX_ITEMS;
@@ -142,6 +145,7 @@ export function MenuEditor({ state, setState }: StateProps) {
         </div>
 
         <CategoryManager menu={menu} setMenu={setMenu} />
+        <FxEditor key={cleared} fx={menu.fx} onChange={(fx) => setMenu((m) => ({ ...m, fx }))} />
 
         <div class="panel">
           <h2>

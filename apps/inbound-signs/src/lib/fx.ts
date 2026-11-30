@@ -52,3 +52,23 @@ export function normalizeFx(input: unknown): Fx | null {
   }
   return rates.length ? { asOf: o.asOf, rates } : null;
 }
+
+/** 円 → 外貨 */
+export function convert(yen: number, yenPerUnit: number): number {
+  return yen / yenPerUnit;
+}
+
+const INTL_LOCALE: Record<string, string> = { ja: 'ja-JP', en: 'en-US', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ko: 'ko-KR', th: 'th-TH', vi: 'vi-VN' };
+
+/** 「≈ $6.45」の金額部分。小数桁は通貨の既定（KRW・VND は 0 桁） */
+export function formatFx(yen: number, rate: FxRate, lang: string): string {
+  return new Intl.NumberFormat(INTL_LOCALE[lang] ?? 'en-US', { style: 'currency', currency: rate.code }).format(convert(yen, rate.yenPerUnit));
+}
+
+const LANG_CURRENCY: Record<string, CurrencyCode> = { en: 'USD', 'zh-Hans': 'CNY', 'zh-Hant': 'TWD', ko: 'KRW', th: 'THB', vi: 'VND' };
+
+/** 閲覧ページの通貨の初期値。言語に対応する通貨が設定されていなければ先頭 */
+export function defaultCurrency(lang: string, fx: Fx): CurrencyCode {
+  const want = LANG_CURRENCY[lang];
+  return fx.rates.some((r) => r.code === want) ? want : fx.rates[0].code;
+}

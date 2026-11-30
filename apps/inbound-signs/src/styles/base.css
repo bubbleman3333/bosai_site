@@ -400,3 +400,20 @@ select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radi
 .v-hit { margin: 0 0 0.4rem; color: var(--color-danger); font-weight: 700; font-size: 0.92rem; }
 .v-chip--mine { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-primary-ink); }
 .v-diet-note { margin: 0.3rem 0 0; font-size: 0.78rem; color: var(--color-ink-soft); }
+
+/* ---------- 第2弾 F6: 通貨換算 ---------- */
+.fx-editor > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; cursor: pointer; list-style: none; }
+.fx-editor > summary::-webkit-details-marker { display: none; }
+.fx-editor > summary::before { content: '▸'; color: var(--color-primary); }
+.fx-editor[open] > summary::before { content: '▾'; }
+.fx-editor > summary h2 { display: inline; margin: 0; }
+.fx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.4rem 0; }
+.fx-row input { width: 9rem; }
+.fx-date { display: flex; gap: 0.4rem; align-items: center; font-size: 0.85rem; color: var(--color-ink-soft); }
+.fx-date input { width: auto; }
+.v-fx { display: block; font-size: 0.82rem; font-weight: 600; color: var(--color-accent); text-align: right; }
+.v-fx-bar { margin: 0 1rem 0.5rem; }
+.v-currencies { display: flex; gap: 0.3rem; margin-bottom: 0.3rem; }
+.v-currencies button { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-accent); border-radius: 999px; padding: 0.2em 0.8em; min-height: 32px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.v-currencies button[aria-pressed='true'] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-primary-ink); font-weight: 700; }
+.v-fx-note { margin: 0; font-size: 0.8rem; color: var(--color-ink-soft); }
