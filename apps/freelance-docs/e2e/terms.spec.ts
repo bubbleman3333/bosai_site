@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { VALID_TERMS, draftKey, readLs, seed } from './helpers'
 
-const badges = (page: import('@playwright/test').Page) => page.locator('.issues h3')
+const badges = (page: import('@playwright/test').Page) => page.locator('.issues__title')
 
 test('空の状態では必須漏れ7件', async ({ page }) => {
   await seed(page)

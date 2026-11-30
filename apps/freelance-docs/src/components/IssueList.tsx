@@ -14,11 +14,11 @@ export function IssueList({ issues, okText }: { issues: Issue[]; okText: string 
   }
   return (
     <section className="issues no-print" aria-live="polite">
-      <h3>
+      <h2 className="issues__title">
         チェック結果
         <span className={`badge badge--${errors ? 'error' : 'ok'}`}>必須漏れ {errors}件</span>
         <span className={`badge badge--${warnings ? 'warning' : 'ok'}`}>要確認 {warnings}件</span>
-      </h3>
+      </h2>
       {errors === 0 && warnings === 0 && <p className="msg msg--ok">{okText}</p>}
       <ul>
         {issues.map((i, k) => (

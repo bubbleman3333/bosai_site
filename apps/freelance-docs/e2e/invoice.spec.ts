@@ -53,7 +53,7 @@ test('テンプレートを切り替えても6つの記載事項が出る', asyn
     await expect(sheet).toContainText('108円') // 5 税率ごとの消費税額
     await expect(sheet).toContainText('株式会社サンプル 御中') // 6 宛先
   }
-  await expect(page.locator('.issues h3')).toContainText('必須漏れ 0件')
+  await expect(page.locator('.issues__title')).toContainText('必須漏れ 0件')
 })
 
 test('源泉徴収の差引額', async ({ page }) => {

@@ -18,7 +18,7 @@ test('明示書から請求書を作ると内容が引き継がれる', async ({
   await expect(page.locator('#items\\.0\\.description')).toHaveValue('ロゴデザイン一式')
   await expect(page.locator('#items\\.0\\.unitPrice')).toHaveValue('100000')
   await expect(page.locator('#priceMode')).toHaveValue('excluded')
-  await expect(page.locator('.issues h3')).toContainText('必須漏れ 0件')
+  await expect(page.locator('.issues__title')).toContainText('必須漏れ 0件')
 })
 
 test('上書き確認で「やめる」を選ぶと請求書の下書きは変わらない', async ({ page }) => {

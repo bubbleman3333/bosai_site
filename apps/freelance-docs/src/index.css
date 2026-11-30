@@ -410,7 +410,8 @@ input[type='checkbox'] {
   border-radius: var(--radius);
   padding: 12px 16px;
 }
-.issues h3 {
+.issues .issues__title {
+  font-size: 1rem;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

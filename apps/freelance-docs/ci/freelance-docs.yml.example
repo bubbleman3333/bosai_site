@@ -1,0 +1,69 @@
+# GitHub Actions の雛形。使うときは .github/workflows/freelance-docs.yml にコピーする（このリポジトリでは置いていない）。
+# apps/freelance-docs/** の変更で起動し、lint → test（カバレッジ）→ build → E2E を実行する。
+# デプロイのジョブは main への push かつシークレットがあるときだけ動く（既定ではコメントアウト）。
+name: freelance-docs
+
+on:
+  push:
+    paths: ['apps/freelance-docs/**']
+  pull_request:
+    paths: ['apps/freelance-docs/**']
+
+defaults:
+  run:
+    working-directory: apps/freelance-docs
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/freelance-docs/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run build
+      # 印刷の基準画像は日本語フォントに依存する。フォントが違うと差分が出るので Noto CJK を入れる
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: freelance-docs-reports
+          path: |
+            apps/freelance-docs/playwright-report
+            apps/freelance-docs/test-results
+            apps/freelance-docs/coverage
+          retention-days: 7
+
+  # deploy:
+  #   needs: check
+  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #     - run: npm ci
+  #     - run: npm run build
+  #       env:
+  #         VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+  #         VITE_NOINDEX: ${{ vars.VITE_NOINDEX }}
+  #         VITE_PREREGISTER_URL: ${{ vars.VITE_PREREGISTER_URL }}
+  #         VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}
+  #         VITE_OPERATOR_ADDRESS: ${{ vars.VITE_OPERATOR_ADDRESS }}
+  #         VITE_OPERATOR_PHONE: ${{ vars.VITE_OPERATOR_PHONE }}
+  #         VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+  #     - if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+  #       run: npx wrangler pages deploy dist --project-name freelance-docs
+  #       env:
+  #         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  #         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

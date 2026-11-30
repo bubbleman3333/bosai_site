@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/gen-static.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
@@ -14,7 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "npm run build && playwright test",
     "e2e:update": "npm run build && playwright test --update-snapshots",
-    "lighthouse": "npm run build && node scripts/lighthouse.mjs"
+    "lighthouse": "VITE_NOINDEX=false npm run build && node scripts/lighthouse.mjs; status=$?; npm run build >/dev/null; exit $status",
+    "gen:assets": "node scripts/gen-assets.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -31,6 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "lighthouse": "^13.6.0",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
