@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "lang": "vi",
+    "name": "Tiếng Việt",
+    "reviewed": false
+  },
+  "signs": {
+    "no-shoes": {
+      "title": "Vui lòng cởi giày",
+      "body": "Vui lòng cởi giày từ đây trở vào."
+    },
+    "use-slippers": {
+      "title": "Vui lòng đổi sang dép đi trong nhà"
+    },
+    "no-smoking": {
+      "title": "Cấm hút thuốc trong quán"
+    },
+    "smoking-area": {
+      "title": "Khu vực hút thuốc ở phía này"
+    },
+    "no-photo": {
+      "title": "Cấm chụp ảnh"
+    },
+    "no-video": {
+      "title": "Vui lòng không quay video hoặc phát trực tiếp"
+    },
+    "no-outside-food": {
+      "title": "Vui lòng không mang đồ ăn, thức uống từ bên ngoài vào"
+    },
+    "no-pets": {
+      "title": "Không được mang theo thú cưng"
+    },
+    "cash-only": {
+      "title": "Chỉ nhận tiền mặt"
+    },
+    "cards-ok": {
+      "title": "Chấp nhận thẻ tín dụng"
+    },
+    "emoney-ok": {
+      "title": "Chấp nhận ví điện tử và thanh toán bằng mã QR"
+    },
+    "pay-at-register": {
+      "title": "Vui lòng thanh toán tại quầy thu ngân"
+    },
+    "pay-at-table": {
+      "title": "Vui lòng thanh toán tại bàn"
+    },
+    "no-tipping": {
+      "title": "Không cần tiền boa"
+    },
+    "tax-free-no": {
+      "title": "Cửa hàng không bán hàng miễn thuế"
+    },
+    "table-charge": {
+      "title": "Phí bàn (món khai vị nhỏ): {amount} yên mỗi người",
+      "body": "Món khai vị nhỏ (otoshi) sẽ được phục vụ sau khi bạn ngồi."
+    },
+    "last-order": {
+      "title": "Gọi món lần cuối: {time}"
+    },
+    "open-hours": {
+      "title": "Giờ mở cửa {open}–{close}"
+    },
+    "closed-today": {
+      "title": "Hôm nay quán nghỉ"
+    },
+    "preparing": {
+      "title": "Đang chuẩn bị"
+    },
+    "full": {
+      "title": "Hiện đã hết chỗ"
+    },
+    "reservation-only": {
+      "title": "Chỉ phục vụ khách đã đặt trước"
+    },
+    "one-order-each": {
+      "title": "Mỗi người vui lòng gọi ít nhất một món"
+    },
+    "ticket-first": {
+      "title": "Vui lòng mua phiếu ăn trước"
+    },
+    "queue-here": {
+      "title": "Vui lòng xếp hàng chờ tại đây"
+    },
+    "write-name": {
+      "title": "Vui lòng ghi tên và chờ"
+    },
+    "time-limit": {
+      "title": "Thời gian sử dụng bàn tối đa {minutes} phút"
+    },
+    "self-water": {
+      "title": "Nước uống tự phục vụ"
+    },
+    "toilet": {
+      "title": "Nhà vệ sinh"
+    },
+    "flush-paper": {
+      "title": "Vui lòng xả giấy vệ sinh vào bồn cầu",
+      "body": "Không bỏ vào thùng rác."
+    },
+    "flush-paper-only": {
+      "title": "Không xả bất cứ thứ gì ngoài giấy vệ sinh"
+    },
+    "staff-only": {
+      "title": "Chỉ dành cho nhân viên"
+    },
+    "wifi": {
+      "title": "Wi-Fi miễn phí  Tên mạng: {ssid}  Mật khẩu: {password}"
+    },
+    "mind-step": {
+      "title": "Chú ý bậc thềm"
+    },
+    "mind-head": {
+      "title": "Chú ý đầu"
+    },
+    "check-in-out": {
+      "title": "Nhận phòng {in} / Trả phòng {out}"
+    },
+    "quiet-hours": {
+      "title": "Vui lòng giữ yên lặng sau {time}"
+    },
+    "wash-before-bath": {
+      "title": "Vui lòng tắm sạch trước khi vào bồn"
+    },
+    "no-towel-in-bath": {
+      "title": "Không cho khăn vào bồn tắm"
+    },
+    "no-tattoo": {
+      "title": "Khách có hình xăm vui lòng không sử dụng bồn tắm"
+    },
+    "sort-trash": {
+      "title": "Vui lòng phân loại rác"
+    },
+    "no-open-before-pay": {
+      "title": "Không mở sản phẩm trước khi thanh toán"
+    },
+    "ask-fitting": {
+      "title": "Vui lòng báo nhân viên khi muốn thử đồ"
+    },
+    "no-returns": {
+      "title": "Không đổi trả hàng"
+    },
+    "do-not-touch": {
+      "title": "Vui lòng không chạm vào sản phẩm"
+    },
+    "no-bargaining": {
+      "title": "Không mặc cả giá"
+    }
+  },
+  "allergens": {
+    "shrimp": "Tôm",
+    "cashew": "Hạt điều",
+    "crab": "Cua",
+    "walnut": "Óc chó",
+    "wheat": "Lúa mì",
+    "buckwheat": "Kiều mạch (soba)",
+    "egg": "Trứng",
+    "milk": "Sữa",
+    "peanut": "Đậu phộng",
+    "almond": "Hạnh nhân",
+    "abalone": "Bào ngư",
+    "squid": "Mực",
+    "salmon-roe": "Trứng cá hồi",
+    "orange": "Cam",
+    "kiwi": "Kiwi",
+    "beef": "Thịt bò",
+    "sesame": "Mè (vừng)",
+    "salmon": "Cá hồi",
+    "mackerel": "Cá thu",
+    "soybean": "Đậu nành",
+    "chicken": "Thịt gà",
+    "banana": "Chuối",
+    "pistachio": "Hạt dẻ cười",
+    "pork": "Thịt heo",
+    "macadamia": "Mắc ca",
+    "peach": "Đào",
+    "yam": "Khoai mỡ Nhật (yamaimo)",
+    "apple": "Táo",
+    "gelatin": "Gelatin"
+  },
+  "pictograms": {
+    "pork": "Có thịt heo",
+    "beef": "Có thịt bò",
+    "alcohol": "Có cồn",
+    "seafood-stock": "Dùng nước dùng hải sản",
+    "raw": "Có đồ sống",
+    "spicy": "Cay",
+    "vegetarian": "Không dùng thịt và cá",
+    "vegan": "Không dùng nguyên liệu từ động vật",
+    "no-pork": "Không dùng thịt heo và nguyên liệu từ heo",
+    "no-alcohol": "Không dùng cồn (kể cả rượu sake và mirin)",
+    "no-gokun": "Không dùng ngũ huân (hành lá, tỏi, hẹ, củ kiệu, hành tăm)"
+  },
+  "viewer": {
+    "menuTitle": "Thực đơn",
+    "language": "Ngôn ngữ",
+    "allergensLabel": "Chất gây dị ứng",
+    "pictogramsLabel": "Nguyên liệu và cách chế biến",
+    "noAllergens": "Quán không đánh dấu chất gây dị ứng nào trong danh sách cho món này",
+    "disclaimerTitle": "Về thông tin chất gây dị ứng",
+    "disclaimer": "Thông tin chất gây dị ứng do quán nhập và quán chịu trách nhiệm kiểm tra cuối cùng. Nếu bạn bị dị ứng thực phẩm, vui lòng báo nhân viên trước khi gọi món. Vì dùng chung bếp với các nguyên liệu khác nên có thể lẫn một lượng nhỏ.",
+    "askStaff": "Nếu bạn bị dị ứng thực phẩm, vui lòng báo nhân viên trước khi gọi món.",
+    "machineNote": "Bản dịch là các câu soạn sẵn và chưa được người bản ngữ kiểm tra.",
+    "invalidData": "Liên kết thực đơn này bị lỗi hoặc không đầy đủ. Vui lòng hỏi nhân viên.",
+    "price": "Giá",
+    "yen": "{price} yên",
+    "taxIncluded": "đã gồm thuế",
+    "partNote": "Đây là phần {index}/{count} của thực đơn. Vui lòng quét các mã QR khác để xem phần còn lại.",
+    "jumpTo": "Chuyển đến",
+    "myAllergens": "Chọn chất gây dị ứng bạn muốn kiểm tra",
+    "contains": "Có chứa: {names}",
+    "filterSummary": "Món có ghi chất gây dị ứng bạn chọn: {count}/{total} món",
+    "filterNote": "Món không có dấu vẫn có thể chứa một lượng nhỏ. Vui lòng hỏi nhân viên trước khi gọi món.",
+    "dietNote": "Nhãn “không dùng” không bao gồm việc dùng chung dụng cụ nấu hoặc dầu chiên.",
+    "clearSelection": "Bỏ chọn",
+    "fxNote": "Số tiền tham khảo theo tỷ giá do quán đặt vào ngày {date}. Thanh toán bằng yên Nhật.",
+    "currency": "Tiền tệ"
+  }
+}

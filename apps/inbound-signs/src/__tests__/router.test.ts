@@ -35,6 +35,8 @@ describe('pickLang（閲覧ページの初期言語）', () => {
     [['fr-FR', 'en-US'], 'en'],
     [['ko-KR'], 'ko'],
     [['ja-JP'], 'ja'],
+    [['th-TH'], 'th'],
+    [['vi'], 'vi'],
     [[], 'en'],
   ])('%j → %s', (langs, expected) => {
     expect(pickLang(langs)).toBe(expected);

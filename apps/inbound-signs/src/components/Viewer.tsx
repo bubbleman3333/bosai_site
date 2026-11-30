@@ -3,14 +3,13 @@ import { ALLERGEN_IDS, ALLERGENS } from '../data/allergens';
 import { DIET_NOTE_IDS, PICTOGRAMS } from '../data/pictograms';
 import { getRaw, save } from '../lib/storage';
 import { defaultCurrency, formatFx, type Fx, type FxRate } from '../lib/fx';
-import { allergenName, dict, LANGS, pickLang, pictogramName, type Lang } from '../i18n';
+import { allergenName, dict, HTML_LANG, LANGS, pickLang, pictogramName, type Lang } from '../i18n';
 import { decodeMenu } from '../lib/codec';
 import { fill } from '../lib/template';
 import type { MenuItem } from '../lib/menu';
 
 // 閲覧ページ。URL 由来の文字列はすべて Preact のテキストノードとして描画する（HTML として解釈しない）。
 
-const HTML_LANG: Record<Lang, string> = { ja: 'ja', en: 'en', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ko: 'ko' };
 
 function priceText(lang: Lang, price: number): string {
   return fill(dict[lang].viewer.yen, { price: price.toLocaleString('en-US') });

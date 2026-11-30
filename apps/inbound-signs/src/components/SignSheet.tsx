@@ -9,10 +9,13 @@ import { effectiveVars } from '../lib/signVars';
 import { wifiQrText } from '../lib/wifi';
 import { useQrSvg } from './QrPanel';
 
-/** 表示幅の目安（CJK・ハングル = 1、ラテン文字 = 0.6） */
+/** 表示幅の目安（CJK・ハングル = 1、ラテン文字・ベトナム語・タイ文字 = 0.6。タイ文字の上下に付く記号は数えない） */
 function visualLength(s: string): number {
   let n = 0;
-  for (const ch of s) n += /[\u0000-ɏ]/.test(ch) ? 0.6 : 1;
+  for (const ch of s) {
+    if (/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u0300-\u036f]/.test(ch)) continue;
+    n += /[\u0000-\u024f\u0e00-\u0e7f\u1e00-\u1eff]/.test(ch) ? 0.6 : 1;
+  }
   return Math.max(n, 1);
 }
 

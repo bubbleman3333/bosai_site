@@ -45,6 +45,7 @@ test.describe('閲覧ページ', () => {
     await expect(err).toContainText('broken or incomplete');
     await expect(err).toContainText('壊れている');
     await expect(err).toContainText('손상');
+    await expect(err.locator('p')).toHaveCount(7);
   });
 
   test('360px 幅で横スクロールしない', async ({ page, browser }) => {

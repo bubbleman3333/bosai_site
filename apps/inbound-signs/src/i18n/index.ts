@@ -3,6 +3,8 @@ import en from './en.json';
 import zhHans from './zh-Hans.json';
 import zhHant from './zh-Hant.json';
 import ko from './ko.json';
+import th from './th.json';
+import vi from './vi.json';
 import type { Lang } from './langs';
 
 export type Dict = typeof ja;
@@ -17,6 +19,8 @@ export const dict: Record<Lang, Dict> = {
   'zh-Hans': zhHans as Dict,
   'zh-Hant': zhHant as Dict,
   ko: ko as Dict,
+  th: th as Dict,
+  vi: vi as Dict,
 };
 
 export function signText(lang: Lang, id: string): SignText {

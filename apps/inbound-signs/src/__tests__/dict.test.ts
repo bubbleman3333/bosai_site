@@ -19,7 +19,8 @@ function leaves(obj: unknown): unknown[] {
 type SignEntry = { title: string; body?: string };
 const signsOf = (l: Lang) => dict[l].signs as Record<string, SignEntry>;
 
-describe('辞書（5 言語）', () => {
+describe('辞書（7 言語）', () => {
+  it('7 言語ある', () => expect(LANGS).toHaveLength(7));
   const jaKeys = keyPaths(dict.ja).sort();
 
   it.each(LANGS)('%s のキー集合（ネスト含む）が ja と一致する', (lang) => {
