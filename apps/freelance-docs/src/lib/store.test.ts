@@ -133,3 +133,52 @@ describe('store', () => {
     expect(saveParties([])).toBe(false)
   })
 })
+
+describe('store の補足', () => {
+  it('写しを明示書として読む・不正な写しはそのまま返す', async () => {
+    const { snapshotAsTerms } = await import('./store')
+    const e = { ...entry(1), id: 'x', snapshot: { clientName: 'A社' } }
+    expect(snapshotAsTerms(e).clientName).toBe('A社')
+    const bad = { ...entry(1), id: 'y', snapshot: { clientName: 123 } }
+    expect(snapshotAsTerms(bad)).toEqual({ clientName: 123 })
+    expect(snapshotAsInvoice({ ...bad, snapshot: { items: 'x' } })).toEqual({ items: 'x' })
+  })
+  it('id 指定での更新と保存失敗', () => {
+    expect(upsertParty({ name: 'A社', address: '', memo: '' })).toBe('added')
+    const id = loadParties()[0].id
+    expect(upsertParty({ id, name: 'A社（新）', address: '', memo: '' })).toBe('updated')
+    expect(loadParties()[0].name).toBe('A社（新）')
+    ls.failOnSet = true
+    expect(upsertParty({ id, name: 'B', address: '', memo: '' })).toBe('failed')
+    expect(upsertParty({ name: '新規', address: '', memo: '' })).toBe('failed')
+  })
+  it('localStorage がなければ読み込みは失敗を返す', () => {
+    const text = JSON.stringify(exportBackup())
+    Object.defineProperty(globalThis, 'localStorage', { value: undefined, configurable: true, writable: true })
+    expect(importBackup(text).ok).toBe(false)
+    expect(() => clearAll()).not.toThrow()
+  })
+  it('getItem が例外を投げたら空として扱う', () => {
+    ls.getItem = () => {
+      throw new Error('denied')
+    }
+    expect(loadParties()).toEqual([])
+  })
+  it('crypto.randomUUID がなくても id を作れる', () => {
+    const orig = globalThis.crypto
+    Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true, writable: true })
+    expect(newId()).toMatch(/^[a-z0-9]+-[a-z0-9]+$/)
+    Object.defineProperty(globalThis, 'crypto', { value: orig, configurable: true, writable: true })
+  })
+  it('下書きなしのバックアップは下書きを消す', () => {
+    saveDraft('terms', { clientName: 'x' })
+    const b = { ...exportBackup(), drafts: {} }
+    expect(importBackup(JSON.stringify(b)).ok).toBe(true)
+    expect(ls.getItem(DRAFT_PREFIX + 'terms')).toBeNull()
+  })
+  it('壊れた下書きはバックアップに含めない', () => {
+    ls.setItem(DRAFT_PREFIX + 'invoice', '{壊')
+    ls.setItem(DRAFT_PREFIX + 'terms', '[1,2]')
+    expect(exportBackup().drafts).toEqual({ terms: undefined, invoice: undefined })
+  })
+})

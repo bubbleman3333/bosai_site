@@ -46,3 +46,11 @@ describe('invoiceToCsvRows', () => {
     expect(rows.find((r) => r[0] === '差引ご請求額')?.[4]).toBe('99790')
   })
 })
+
+describe('parseCsv の補足', () => {
+  it('末尾に改行がない・空行', () => {
+    expect(parseCsv('a,b')).toEqual([['a', 'b']])
+    expect(parseCsv('')).toEqual([])
+    expect(parseCsv('a,\r\n')).toEqual([['a', '']])
+  })
+})

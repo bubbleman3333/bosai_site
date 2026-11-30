@@ -95,3 +95,26 @@ describe('checkTerms', () => {
   it('T-T18 経費の総額', () =>
     expect(by(valid({ expenses: '交通費は実費精算' }), 'info').some((i) => i.message.includes('総額'))).toBe(true))
 })
+
+describe('checkTerms の補足', () => {
+  it('期間の前後・検査日の前後・内税の注意', () => {
+    const t = valid({
+      deliveryDate: '2026-11-20',
+      deliveryDateEnd: '2026-11-10',
+      hasInspection: true,
+      inspectionDate: '2026-11-05',
+      rewardTaxIncluded: 'included',
+    })
+    const issues = checkTerms(t)
+    expect(issues.some((i) => i.field === 'deliveryDateEnd')).toBe(true)
+    expect(issues.some((i) => i.field === 'inspectionDate' && i.severity === 'warning')).toBe(true)
+    expect(issues.some((i) => i.severity === 'info' && i.message.includes('内税'))).toBe(true)
+  })
+  it('未定にした場所は警告しない', () => {
+    expect(checkTerms(valid({ deliveryPlace: '', unfixed: ['deliveryPlace'], unfixedReason: 'x', unfixedPlannedDate: '2026-11-10' })).filter((i) => i.field === 'deliveryPlace')).toEqual([])
+  })
+  it('受領日の記載があれば受領日から数える', () => {
+    const w = checkTerms(valid({ receivedDate: '2026-12-01', paymentDueDate: '2026-11-30' })).filter((i) => i.severity === 'warning')
+    expect(w[0].message).toContain('受領日')
+  })
+})
