@@ -14,6 +14,7 @@ import { TypeDetail } from './components/TypeDetail';
 import { NotFound } from './components/NotFound';
 import { Footer } from './components/Footer';
 import { NavContext } from './components/Link';
+import { randFromSearch } from './lib/seed';
 
 function current(): { route: Route; me: boolean } {
   return {
@@ -63,7 +64,11 @@ export function App() {
   let page;
   let title = `${SITE_NAME}｜${SITE_CATCH}`;
   if (route.name === 'top') {
-    page = quiz ? <Quiz onComplete={onComplete} onExit={() => setQuiz(false)} /> : <Top onStart={startQuiz} />;
+    page = quiz ? (
+      <Quiz onComplete={onComplete} onExit={() => setQuiz(false)} rand={randFromSearch(location.search)} />
+    ) : (
+      <Top onStart={startQuiz} />
+    );
   } else if (route.name === 'type' && getType(route.id)) {
     const type = getType(route.id)!;
     const saved = me ? loadLast() : null;

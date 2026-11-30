@@ -1,6 +1,6 @@
 import type { ShindanType } from '../data/types';
 
-import { SITE_CATCH, SITE_NAME } from '../data/site';
+import { SITE_CATCH, SITE_NAME } from '../data/site.ts';
 
 export { SITE_CATCH, SITE_NAME };
 export const MARKER = '<!--SHINDAN_META-->';

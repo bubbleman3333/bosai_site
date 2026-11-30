@@ -12,7 +12,9 @@ export interface QuizProps {
 }
 
 export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
-  const orders = useMemo(() => QUESTIONS.map((q) => shuffle(q.choices, rand)), [rand]);
+  // 並びは質問画面を開いたときに 1 回だけ決める
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const orders = useMemo(() => QUESTIONS.map((q) => shuffle(q.choices, rand)), []);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<ElementKey[]>([]);
   const container = useRef<HTMLDivElement>(null);
