@@ -1,6 +1,6 @@
 /* 印刷時は .print-target 以外を表示しない。用紙サイズは index.html の <style id="page-size"> を JS で差し替える。 */
 @media print {
-  html, body { background: #fff !important; margin: 0; padding: 0; }
+  html, body { background: var(--color-surface) !important; margin: 0; padding: 0; }
   .no-print, .app-header, .app-footer, .pricing, .dialog, .preview-label, .sign-list { display: none !important; }
   .app-main { padding: 0 !important; max-width: none !important; margin: 0 !important; }
   .sign-maker, .menu-maker { display: block !important; }

@@ -28,7 +28,7 @@ export function App({ tab }: { tab: 'signs' | 'menu' }) {
     <div class="app">
       <header class="app-header no-print">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">🈂️</span>
+          <span class="brand-mark" aria-hidden="true">多</span>
           <div>
             <h1>多言語掲示物メーカー</h1>
             <p class="brand-sub">日本語・English・简体中文・繁體中文・한국어 ／ 試作版</p>

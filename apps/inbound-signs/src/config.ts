@@ -37,15 +37,15 @@ export const ALLERGEN_CHECKED_ON = '2026-11-30';
 
 export const ALLERGEN_SOURCES: { label: string; url: string }[] = [
   {
-    label: '消費者庁 食物アレルギー表示に関する情報',
-    url: 'https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/',
+    label: '消費者庁「アレルギー表示とは」（特定原材料等の表・令和8年4月時点）',
+    url: 'https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/assets/food_labeling_cms204_260401_01.pdf',
   },
   {
     label: '消費者庁 事務連絡「アレルゲンを含む食品に関する表示について」（令和8年4月1日）',
     url: 'https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/assets/food_labeling_cms204_260401_03.pdf',
   },
   {
-    label: '消費者庁「加工食品の食物アレルギー表示ハンドブック」（令和8年4月）',
-    url: 'https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/assets/food_labeling_cms204_260401_02.pdf',
+    label: '消費者庁 食物アレルギー表示に関する情報（改正履歴）',
+    url: 'https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/',
   },
 ];
