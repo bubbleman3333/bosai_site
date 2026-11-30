@@ -1,0 +1,28 @@
+{
+  "name": "tedori-chrome-ext",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Tedori — フリマ出品者向けの手取り・利益計算 Chrome 拡張",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "npm run build && playwright test --trace off",
+    "icons": "node scripts/gen-icons.mjs"
+  },
+  "dependencies": {
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@preact/preset-vite": "^2.10.6",
+    "happy-dom": "^18.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "wxt": "^0.21.5"
+  }
+}
