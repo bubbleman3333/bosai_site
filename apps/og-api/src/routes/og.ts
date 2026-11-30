@@ -13,6 +13,11 @@ export const DEMO_CACHE = 'public, max-age=3600';
 
 export const og = new Hono<AppEnv>();
 
+/** 組版結果をヘッダで返す（X-OG-Lines: 行数、X-OG-Layout: 行の配列を JSON にして % エンコード） */
+function layoutHeaders(lines: string[]): Record<string, string> {
+  return { 'X-OG-Lines': String(lines.length), 'X-OG-Layout': encodeURIComponent(JSON.stringify(lines)) };
+}
+
 og.get('/api/og', auth(), async (c) => {
   const deps = c.get('deps');
   const plan = c.get('plan');
@@ -69,6 +74,7 @@ og.get('/api/og', auth(), async (c) => {
       'X-OG-Cache': 'HIT',
       'X-OG-Render-Ms': '0',
       'X-OG-Font-Size': String(hit.fontSize),
+      ...layoutHeaders(hit.lines),
     });
   }
 
@@ -97,7 +103,7 @@ og.get('/api/og', auth(), async (c) => {
     console.error('[render_failed]', e);
     throw new ApiError('render_failed', '画像の生成に失敗しました。');
   }
-  deps.lru.set(key, { png: r.png, fontSize: r.fontSize, ms: r.ms });
+  deps.lru.set(key, { png: r.png, fontSize: r.fontSize, ms: r.ms, lines: r.lines });
   quota = await consume(c, quota);
 
   return c.body(r.png as Uint8Array<ArrayBuffer>, 200, {
@@ -107,6 +113,7 @@ og.get('/api/og', auth(), async (c) => {
     'X-OG-Cache': 'MISS',
     'X-OG-Render-Ms': String(r.ms),
     'X-OG-Font-Size': String(r.fontSize),
+    ...layoutHeaders(r.lines),
   });
 });
 

@@ -123,6 +123,10 @@
               <img id="preview" alt="入力内容から生成された OGP 画像のプレビュー" width="1200" height="630">
             </div>
             <div class="preview-meta" id="preview-meta"></div>
+            <div class="layout-box">
+              <span class="label">組版結果（タイトルの改行位置）</span>
+              <ol class="layout-lines" id="layout-lines" aria-label="組版結果"></ol>
+            </div>
             <div class="error" id="preview-error" role="alert"></div>
             <div class="code-box">
               <div class="code-head"><span>画像 URL</span><button type="button" class="btn btn-small" data-copy="url-out">コピー</button></div>
@@ -159,9 +163,9 @@
           <li><strong>文節で改行（BudouX）</strong>「Next.js」「2026年」「¥1,280」などのまとまりも分けません。</li>
           <li><strong>幅と高さの両方で自動縮小</strong>はみ出す分は「…」。最後の行が 1〜3 文字だけ残ることもありません。</li>
         </ul>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="方式ごとの比較表">
           <table>
-            <caption class="skip">方式ごとの比較</caption>
+            <caption class="sr-only">方式ごとの比較</caption>
             <thead>
               <tr><th scope="col"></th><th scope="col">自前実装（satori 等）</th><th scope="col">テンプレ型 SaaS</th><th scope="col" class="ours">Kumihan OG</th></tr>
             </thead>

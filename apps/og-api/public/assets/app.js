@@ -69,6 +69,10 @@
       const ms = res.headers.get('x-og-render-ms');
       const cache = res.headers.get('x-og-cache');
       const rem = res.headers.get('x-ratelimit-remaining');
+      try {
+        const lines = JSON.parse(decodeURIComponent(res.headers.get('x-og-layout') || '%5B%5D'));
+        $('#layout-lines').innerHTML = lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('');
+      } catch {}
       meta.innerHTML = [
         `font-size <b>${fs}px</b>`,
         `render <b>${ms}ms</b>`,

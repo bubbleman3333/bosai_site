@@ -6,6 +6,35 @@
   document.querySelectorAll('pre code, code.origin').forEach((el) => {
     el.innerHTML = el.innerHTML.replaceAll('http://localhost:8787', esc(location.origin));
   });
+  // 横スクロールする表はキーボードでも操作できるように
+  document.querySelectorAll('.table-wrap').forEach((w, i) => {
+    w.tabIndex = 0;
+    w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', w.closest('article')?.querySelectorAll('h2')[0] ? `表 ${i + 1}` : '表');
+  });
+  // コードブロックにコピーボタン
+  document.querySelectorAll('article pre').forEach((pre, i) => {
+    // 横スクロールする領域はキーボードでもスクロールできるように
+    pre.tabIndex = 0;
+    const wrap = document.createElement('div');
+    wrap.className = 'code-copy';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-small';
+    btn.textContent = 'コピー';
+    btn.setAttribute('aria-label', `コード例 ${i + 1} をコピー`);
+    btn.addEventListener('click', async () => {
+      const text = pre.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {}
+      btn.textContent = 'コピーしました';
+      setTimeout(() => (btn.textContent = 'コピー'), 1500);
+    });
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(btn);
+    wrap.appendChild(pre);
+  });
   try {
     const j = await (await fetch('/api/templates')).json();
     document.getElementById('param-rows').innerHTML = j.params

@@ -358,7 +358,7 @@ npm scripts: `dev`（`tsx watch src/server.ts`）, `start`, `test`（`vitest run
 | `--line-strong` | `#2b3b5e` | ホバー時の枠 |
 | `--text` | `#e6edf7` | 本文 |
 | `--text-muted` | `#8b98b0` | 補足 |
-| `--text-faint` | `#55617a` | 注記・プレースホルダ |
+| `--text-faint` | `#76829b` | 注記・プレースホルダ（第2弾で #55617a から変更: axe のコントラスト基準 4.5:1 を満たすため） |
 | `--accent` | `#39ff14` | ネオングリーン（CTA・強調・カーソル） |
 | `--accent-ink` | `#04140a` | アクセント背景上の文字 |
 | `--accent-dim` | `#1f8f12` | 枠線・押下時 |

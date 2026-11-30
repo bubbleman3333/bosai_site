@@ -5,6 +5,7 @@ import { renderPng } from './core/render';
 import { templateIds } from './core/templates';
 import { MemoryKV } from './core/store/kv';
 import { seedKeys } from './data/seed-keys';
+import { DEFAULT_PLANS, withOverrides } from './core/store/plans';
 import { loadFonts } from './node/fonts';
 import { resvgRasterizer } from './node/rasterizer';
 import { nodeAssets } from './node/static';
@@ -14,7 +15,12 @@ const t0 = performance.now();
 const fonts = loadFonts();
 const kv = new MemoryKV();
 await seedKeys(kv);
-const app = createApp({ kv, fonts, rasterizer: resvgRasterizer, assets: nodeAssets });
+// RELAX_LIMITS=1: 開発・E2E 用に分間・日次の上限を 100 倍に（NODE_ENV=production では無視）
+const relax = process.env.RELAX_LIMITS === '1' && process.env.NODE_ENV !== 'production';
+const plans = relax
+  ? withOverrides(Object.fromEntries(Object.values(DEFAULT_PLANS).map((p) => [p.id, { perMinute: p.perMinute * 100, daily: p.daily && p.daily * 100 }])))
+  : DEFAULT_PLANS;
+const app = createApp({ kv, fonts, rasterizer: resvgRasterizer, assets: nodeAssets, plans });
 
 // ウォームアップ（初回レンダリングはフォント解析で 1 秒近くかかるため、起動時に 1 回描いておく）
 await renderPng(parseParams({ title: 'ウォームアップ Warm up', subtitle: 'あ', site: 'a', author: 'a', tag: 'a' }, templateIds()), { fonts, rasterizer: resvgRasterizer }, true);

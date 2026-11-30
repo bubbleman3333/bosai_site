@@ -3,6 +3,8 @@ export interface CacheEntry {
   png: Uint8Array;
   fontSize: number;
   ms: number;
+  /** タイトルの行（X-OG-Layout 用） */
+  lines: string[];
 }
 
 export class LRU {

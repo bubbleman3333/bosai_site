@@ -7,7 +7,7 @@
   --line-strong: #2b3b5e;
   --text: #e6edf7;
   --text-muted: #8b98b0;
-  --text-faint: #55617a;
+  --text-faint: #76829b;
   --accent: #39ff14;
   --accent-ink: #04140a;
   --accent-dim: #1f8f12;
@@ -30,6 +30,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* 追従ヘッダの下に隠れないように */
+  scroll-padding-top: 76px;
 }
 
 body {
@@ -84,6 +86,15 @@ pre {
 .skip {
   position: absolute;
   left: -9999px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .skip:focus {
@@ -562,6 +573,36 @@ input[type="color"] {
   color: var(--accent);
 }
 
+/* 組版結果 */
+.layout-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.layout-box .label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.layout-lines {
+  margin: 0;
+  padding: 10px 14px 10px 40px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.layout-lines li::marker {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
 /* 組版の比較 */
 .compare {
   display: grid;
@@ -989,10 +1030,21 @@ dialog p {
   white-space: nowrap;
 }
 
+.code-copy {
+  position: relative;
+}
+
+.code-copy .btn {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+}
+
 /* レスポンシブ */
 @media (max-width: 960px) {
   .demo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .pricing {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1001,7 +1053,7 @@ dialog p {
     grid-template-columns: 1fr;
   }
   .doc {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .doc nav {
     position: static;
