@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { PLANS, PREREGISTER_URL, type Plan } from '../config';
+import { track } from '../lib/analytics';
 
 const yen = (n: number) => n.toLocaleString('ja-JP');
 
@@ -47,6 +48,7 @@ export function PreRegister({ plan, onClose }: { plan: Plan['id']; onClose: () =
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal?.();
+    track('preregister_open', { plan });
   }, []);
 
   const formUrl = PREREGISTER_URL ? `${PREREGISTER_URL}${PREREGISTER_URL.includes('?') ? '&' : '?'}plan=${plan}` : '';
@@ -64,7 +66,7 @@ export function PreRegister({ plan, onClose }: { plan: Plan['id']; onClose: () =
       </ul>
       {formUrl ? (
         <p>
-          <a class="btn btn-accent" href={formUrl} target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-accent" href={formUrl} target="_blank" rel="noopener noreferrer" onClick={() => track('preregister_form_click', { plan })}>
             事前登録フォームを開く（外部サイト）
           </a>
         </p>

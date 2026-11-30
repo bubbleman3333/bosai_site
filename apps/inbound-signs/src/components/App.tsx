@@ -79,6 +79,11 @@ export function App({ tab }: { tab: EditorTab }) {
         <AllergenDisclaimer />
         <p class="machine-note">🌐 {MACHINE_NOTE_JA}公開前にネイティブスピーカーの確認をおすすめします。</p>
         <SourceNote />
+        <nav class="legal-links" aria-label="規約など">
+          <a href="./legal/terms.html">利用規約</a>
+          <a href="./legal/privacy.html">プライバシーポリシー</a>
+          <a href="./legal/tokushoho.html">特定商取引法に基づく表記</a>
+        </nav>
         <p class="small">
           入力内容はこのブラウザ内（localStorage）にだけ保存され、サーバーには送信されません。QR コードの URL にはメニュー内容が含まれます。
         </p>

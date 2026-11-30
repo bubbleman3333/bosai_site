@@ -49,4 +49,12 @@ test.describe('アクセシビリティ（axe, WCAG 2.1 A/AA）', () => {
     await expect(page.locator('.viewer-error')).toBeVisible();
     expect(await violations(page)).toEqual([]);
   });
+
+  for (const page_ of ['terms', 'privacy', 'tokushoho']) {
+    test(`法務ページ（${page_}）`, async ({ page }) => {
+      await page.goto(`/legal/${page_}.html`);
+      await expect(page.locator('.draft')).toContainText('雛形');
+      expect(await violations(page)).toEqual([]);
+    });
+  }
 });
