@@ -25,15 +25,17 @@ describe('カウント・レート制限', () => {
   it('分間レート 2 → 3 回目が 429 rate_limited と Retry-After、次の分で復活', async () => {
     const t = { v: Date.UTC(2026, 10, 15, 12, 0, 10) };
     const { get } = await makeApp({ now: () => t.v, plans: { free: { perMinute: 2 } } });
-    const url = `/api/og?${q({ title: 'rate', key: FREE_KEY })}`;
-    expect((await get(url)).status).toBe(200);
-    expect((await get(url)).status).toBe(200);
-    const r3 = await get(url);
+    const url = (n: number) => `/api/og?${q({ title: `rate${n}`, key: FREE_KEY })}`;
+    expect((await get(url(1))).status).toBe(200);
+    expect((await get(url(2))).status).toBe(200);
+    // キャッシュヒットはレート対象外
+    expect((await get(url(1))).status).toBe(200);
+    const r3 = await get(url(3));
     expect(r3.status).toBe(429);
     expect((await r3.json()).error.code).toBe('rate_limited');
     expect(r3.headers.get('retry-after')).toBe('50');
     t.v += 60_000;
-    expect((await get(url)).status).toBe(200);
+    expect((await get(url(3))).status).toBe(200);
   });
 
   it('デモは IP ごとの日次上限', async () => {

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ドキュメント — Kumihan OG</title>
+  <meta name="description" content="Kumihan OG（日本語 OGP 画像生成 API）の使い方・パラメータ・エラー・レート制限。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/fonts/noto-sans-jp/400.css">
+  <link rel="stylesheet" href="/assets/fonts/noto-sans-jp/700.css">
+  <link rel="stylesheet" href="/assets/fonts/jetbrains-mono/400.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Kumihan OG トップ">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="">
+        <span>kumihan-og <small>// docs</small></span>
+      </a>
+      <nav class="nav" aria-label="メイン">
+        <a href="/#demo">デモ</a>
+        <a href="/#pricing">料金</a>
+        <a href="/docs">ドキュメント</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap doc">
+    <nav aria-label="目次">
+      <a href="#quickstart">クイックスタート</a>
+      <a href="#keys">API キー</a>
+      <a href="#params">パラメータ</a>
+      <a href="#templates">テンプレート</a>
+      <a href="#endpoints">エンドポイント</a>
+      <a href="#errors">エラー</a>
+      <a href="#limits">レート制限とヘッダ</a>
+      <a href="#cache">キャッシュ</a>
+      <a href="#typesetting">組版ルール</a>
+      <a href="#notes">注意事項</a>
+    </nav>
+    <article>
+      <h1>ドキュメント</h1>
+      <p>Kumihan OG は、URL パラメータだけで日本語の OGP 画像（1200×630 PNG）を返す API です。以下の例の <code class="origin">http://localhost:8787</code> は、お使いの環境の URL に読み替えてください。</p>
+
+      <h2 id="quickstart">クイックスタート</h2>
+      <h3>curl</h3>
+      <pre><code>curl -o og.png 'http://localhost:8787/api/og?title=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF'
+# ↑ title=こんにちは をパーセントエンコードしたもの
+
+# curl に エンコードさせる場合
+curl -G -o og.png 'http://localhost:8787/api/og' \
+  --data-urlencode 'template=blog' \
+  --data-urlencode 'title=Next.js 15 と React で作る、日本語に強いブログ' \
+  --data-urlencode 'site=kumihan.dev' \
+  --data-urlencode 'key=og_live_free_demo000000000000'</code></pre>
+
+      <h3>HTML の &lt;meta&gt; タグ</h3>
+      <pre><code>&lt;meta property="og:image" content="http://localhost:8787/api/og?title=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF&amp;key=og_live_free_demo000000000000"&gt;
+&lt;meta name="twitter:card" content="summary_large_image"&gt;</code></pre>
+
+      <h3>Next.js（App Router の generateMetadata）</h3>
+      <pre><code>export async function generateMetadata({ params }) {
+  const post = await getPost(params.slug);
+  const og = new URL('http://localhost:8787/api/og');
+  og.searchParams.set('template', 'blog');
+  og.searchParams.set('title', post.title);
+  og.searchParams.set('site', 'example.com');
+  og.searchParams.set('date', post.date);
+  og.searchParams.set('key', process.env.KUMIHAN_OG_KEY);
+  return { openGraph: { images: [{ url: og.toString(), width: 1200, height: 630 }] } };
+}</code></pre>
+
+      <h2 id="keys">API キー</h2>
+      <p>キー無しでも「デモ」として使えます（透かしあり、IP ごとに 20 枚/分・100 枚/日）。キーは <code>?key=</code> か <code>Authorization: Bearer &lt;key&gt;</code> で渡します。MVP では発行画面がないため、次のシードキーを使ってください。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>プラン</th><th>キー</th><th>上限</th></tr></thead>
+        <tbody>
+          <tr><td>Free</td><td><code>og_live_free_demo000000000000</code></td><td>1,000 枚/月・10 枚/分・透かしあり</td></tr>
+          <tr><td>Hobby</td><td><code>og_live_hobby_demo00000000000</code></td><td>10,000 枚/月・60 枚/分・scale=2 可</td></tr>
+          <tr><td>Pro</td><td><code>og_live_pro_demo0000000000000</code></td><td>100,000 枚/月・300 枚/分</td></tr>
+        </tbody>
+      </table></div>
+      <p>使用量は <code>GET /api/usage?key=...</code> で確認できます。</p>
+
+      <h2 id="params">パラメータ（<code>GET /api/og</code>）</h2>
+      <p>すべてクエリ文字列（UTF-8 でパーセントエンコード）。未知のパラメータは無視します。文字数は書記素（見た目の 1 文字）単位です。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>名前</th><th>必須</th><th>既定</th><th>値・制約</th></tr></thead>
+        <tbody id="param-rows"><tr><td colspan="4">読み込み中…</td></tr></tbody>
+      </table></div>
+
+      <h2 id="templates">テンプレート</h2>
+      <p>テンプレートが対応していない任意項目は無視されます。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>名前</th><th>既定</th><th>対応する任意項目</th></tr></thead>
+        <tbody id="template-rows"><tr><td colspan="4">読み込み中…</td></tr></tbody>
+      </table></div>
+
+      <h2 id="endpoints">エンドポイント</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>メソッド</th><th>パス</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>GET / HEAD</td><td><code>/api/og</code></td><td>PNG を返す</td></tr>
+          <tr><td>GET</td><td><code>/api/templates</code></td><td>テンプレ一覧・パラメータ仕様・プラン（JSON）</td></tr>
+          <tr><td>GET</td><td><code>/api/usage?key=...</code></td><td><code>{ plan, limit, used, remaining, resetAt }</code></td></tr>
+          <tr><td>POST</td><td><code>/api/waitlist</code></td><td>有料プランの事前登録 <code>{ email, plan }</code></td></tr>
+          <tr><td>GET</td><td><code>/healthz</code></td><td><code>{ ok: true }</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="errors">エラー</h2>
+      <p>エラーは JSON で返します（<code>Cache-Control: no-store</code>）。</p>
+      <pre><code>{ "error": { "code": "title_required", "message": "title は必須です。", "param": "title", "docs": "/docs#errors" } }</code></pre>
+      <div class="table-wrap"><table>
+        <thead><tr><th>HTTP</th><th>code</th><th>条件</th></tr></thead>
+        <tbody>
+          <tr><td>400</td><td><code>title_required</code></td><td>title が無い／空</td></tr>
+          <tr><td>400</td><td><code>param_too_long</code></td><td>文字数の上限を超えた（<code>param</code> に名前）</td></tr>
+          <tr><td>400</td><td><code>invalid_param</code></td><td>色・選択肢・size などの形式が不正</td></tr>
+          <tr><td>400</td><td><code>unknown_template</code></td><td>template が未定義（<code>message</code> に候補一覧）</td></tr>
+          <tr><td>401</td><td><code>invalid_key</code></td><td>キーが存在しない／無効</td></tr>
+          <tr><td>403</td><td><code>plan_required</code></td><td>そのプランで使えない機能（<code>scale=2</code> など）</td></tr>
+          <tr><td>404</td><td><code>not_found</code></td><td>未定義のパス</td></tr>
+          <tr><td>405</td><td><code>method_not_allowed</code></td><td><code>/api/og</code> への POST など</td></tr>
+          <tr><td>429</td><td><code>rate_limited</code></td><td>分間レート超過（<code>Retry-After</code> 秒）</td></tr>
+          <tr><td>429</td><td><code>quota_exceeded</code></td><td>月間（デモは日次）上限超過（<code>X-RateLimit-Reset</code> 付き）</td></tr>
+          <tr><td>500</td><td><code>render_failed</code></td><td>内部エラー</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="limits">レート制限とヘッダ</h2>
+      <ul>
+        <li>数えるのは<strong>新規レンダリング 1 回 = 1 枚</strong>。キャッシュヒット・<code>304</code>・<code>debug=1</code>・エラーは数えません。</li>
+        <li>月間の枠は UTC の月初（デモは UTC の日付）でリセットします。</li>
+        <li>分間レートは新規レンダリングと <code>debug=1</code> に掛かります。</li>
+      </ul>
+      <pre><code>X-OG-Cache: HIT | MISS
+X-OG-Render-Ms: 42            # 描画にかかった時間
+X-OG-Font-Size: 64            # タイトルに採用したフォントサイズ
+X-RateLimit-Limit: 1000       # 月間上限（デモは日次）
+X-RateLimit-Remaining: 987
+X-RateLimit-Reset: 1796083200 # リセット時刻（epoch 秒）</code></pre>
+
+      <h2 id="cache">キャッシュ</h2>
+      <ul>
+        <li>正規化したパラメータ（順序・全角/半角空白・Unicode 正規化の違いを吸収）からキャッシュキーを作ります。キー自体はキャッシュキーに含めません。</li>
+        <li><code>ETag</code> を返し、<code>If-None-Match</code> が一致すれば <code>304</code>（本文なし・カウントなし）。</li>
+        <li>有料プラン: <code>Cache-Control: public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800</code>。デモ・Free: <code>public, max-age=3600</code>。</li>
+      </ul>
+
+      <h2 id="typesetting">組版ルール</h2>
+      <ul>
+        <li><strong>禁則（追い出し）</strong>: 「、。」「）」」」「ー」「ッ」などを行頭に、「（「『」「¥ $ #」などを行末に置きません。</li>
+        <li><strong>分割しないまとまり</strong>: 英単語・数値・URL（<code>Next.js</code> <code>v1.2.3</code>）、数字＋単位（<code>2026年</code> <code>30%</code>）、通貨＋数字（<code>¥1,280</code>）、カタカナ語、<code>……</code> <code>——</code>。枠より長い場合だけ文字単位で分割します。</li>
+        <li><strong>文節改行</strong>: BudouX で文節の切れ目を求め、そこで改行します。行が枠幅の 60% 未満になる場合は文字境界で改行します。</li>
+        <li><strong>自動縮小</strong>: テンプレごとの最大サイズから 2px 刻みで下げ、行数・幅・高さがすべて収まる最大のサイズを選びます。最小サイズでも収まらなければ末尾を「…」にします。</li>
+        <li><strong>行バランス</strong>: 行数を変えずに最長行が短くなるよう調整し、最終行が 1〜3 文字だけ残る「孤立行」を避けます。</li>
+        <li>改行は <code>%0A</code>（または <code>\n</code> の 2 文字）で明示できます（最大 3 つ）。<code>debug=1</code> で行分割と採用サイズを JSON で確認できます。</li>
+      </ul>
+
+      <h2 id="notes">注意事項</h2>
+      <ul>
+        <li><strong>絵文字</strong>は現在グリフを同梱していないため取り除いて描画します（豆腐は出しません）。フォントに無い文字（「髙」などの一部の異体字）も同様です。</li>
+        <li>ロゴ・アバターなどの<strong>外部画像</strong>は未対応です。</li>
+        <li>OGP の URL は公開されるため、<strong>キーも公開情報</strong>になります。現在は公開キーとして扱い、分間レートで保護しています。Pro 以上で署名付き URL を提供予定です。</li>
+        <li>フォント: Noto Sans JP / Noto Serif JP / M PLUS Rounded 1c / JetBrains Mono（いずれも SIL Open Font License 1.1）。</li>
+      </ul>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© Kumihan OG（仮称）— MVP</span>
+      <span>Fonts: Noto Sans JP ほか（SIL OFL 1.1）</span>
+    </div>
+  </footer>
+  <script src="/assets/docs.js" defer></script>
+</body>
+</html>

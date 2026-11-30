@@ -17,7 +17,8 @@ og.get('/api/og', auth(), async (c) => {
   const plan = c.get('plan');
   const keyId = c.get('keyId');
   const ip = c.get('ip');
-  await rateLimit(c, keyId ?? `ip:${ip}`, plan.perMinute);
+  // 分間レートは「新規レンダリング」と debug に掛ける（キャッシュヒット・304 は安価なので対象外）
+  const limitRate = () => rateLimit(c, keyId ?? `ip:${ip}`, plan.perMinute);
 
   const p = parseParams(c.req.query(), templateIds());
   if (p.scale === 2 && !plan.scale2) {
@@ -27,6 +28,7 @@ og.get('/api/og', auth(), async (c) => {
   const tpl = getTemplate(p.template)!;
 
   if (p.debug) {
+    await limitRate();
     const { ctx } = layout(p, deps.fonts);
     return c.json(
       {
@@ -68,6 +70,7 @@ og.get('/api/og', auth(), async (c) => {
     });
   }
 
+  await limitRate();
   if (quota.remaining <= 0) {
     throw new ApiError(
       'quota_exceeded',
