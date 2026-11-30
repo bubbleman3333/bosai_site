@@ -76,8 +76,9 @@ describe('回帰: 数字＋単位の途中で改行しない（PLAN-phase2 §A�
 
   it('枠より長い区間を文字単位に落とすときも、数字の連なりは切らない', () => {
     const m = fonts.measurer('sans', 700);
-    const box: TextBox = { width: 4 * 40 * 1.011, height: 2000, maxFontSize: 40, minFontSize: 40, maxLines: 30, lineHeight: 1.3 };
-    const res = typeset('価格は1,280,000円です', box, m);
+    // 区間「1,280,000万円以上」（約 8em）は 6em の枠に入らないので割れるが、数字の連なり（約 4.4em）は割らない
+    const box: TextBox = { width: 6 * 40 * 1.011, height: 2000, maxFontSize: 40, minFontSize: 40, maxLines: 30, lineHeight: 1.3 };
+    const res = typeset('価格は1,280,000万円以上です', box, m);
     expect(res.lines.join('|')).not.toMatch(/[0-9,]\|[0-9,]/);
   });
 

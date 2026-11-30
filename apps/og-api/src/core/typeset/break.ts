@@ -44,7 +44,14 @@ function splitWide(tokens: Token[], maxEm: number, measurer?: Measurer): Token[]
       if (last && (isLineStartForbidden(g) || isLineEndForbidden(prev!) || digits)) last.push(g);
       else groups.push([g]);
     }
-    groups.forEach((gs, i) => {
+    // 禁則や数字の連結でもなお枠幅を超えるまとまりは、やむを得ず書記素単位に割る（はみ出しより優先）
+    const fitted: string[][] = [];
+    for (const gs of groups) {
+      const w = measurer ? measurer.textEm(gs) : (t.width * gs.length) / t.gs.length;
+      if (w > maxEm && gs.length > 1) for (const g of gs) fitted.push([g]);
+      else fitted.push(gs);
+    }
+    fitted.forEach((gs, i) => {
       const width = measurer ? measurer.textEm(gs) : (t.width * gs.length) / t.gs.length;
       out.push({ gs, text: gs.join(''), width, brk: i === 0 ? t.brk : 'low', space: false });
     });

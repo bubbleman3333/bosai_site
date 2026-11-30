@@ -1,7 +1,7 @@
 import { isHex, normalizeHex } from './color';
 import { ApiError } from './errors';
 import type { FontKey } from './fonts';
-import { graphemeLength } from './typeset/normalize';
+import { graphemeLength, normalizeText } from './typeset/normalize';
 
 export type Theme = 'dark' | 'light';
 export type Align = 'left' | 'center';
@@ -130,7 +130,8 @@ export function parseParams(raw: Query, templateIds: string[]): OgParams {
     throw new ApiError('unknown_template', `template "${template}" はありません。使えるテンプレ: ${templateIds.join(', ')}`, 'template');
   }
   const title = textParam(q, 'title', true);
-  if (!title) throw new ApiError('title_required', 'title は必須です。', 'title');
+  // 絵文字だけ・制御文字だけなど、描画できる文字が残らない場合も「無い」扱い
+  if (!title || normalizeText(title) === '') throw new ApiError('title_required', 'title は必須です。', 'title');
   if ((title.match(/\n/g) ?? []).length > MAX_NEWLINES) {
     throw new ApiError('invalid_param', `title の改行は ${MAX_NEWLINES} つまでです。`, 'title');
   }
@@ -207,4 +208,32 @@ export async function sha256Hex(s: string): Promise<string> {
 /** キャッシュキー = 正規化パラメータ＋テンプレバージョン＋透かし有無の SHA-256（key 自体は含めない） */
 export function cacheKey(p: OgParams, templateVersion: number, watermark: boolean): Promise<string> {
   return sha256Hex(canonicalString(p, { v: templateVersion, wm: watermark }));
+}
+
+/** クエリ文字列の上限（バイト） */
+export const MAX_QUERY_BYTES = 8192;
+
+/**
+ * 生のクエリ文字列を検査する（長さと % エンコード）。
+ * Hono は壊れた % エンコードをそのまま文字列として渡すため、ここで 400 にする。
+ */
+export function checkRawQuery(url: string): void {
+  const i = url.indexOf('?');
+  if (i < 0) return;
+  const raw = url.slice(i + 1).split('#')[0];
+  if (raw.length > MAX_QUERY_BYTES) {
+    throw new ApiError('uri_too_long', `クエリ文字列が長すぎます（${MAX_QUERY_BYTES} バイトまで）。`);
+  }
+  for (const part of raw.split('&')) {
+    try {
+      decodeURIComponent(part.replace(/\+/g, ' '));
+    } catch {
+      const name = part.split('=')[0];
+      let shown = name;
+      try {
+        shown = decodeURIComponent(name);
+      } catch {}
+      throw new ApiError('invalid_param', 'クエリの % エンコードが正しくありません（UTF-8 でエンコードしてください）。', shown || undefined);
+    }
+  }
 }

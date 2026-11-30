@@ -30,7 +30,7 @@ describe('パラメータ', () => {
 
   it('200 文字ちょうどは OK（書記素単位）', () => {
     expect(parse({ title: 'あ'.repeat(200) }).title.length).toBe(200);
-    expect(parse({ title: '👨‍👩‍👧'.repeat(200) }).title).toBeTruthy();
+    expect(parse({ title: '👨‍👩‍👧'.repeat(199) + 'あ' }).title).toBeTruthy();
   });
 
   it('accent=fff は ffffff に展開', () => {

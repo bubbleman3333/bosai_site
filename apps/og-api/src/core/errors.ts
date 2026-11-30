@@ -6,6 +6,7 @@ export type ErrorCode =
   | 'invalid_key'
   | 'plan_required'
   | 'not_found'
+  | 'uri_too_long'
   | 'method_not_allowed'
   | 'rate_limited'
   | 'quota_exceeded'
@@ -19,6 +20,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   invalid_key: 401,
   plan_required: 403,
   not_found: 404,
+  uri_too_long: 414,
   method_not_allowed: 405,
   rate_limited: 429,
   quota_exceeded: 429,

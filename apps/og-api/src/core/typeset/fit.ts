@@ -64,8 +64,23 @@ export function hasLowBreak(lines: Line[]): boolean {
   return lines.some((l, i) => i > 0 && l.tokens[0]?.brk === 'low');
 }
 
-/** low 改行を避けるために追加で試す段数（2px × 2 = 4px まで） */
+/** 行の長さが極端に不揃い（最短 < 最長の 35%）か */
+export function isRagged(lines: Line[]): boolean {
+  if (lines.length < 2) return false;
+  const ws = lines.map((l) => l.width);
+  return Math.min(...ws) < Math.max(...ws) * 0.35 && !lines.some((l, i) => i > 0 && l.tokens[0]?.brk === 'force');
+}
+
+/** 見た目の問題の数（文節内改行・極端な不揃い） */
+function badness(lines: Line[]): number {
+  return (hasLowBreak(lines) ? 1 : 0) + (isRagged(lines) ? 1 : 0);
+}
+
+/** low 改行・不揃いを避けるために追加で試す段数（2px × 2 = 4px まで） */
 export const LOW_BREAK_EXTRA_STEPS = 2;
+
+/** 極端な不揃いを避けるために縮小してよい割合 */
+export const RAGGED_MAX_SHRINK = 0.25;
 
 export function fit(tokens: Token[], box: TextBox, measurer: Measurer): TypesetResult {
   if (tokens.length === 0) return result([], box.maxFontSize, box);
@@ -100,11 +115,14 @@ export function fit(tokens: Token[], box: TextBox, measurer: Measurer): TypesetR
       fallback ??= result(a.lines, sizes[i], box);
       continue;
     }
-    // 文節の途中で改行しているなら、少しだけ小さいサイズで文節境界だけで収まらないか試す
-    if (hasLowBreak(a.lines)) {
-      for (let k = 1; k <= LOW_BREAK_EXTRA_STEPS && i + k < sizes.length; k++) {
-        const b = attempt(sizes[i + k]);
-        if (b && !b.orphan && !hasLowBreak(b.lines)) return result(b.lines, sizes[i + k], box);
+    // 文節の途中で改行している／行の長さが極端に不揃いなら、少しだけ小さいサイズで改善しないか試す
+    const bad = badness(a.lines);
+    if (bad > 0) {
+      // low 改行だけなら 2 段まで、極端な不揃いがあればサイズの 25% 減まで探す
+      const floor = isRagged(a.lines) ? sizes[i] * (1 - RAGGED_MAX_SHRINK) : sizes[i] - LOW_BREAK_EXTRA_STEPS * (box.step ?? 2);
+      for (let k = i + 1; k < sizes.length && sizes[k] >= floor; k++) {
+        const b = attempt(sizes[k]);
+        if (b && !b.orphan && badness(b.lines) < bad) return result(b.lines, sizes[k], box);
       }
     }
     return result(a.lines, sizes[i], box);

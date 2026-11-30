@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { ApiError } from '../core/errors';
 import { hasFeature } from '../core/store/plans';
-import { cacheKey, parseParams } from '../core/params';
+import { cacheKey, checkRawQuery, parseParams } from '../core/params';
 import { layout, renderPng, type RenderResult } from '../core/render';
 import { getTemplate, templateIds } from '../core/templates';
 import { auth } from '../middleware/auth';
@@ -21,6 +21,7 @@ og.get('/api/og', auth(), async (c) => {
   // 分間レートは「新規レンダリング」と debug に掛ける（キャッシュヒット・304 は安価なので対象外）
   const limitRate = () => rateLimit(c, keyId ?? `ip:${ip}`, plan.perMinute);
 
+  checkRawQuery(c.req.url);
   const p = parseParams(c.req.query(), templateIds());
   if (p.scale === 2 && !hasFeature(plan, 'scale2')) {
     throw new ApiError('plan_required', 'scale=2 は Hobby 以上のプランで使えます。', 'scale');

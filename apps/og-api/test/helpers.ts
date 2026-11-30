@@ -1,4 +1,5 @@
 import { createApp } from '../src/app';
+import type { Rasterizer } from '../src/core/rasterizer';
 import { MemoryKV } from '../src/core/store/kv';
 import { LRU } from '../src/core/store/lru';
 import { withOverrides, type Plan, type PlanId } from '../src/core/store/plans';
@@ -16,7 +17,9 @@ export const PRO_KEY = SEED_KEYS[2].key;
 const UNLIMITED = { perMinute: 1_000_000 };
 
 /** テスト用アプリ。既定では分間レートを事実上無制限にする */
-export async function makeApp(opts: { now?: () => number; plans?: Partial<Record<PlanId, Partial<Plan>>> } = {}) {
+export async function makeApp(
+  opts: { now?: () => number; plans?: Partial<Record<PlanId, Partial<Plan>>>; rasterizer?: Rasterizer } = {},
+) {
   let t = Date.UTC(2026, 10, 15, 12, 0, 0);
   const now = opts.now ?? (() => t);
   const kv = new MemoryKV(now);
@@ -29,7 +32,7 @@ export async function makeApp(opts: { now?: () => number; plans?: Partial<Record
     business: UNLIMITED,
     ...opts.plans,
   });
-  const app = createApp({ kv, fonts, rasterizer: resvgRasterizer, assets: nodeAssets, now, plans, lru: new LRU() });
+  const app = createApp({ kv, fonts, rasterizer: opts.rasterizer ?? resvgRasterizer, assets: nodeAssets, now, plans, lru: new LRU() });
   return {
     app,
     kv,
