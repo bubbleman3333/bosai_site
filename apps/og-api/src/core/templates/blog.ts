@@ -35,7 +35,7 @@ export const template: TemplateDef = {
     const height =
       canvas.height - SAFE * 2 - (present.tags ? TAG_H + TAG_GAP : 0) - (footer ? FOOT_H + FOOT_GAP : 0) - subH;
     return {
-      title: { width, height, maxFontSize: tall ? 96 : 76, minFontSize: 36, maxLines: tall ? 7 : 4, lineHeight: 1.35, weight: 700 },
+      title: { width, height, maxFontSize: tall ? 96 : 76, minFontSize: 36, maxLines: tall ? 8 : 5, lineHeight: 1.35, weight: 700 },
       subtitle: { width, height: SUB_FS * SUB_LH * 2, maxFontSize: SUB_FS, minFontSize: 24, maxLines: 2, lineHeight: SUB_LH, weight: 400 },
     };
   },

@@ -2,6 +2,7 @@ import { loadDefaultJapaneseParser } from 'budoux';
 import {
   ALNUM_RUN,
   CURRENCY,
+  KATAKANA,
   NO_SPLIT_REPEAT,
   NUMBER_SUFFIX,
   isLineEndForbidden,
@@ -73,6 +74,7 @@ function opportunity(prev: string, cur: string, phrase: boolean): Opp {
   if (isLineStartForbidden(cur)) return 'none';
   if (isLineEndForbidden(prev)) return 'none';
   if (ALNUM_RUN.test(prev) && ALNUM_RUN.test(cur)) return 'none';
+  if (KATAKANA.test(prev) && KATAKANA.test(cur)) return 'none';
   if (CURRENCY.has(prev) && DIGIT.test(cur)) return 'none';
   if (DIGIT.test(prev) && NUMBER_SUFFIX.has(cur)) return 'none';
   if (prev === cur && NO_SPLIT_REPEAT.has(cur)) return 'none';

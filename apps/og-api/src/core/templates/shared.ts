@@ -71,7 +71,7 @@ export function pill(text: string, style: Style): VNode {
 }
 
 /** ルート（キャンバス全体） */
-export function root(ctx: TemplateCtx, style: Style, ...children: Array<VNode | null | false>): VNode {
+export function root(ctx: TemplateCtx, style: Style, ...children: Array<VNode | null | false | '' | undefined>): VNode {
   return box(
     {
       position: 'relative',

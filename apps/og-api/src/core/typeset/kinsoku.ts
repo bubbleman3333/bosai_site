@@ -43,3 +43,6 @@ export function isLineStartForbidden(g: string): boolean {
 export function isLineEndForbidden(g: string): boolean {
   return LINE_END_FORBIDDEN.has(g);
 }
+
+/** カタカナ語（長音含む）。連続している間は分割しない（枠幅を超える場合のみ文字単位で分割） */
+export const KATAKANA = /^[\u30A1-\u30FA\u30FC\u31F0-\u31FF]$/;
