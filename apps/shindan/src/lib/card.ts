@@ -1,8 +1,9 @@
-import { ELEMENT_KEYS, ELEMENTS, type ElementKey } from '../data/elements';
-import { TYPE_MAP, type ShindanType } from '../data/types';
-import { SITE_CATCH, SITE_NAME } from './ogp';
-import { HASHTAG } from './share';
+import { OSHIKATSU_JA } from '../quizzes/oshikatsu/ja';
+import type { QuizDefinition, TypeDef } from '../quizzes/types';
+import { t } from './i18n';
 import { wrapText } from './wrapText';
+
+type ShindanType = TypeDef;
 
 export const FONT_FAMILY = "'Zen Maru Gothic', sans-serif";
 const INK = '#2B1B4A';
@@ -18,7 +19,9 @@ export const CARD_SIZE = {
 export interface CardOptions {
   variant: 'download' | 'og';
   /** 成分 %（download のみ使用） */
-  percents?: Record<ElementKey, number>;
+  percents?: Record<string, number>;
+  /** 診断の定義（既定は推し活いきもの診断の日本語） */
+  quiz?: QuizDefinition;
   /** 読み込み済みのいきもの画像。無ければ成分色の丸＋頭文字で代替 */
   image?: CanvasImageSource | null;
   /** カード下部に出す URL 表記 */
@@ -76,7 +79,7 @@ function pill(ctx: Ctx, text: string, cx: number, cy: number, size: number, fami
   ctx.fillText(text, cx, cy + size * 0.04);
 }
 
-function drawAnimal(ctx: Ctx, type: ShindanType, image: CanvasImageSource | null | undefined, x: number, y: number, size: number, family: string) {
+function drawAnimal(ctx: Ctx, type: ShindanType, image: CanvasImageSource | null | undefined, x: number, y: number, size: number, family: string, color = '#FF5FA2') {
   // 背景の丸
   ctx.fillStyle = '#FFF5FB';
   ctx.beginPath();
@@ -87,7 +90,7 @@ function drawAnimal(ctx: Ctx, type: ShindanType, image: CanvasImageSource | null
     ctx.drawImage(image, x + pad, y + pad, size - pad * 2, size - pad * 2);
   } else {
     // 代替: 成分色の丸＋頭文字
-    ctx.fillStyle = ELEMENTS[type.main].color;
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(x + size / 2, y + size / 2, size * 0.38, 0, Math.PI * 2);
     ctx.fill();
@@ -117,8 +120,12 @@ function fillLines(ctx: Ctx, lines: string[], x: number, y: number, lineHeight: 
 /** 結果カード（download: 1080×1350）/ OGP 画像（og: 1200×630）を描く */
 export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
   const family = opts.fontFamily ?? FONT_FAMILY;
-  const from = ELEMENTS[type.main].color;
-  const to = ELEMENTS[type.sub].color;
+  const def = opts.quiz ?? OSHIKATSU_JA;
+  const els = Object.fromEntries(def.elements.map((e) => [e.key, e]));
+  const from = els[type.main].color;
+  const to = els[type.sub].color;
+  const SITE_NAME = def.title;
+  const HASHTAG = def.hashtag;
   const measure = (s: string) => ctx.measureText(s).width;
 
   if (opts.variant === 'og') {
@@ -127,7 +134,7 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
     ctx.fillStyle = '#FFFFFF';
     roundRect(ctx, 40, 40, W - 80, H - 80, 40);
     ctx.fill();
-    drawAnimal(ctx, type, opts.image, 90, 125, 380, family);
+    drawAnimal(ctx, type, opts.image, 90, 125, 380, family, from);
 
     const x = 520;
     ctx.textAlign = 'left';
@@ -147,9 +154,9 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
     fillLines(ctx, wrapText(measure, type.catch, W - x - 90).slice(0, 2), x, afterName + 75, 56);
 
     // 成分の色見本
-    ELEMENT_KEYS.forEach((k, i) => {
+    def.elements.forEach(({ key: k, color }, i) => {
       const isKey = k === type.main || k === type.sub;
-      ctx.fillStyle = ELEMENTS[k].color;
+      ctx.fillStyle = color;
       ctx.globalAlpha = isKey ? 1 : 0.25;
       roundRect(ctx, x + i * 70, 450, 56, 20, 10);
       ctx.fill();
@@ -174,13 +181,13 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
   roundRect(ctx, px, py, pw, ph, 48);
   ctx.fill();
 
-  drawAnimal(ctx, type, opts.image, W / 2 - 150, py + 40, 300, family);
+  drawAnimal(ctx, type, opts.image, W / 2 - 150, py + 40, 300, family, from);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   font(ctx, 700, 34, family);
   ctx.fillStyle = INK_SOFT;
-  ctx.fillText('わたしの推し活タイプは', W / 2, py + 400);
+  ctx.fillText(def.ui.cardYourType, W / 2, py + 400);
 
   fitFont(ctx, type.name, 700, 86, 60, pw - 80, family);
   ctx.fillStyle = INK;
@@ -199,8 +206,8 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
   const barX = px + 200;
   const barW = pw - 200 - 170;
   let by = y + 60;
-  for (const k of ELEMENT_KEYS) {
-    const el = ELEMENTS[k];
+  for (const el of def.elements) {
+    const k = el.key;
     font(ctx, 700, 36, family);
     ctx.textAlign = 'left';
     ctx.fillStyle = INK;
@@ -221,11 +228,11 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
   }
 
   // 相棒
-  const best = TYPE_MAP[type.best];
+  const best = def.types.find((x) => x.id === type.best);
   ctx.textAlign = 'center';
   font(ctx, 700, 34, family);
   ctx.fillStyle = INK_SOFT;
-  ctx.fillText(`最高の相棒は ${best ? best.name : ''}`, W / 2, py + ph - 50);
+  ctx.fillText(t(def.ui.cardBest, { name: best ? best.name : '' }), W / 2, py + ph - 50);
 
   pill(ctx, `#${HASHTAG}`, W / 2, 1262, 34, family, PURPLE_DEEP);
   if (opts.urlLabel) {
@@ -242,7 +249,10 @@ export function drawDefaultOg(
   ctx: Ctx,
   images: { type: ShindanType; image: CanvasImageSource | null }[],
   fontFamily: string = FONT_FAMILY,
+  def: QuizDefinition = OSHIKATSU_JA,
 ): void {
+  const SITE_NAME = def.title;
+  const els = Object.fromEntries(def.elements.map((e) => [e.key, e]));
   const { width: W, height: H } = CARD_SIZE.og;
   background(ctx, W, H, '#FF7EB6', '#7C5CFF');
   ctx.fillStyle = '#FFFFFF';
@@ -252,7 +262,7 @@ export function drawDefaultOg(
   ctx.textBaseline = 'alphabetic';
   font(ctx, 700, 40, fontFamily);
   ctx.fillStyle = PURPLE_DEEP;
-  ctx.fillText(SITE_CATCH, W / 2, 140);
+  ctx.fillText(def.tagline, W / 2, 140);
   font(ctx, 700, 96, fontFamily);
   ctx.fillStyle = INK;
   ctx.fillText(SITE_NAME, W / 2, 250);
@@ -264,12 +274,12 @@ export function drawDefaultOg(
   images.forEach(({ type, image }, i) => {
     const r = Math.floor(i / perRow);
     const c = i % perRow;
-    drawAnimal(ctx, type, image, (W - rowW) / 2 + c * (size + gap), 282 + r * (size + 10), size, fontFamily);
+    drawAnimal(ctx, type, image, (W - rowW) / 2 + c * (size + gap), 282 + r * (size + 10), size, fontFamily, els[type.main]?.color);
   });
   ctx.textAlign = 'center';
   font(ctx, 700, 26, fontFamily);
   ctx.fillStyle = INK_SOFT;
-  ctx.fillText(`12 問・約 1 分・全 12 タイプ　#${HASHTAG}`, W / 2, 558);
+  ctx.fillText(`${def.meta}　#${def.hashtag}`, W / 2, 558);
 }
 
 /** 画像を読み込む。失敗時は null（代替描画に切り替える） */
@@ -297,11 +307,11 @@ export async function ensureFonts(text: string): Promise<void> {
 }
 
 /** カードに描く文字列（フォント事前読み込み用） */
-export function cardText(type: ShindanType): string {
-  const best = TYPE_MAP[type.best];
+export function cardText(type: ShindanType, def: QuizDefinition = OSHIKATSU_JA): string {
+  const best = def.types.find((x) => x.id === type.best);
   return [
-    SITE_NAME, SITE_CATCH, type.name, type.catch, 'わたしの推し活タイプは', '最高の相棒は',
-    best?.name ?? '', HASHTAG, '#%0123456789-./:', '12 問・約 1 分・全 12 タイプ',
-    ...ELEMENT_KEYS.map((k) => ELEMENTS[k].name),
+    def.title, def.tagline, type.name, type.catch, def.ui.cardYourType, def.ui.cardBest,
+    best?.name ?? '', def.hashtag, '#%0123456789-./:×', def.meta, def.ui.pairCardHeading,
+    ...def.elements.map((e) => e.name),
   ].join('');
 }

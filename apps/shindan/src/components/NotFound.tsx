@@ -1,16 +1,16 @@
-import { topPath } from '../lib/route';
-import { BASE } from '../lib/config';
 import { Link } from './Link';
+import { useQuiz } from './QuizContext';
 
 export function NotFound() {
+  const { ui, path } = useQuiz();
   return (
     <div class="wrap" style={{ textAlign: 'center' }}>
       <section class="panel">
         <p style={{ fontSize: '48px', margin: 0 }} aria-hidden="true">🔍</p>
-        <h1 style={{ fontSize: '24px' }}>ページが見つかりません</h1>
-        <p class="muted">URL が変わったか、存在しないページです。</p>
-        <Link href={topPath(BASE)} class="btn btn-primary">
-          トップへ戻る
+        <h1 style={{ fontSize: '24px' }}>{ui.notFoundTitle}</h1>
+        <p class="muted">{ui.notFoundText}</p>
+        <Link href={path.top()} class="btn btn-primary">
+          {ui.backToTopButton}
         </Link>
       </section>
     </div>

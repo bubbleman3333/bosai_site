@@ -3,18 +3,20 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { TYPES } from './src/data/types.ts';
-import { renderTopHtml, renderTypeHtml } from './src/lib/ogp.ts';
+import { DEFAULT_SITE_URL } from './src/data/site.ts';
+import { buildStaticPages } from './src/lib/staticPages.ts';
+import { renderTopHtml } from './src/lib/ogp.ts';
 import { normalizeBase } from './src/lib/route.ts';
 
-const DEFAULT_SITE_URL = 'https://example.com';
-
-/** ビルド後、タイプごとの静的 HTML（OGP 付き）を dist/t/<id>/index.html に書き出す */
-function typePages(siteUrl: string, base: string): Plugin {
+/**
+ * ビルド後、静的 HTML（OGP 付き）を書き出す。
+ * 対象は src/quizzes/index.ts に登録された全診断 × 言語（タイプ・図鑑・相性・法務ページ・404・sitemap・robots）。
+ */
+function staticPages(siteUrl: string, base: string, env: Record<string, string>): Plugin {
   let outDir = 'dist';
   const root = siteUrl + base; // 例: https://example.com/shindan/
   return {
-    name: 'shindan-type-pages',
+    name: 'shindan-static-pages',
     configResolved(c) {
       outDir = resolve(c.root, c.build.outDir);
     },
@@ -31,21 +33,20 @@ function typePages(siteUrl: string, base: string): Plugin {
       try {
         template = readFileSync(indexPath, 'utf8');
       } catch {
-        return; // ライブラリビルド等で index.html が無い場合
+        return;
       }
       if (!template.includes('<!--SHINDAN_META-->')) return;
-      for (const type of TYPES) {
-        const dir = resolve(outDir, 't', type.id);
-        mkdirSync(dir, { recursive: true });
-        writeFileSync(resolve(dir, 'index.html'), renderTypeHtml(template, type, root));
+      const { files, warnings } = buildStaticPages(template, root, env);
+      for (const [rel, content] of Object.entries(files)) {
+        const file = resolve(outDir, rel);
+        mkdirSync(resolve(file, '..'), { recursive: true });
+        writeFileSync(file, content);
       }
-      writeFileSync(indexPath, renderTopHtml(template, root));
       if (siteUrl === DEFAULT_SITE_URL) {
-        console.warn(
-          `\n[shindan] VITE_SITE_URL が既定値 (${DEFAULT_SITE_URL}) のままです。OGP の絶対 URL を正しくするには .env に本番 URL を設定してビルドしてください。\n`,
-        );
+        warnings.unshift(`VITE_SITE_URL が既定値 (${DEFAULT_SITE_URL}) のままです。OGP の絶対 URL を正しくするには .env に本番 URL を設定してビルドしてください。`);
       }
-      console.log(`[shindan] wrote ${TYPES.length} type pages to ${outDir}/t/`);
+      for (const w of warnings) console.warn(`\n[shindan] ⚠ ${w}`);
+      console.log(`\n[shindan] wrote ${Object.keys(files).length} static files to ${outDir}/`);
     },
   };
 }
@@ -56,13 +57,13 @@ export default defineConfig(({ mode }) => {
   const base = normalizeBase(env.VITE_BASE || '/');
   return {
     base,
-    plugins: [preact(), typePages(siteUrl, base)],
+    plugins: [preact(), staticPages(siteUrl, base, env)],
+    define: {
+      'import.meta.env.VITE_SITE_URL': JSON.stringify(siteUrl),
+    },
     build: {
       // フォントは CSS に埋め込まず別ファイルにする（unicode-range で必要な分だけ読まれる）
       assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
-    },
-    define: {
-      'import.meta.env.VITE_SITE_URL': JSON.stringify(siteUrl),
     },
     test: {
       environment: 'jsdom',

@@ -1,57 +1,54 @@
 import { useEffect } from 'preact/hooks';
-import { TYPES } from '../data/types';
-import { ELEMENT_KEYS, ELEMENTS } from '../data/elements';
 import { track } from '../lib/analytics';
-import { typePath } from '../lib/route';
-import { BASE } from '../lib/config';
 import { Animal } from './Animal';
 import { AdSlot } from './AdSlot';
 import { Link } from './Link';
-import { HASHTAG, SITE_CATCH, SITE_META, SITE_NAME } from '../data/site';
+import { useQuiz } from './QuizContext';
 
 export function Top({ onStart }: { onStart: () => void }) {
+  const { def, ui, path } = useQuiz();
   useEffect(() => track('view_top'), []);
   return (
     <>
       <section class="hero">
-        <span class="kicker">{SITE_META}</span>
-        <h1>{SITE_NAME}</h1>
-        <p class="lead">{SITE_CATCH}</p>
+        <span class="kicker">{def.meta}</span>
+        <h1>{def.title}</h1>
+        <p class="lead">{def.tagline}</p>
         <div class="hero-animals" aria-hidden="true">
-          {TYPES.slice(0, 6).map((t) => (
+          {def.types.slice(0, 6).map((t) => (
             <Animal key={t.id} type={t} decorative />
           ))}
         </div>
         <button type="button" class="btn btn-primary" style={{ minWidth: '240px', fontSize: '20px' }} onClick={onStart}>
-          診断スタート
+          {ui.startButton}
         </button>
-        <p class="meta">#{HASHTAG}</p>
+        <p class="meta">#{def.hashtag}</p>
       </section>
       <div class="wrap">
         <section class="panel">
-          <h2 class="section-title">推し活の 4 成分</h2>
+          <h2 class="section-title">{ui.elementsTitle}</h2>
           <p style={{ marginTop: 0 }}>
-            性格ではなく、あなたの推し活の<b>行動の配合</b>を出します。いちばん多い成分（メイン）と、2 番目の成分（サブ）の組み合わせで、12 種のいきものに。
+            {ui.elementsLeadBefore}<b>{ui.elementsLeadBold}</b>{ui.elementsLeadAfter}
           </p>
           <ul class="reset elements-legend">
-            {ELEMENT_KEYS.map((k) => (
-              <li key={k}>
+            {def.elements.map((el) => (
+              <li key={el.key}>
                 <b>
-                  <span class="dot" style={{ background: ELEMENTS[k].color }} />
-                  {ELEMENTS[k].name}
+                  <span class="dot" style={{ background: el.color }} />
+                  {el.name}
                 </b>
-                <span class="muted">{ELEMENTS[k].meaning}</span>
+                <span class="muted">{el.meaning}</span>
               </li>
             ))}
           </ul>
         </section>
 
         <section class="panel">
-          <h2 class="section-title">全 12 タイプ</h2>
+          <h2 class="section-title">{ui.allTypesTitle}</h2>
           <ul class="reset type-grid">
-            {TYPES.map((t) => (
+            {def.types.map((t) => (
               <li key={t.id} style={{ listStyle: 'none' }}>
-                <Link href={typePath(t.id, BASE)}>
+                <Link href={path.type(t.id)}>
                   <Animal type={t} decorative />
                   <span>{t.name}</span>
                 </Link>
@@ -62,7 +59,7 @@ export function Top({ onStart }: { onStart: () => void }) {
 
         <div style={{ marginTop: '24px' }}>
           <button type="button" class="btn btn-primary btn-block" onClick={onStart}>
-            診断スタート
+            {ui.startButton}
           </button>
         </div>
 

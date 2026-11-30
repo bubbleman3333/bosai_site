@@ -1,6 +1,8 @@
-import type { ShindanType } from '../data/types';
-
+import type { QuizDefinition, TypeDef } from '../quizzes/types.ts';
+import { OSHIKATSU_JA } from '../quizzes/oshikatsu/ja.ts';
+import { ogDir, quizPrefix } from '../quizzes/index.ts';
 import { SITE_CATCH, SITE_NAME } from '../data/site.ts';
+import { t } from './i18n.ts';
 
 export { SITE_CATCH, SITE_NAME };
 export const MARKER = '<!--SHINDAN_META-->';
@@ -14,21 +16,35 @@ export function escapeHtml(s: string): string {
     .replace(/'/g, '&#39;');
 }
 
-interface Meta {
+export interface PageMeta {
   title: string;
   description: string;
+  /** 絶対 URL（canonical・og:url） */
   url: string;
+  /** 絶対 URL の 1200×630 画像 */
   image: string;
   type: 'website' | 'article';
+  /** html の lang 属性 */
+  lang?: string;
+  siteName?: string;
+  locale?: string;
+  /** 例: "noindex,follow" */
+  robots?: string;
+  /** hreflang の対応ページ */
+  alternates?: { hreflang: string; href: string }[];
+  /** 構造化データ（JSON-LD） */
+  jsonLd?: object;
 }
 
-function metaTags(m: Meta): string {
+function metaTags(m: PageMeta): string {
   const e = escapeHtml;
-  return [
+  const tags = [
     `<title>${e(m.title)}</title>`,
     `<meta name="description" content="${e(m.description)}" />`,
+    ...(m.robots ? [`<meta name="robots" content="${e(m.robots)}" />`] : []),
     `<link rel="canonical" href="${e(m.url)}" />`,
-    `<meta property="og:site_name" content="${e(SITE_NAME)}" />`,
+    ...(m.alternates ?? []).map((a) => `<link rel="alternate" hreflang="${e(a.hreflang)}" href="${e(a.href)}" />`),
+    `<meta property="og:site_name" content="${e(m.siteName ?? SITE_NAME)}" />`,
     `<meta property="og:title" content="${e(m.title)}" />`,
     `<meta property="og:description" content="${e(m.description)}" />`,
     `<meta property="og:url" content="${e(m.url)}" />`,
@@ -36,45 +52,61 @@ function metaTags(m: Meta): string {
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:type" content="${m.type}" />`,
-    `<meta property="og:locale" content="ja_JP" />`,
+    `<meta property="og:locale" content="${e(m.locale ?? 'ja_JP')}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${e(m.title)}" />`,
     `<meta name="twitter:description" content="${e(m.description)}" />`,
     `<meta name="twitter:image" content="${e(m.image)}" />`,
-  ].join('\n    ');
+  ];
+  if (m.jsonLd) {
+    // </script> を閉じられないよう < をエスケープ
+    tags.push(`<script type="application/ld+json">${JSON.stringify(m.jsonLd).replace(/</g, '\\u003c')}</script>`);
+  }
+  return tags.join('\n    ');
 }
 
 /** テンプレート内の既存 <title> を取り除き、目印コメントをメタタグに置き換える */
-function inject(template: string, tags: string): string {
-  const withoutTitle = template.replace(/<title>[\s\S]*?<\/title>\s*/i, '');
-  if (!withoutTitle.includes(MARKER)) throw new Error('SHINDAN_META marker not found in template');
-  return withoutTitle.replace(MARKER, tags);
+export function renderHtml(template: string, m: PageMeta): string {
+  let html = template.replace(/<title>[\s\S]*?<\/title>\s*/i, '');
+  if (!html.includes(MARKER)) throw new Error('SHINDAN_META marker not found in template');
+  if (m.lang) html = html.replace(/<html lang="[^"]*"/, `<html lang="${escapeHtml(m.lang)}"`);
+  return html.replace(MARKER, metaTags(m));
 }
 
+const ogLocale = (def: QuizDefinition) => (def.locale === 'en' ? 'en_US' : 'ja_JP');
+
 /** root は SITE_URL + BASE の絶対 URL（末尾スラッシュあり）。例: https://example.com/ */
-export function typeMeta(type: ShindanType, root: string): Meta {
+export function typeMeta(type: TypeDef, root: string, def: QuizDefinition = OSHIKATSU_JA): PageMeta {
+  const site = def.title;
   return {
-    title: `${type.name}｜${SITE_NAME}`,
-    description: `${type.catch}。あなたの推し方をいきものに例える 12 問の診断。`,
-    url: `${root}t/${type.id}/`,
-    image: `${root}og/${type.id}.png`,
+    title: t(def.ui.metaTitleType, { name: type.name, site }),
+    description: t(def.ui.metaDescType, { catch: type.catch }),
+    url: `${root}${quizPrefix(def)}t/${type.id}/`,
+    image: `${root}${ogDir(def)}${type.id}.png`,
     type: 'article',
+    lang: def.ui.htmlLang,
+    siteName: site,
+    locale: ogLocale(def),
   };
 }
 
-export function renderTypeHtml(template: string, type: ShindanType, siteUrl: string): string {
-  return inject(template, metaTags(typeMeta(type, siteUrl)));
+export function topMeta(root: string, def: QuizDefinition = OSHIKATSU_JA): PageMeta {
+  return {
+    title: t(def.ui.metaTitleTop, { site: def.title, tagline: def.tagline }),
+    description: def.ui.metaDescTop,
+    url: `${root}${quizPrefix(def)}`,
+    image: `${root}${ogDir(def)}default.png`,
+    type: 'website',
+    lang: def.ui.htmlLang,
+    siteName: def.title,
+    locale: ogLocale(def),
+  };
 }
 
-export function renderTopHtml(template: string, siteUrl: string): string {
-  return inject(
-    template,
-    metaTags({
-      title: `${SITE_NAME}｜${SITE_CATCH}`,
-      description: '通う・叫ぶ・掘る・積む。あなたの推し活の成分を 12 問で診断して、全 12 種のいきものに例えます。約 1 分。',
-      url: siteUrl,
-      image: `${siteUrl}og/default.png`,
-      type: 'website',
-    }),
-  );
+export function renderTypeHtml(template: string, type: TypeDef, siteUrl: string, def: QuizDefinition = OSHIKATSU_JA): string {
+  return renderHtml(template, typeMeta(type, siteUrl, def));
+}
+
+export function renderTopHtml(template: string, siteUrl: string, def: QuizDefinition = OSHIKATSU_JA): string {
+  return renderHtml(template, topMeta(siteUrl, def));
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { getType, TYPES } from '../data/types';
 import { animalUrl } from '../data/animals';
 import { CARD_SIZE, cardText, drawCard, drawDefaultOg, ensureFonts, loadImage } from '../lib/card';
+import type { QuizDefinition } from '../quizzes/types';
 
 declare global {
   interface Window {
@@ -9,8 +9,8 @@ declare global {
   }
 }
 
-/** OGP 画像生成用の隠しモード。/?og=<id> または /?og=default */
-export function OgPreview({ id }: { id: string }) {
+/** OGP 画像生成用の隠しモード。/?og=<id|default|pair>（英語は /en/?og=…） */
+export function OgPreview({ id, def }: { id: string; def: QuizDefinition }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState('');
 
@@ -19,18 +19,18 @@ export function OgPreview({ id }: { id: string }) {
       const ctx = ref.current?.getContext('2d');
       if (!ctx) return;
       if (id === 'default') {
-        const imgs = await Promise.all(TYPES.map((t) => loadImage(animalUrl(t.twemoji))));
-        await ensureFonts(TYPES.map(cardText).join(''));
-        drawDefaultOg(ctx, TYPES.map((type, i) => ({ type, image: imgs[i] })));
+        const imgs = await Promise.all(def.types.map((t) => loadImage(animalUrl(t.twemoji))));
+        await ensureFonts(def.types.map((t) => cardText(t, def)).join(''));
+        drawDefaultOg(ctx, def.types.map((type, i) => ({ type, image: imgs[i] })), undefined, def);
       } else {
-        const type = getType(id);
+        const type = def.types.find((t) => t.id === id);
         if (!type) {
           setError(`unknown id: ${id}`);
           return;
         }
         const image = await loadImage(animalUrl(type.twemoji));
-        await ensureFonts(cardText(type));
-        drawCard(ctx, type, { variant: 'og', image });
+        await ensureFonts(cardText(type, def));
+        drawCard(ctx, type, { variant: 'og', image, quiz: def });
       }
       window.__ogReady = true;
     })();

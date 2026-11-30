@@ -1,32 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { QUESTIONS } from '../data/questions';
-import type { ElementKey } from '../data/elements';
 import { shuffle } from '../lib/shuffle';
 import { track } from '../lib/analytics';
+import { t } from '../lib/i18n';
+import { useQuiz } from './QuizContext';
 
 export interface QuizProps {
-  onComplete: (answers: ElementKey[]) => void;
+  onComplete: (answers: string[]) => void;
   onExit?: () => void;
   /** 選択肢シャッフル用の乱数（テストで固定できる） */
   rand?: () => number;
 }
 
 export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
+  const { def, ui } = useQuiz();
+  const questions = def.questions;
   // 並びは質問画面を開いたときに 1 回だけ決める
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const orders = useMemo(() => QUESTIONS.map((q) => shuffle(q.choices, rand)), []);
+  const orders = useMemo(() => questions.map((q) => shuffle(q.choices, rand)), []);
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<ElementKey[]>([]);
+  const [answers, setAnswers] = useState<string[]>([]);
   const container = useRef<HTMLDivElement>(null);
-  const total = QUESTIONS.length;
-  const q = QUESTIONS[index];
+  const total = questions.length;
+  const q = questions[index];
 
   useEffect(() => {
     // 次の質問の最初の選択肢へフォーカス（キーボードだけで回答できるように）
     container.current?.querySelector<HTMLButtonElement>('.choice')?.focus({ preventScroll: true });
   }, [index]);
 
-  const choose = (el: ElementKey) => {
+  const choose = (el: string) => {
     const next = [...answers.slice(0, index), el];
     track('quiz_answer', { q: q.no, el });
     if (next.length === total) {
@@ -51,7 +53,7 @@ export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
         <span class="progress-track" aria-hidden="true">
           <span class="progress-fill" style={{ width: `${((index + 1) / total) * 100}%`, display: 'block' }} />
         </span>
-        <span aria-label={`${total} 問中 ${index + 1} 問目`} data-testid="progress">
+        <span aria-label={t(ui.progressAria, { total, n: index + 1 })} data-testid="progress">
           {index + 1}/{total}
         </span>
       </div>
@@ -73,7 +75,7 @@ export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
         </div>
       </section>
       <button type="button" class="quiz-back" onClick={back}>
-        {index === 0 ? '← トップへ戻る' : '← 1 つ戻る'}
+        {index === 0 ? ui.backToTop : ui.back}
       </button>
     </div>
   );

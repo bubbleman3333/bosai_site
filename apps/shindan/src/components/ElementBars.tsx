@@ -1,15 +1,16 @@
-import { ELEMENT_KEYS, ELEMENTS, type ElementKey } from '../data/elements';
+import { useQuiz } from './QuizContext';
 
-export function ElementBars({ percents }: { percents: Record<ElementKey, number> }) {
+export function ElementBars({ percents }: { percents: Record<string, number> }) {
+  const { def, ui } = useQuiz();
   return (
-    <div class="bars" role="list" aria-label="推し活の成分">
-      {ELEMENT_KEYS.map((k) => (
-        <div class="bar-row" role="listitem" key={k}>
-          <span>{ELEMENTS[k].name}</span>
+    <div class="bars" role="list" aria-label={ui.barsAria}>
+      {def.elements.map((el) => (
+        <div class="bar-row" role="listitem" key={el.key}>
+          <span>{el.name}</span>
           <span class="bar-track" aria-hidden="true">
-            <span class="bar-fill" style={{ width: `${percents[k]}%`, background: ELEMENTS[k].color, display: 'block' }} />
+            <span class="bar-fill" style={{ width: `${percents[el.key] ?? 0}%`, background: el.color, display: 'block' }} />
           </span>
-          <span class="pct">{percents[k]}%</span>
+          <span class="pct">{percents[el.key] ?? 0}%</span>
         </div>
       ))}
     </div>

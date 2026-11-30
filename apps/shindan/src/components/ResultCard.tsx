@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { ShindanType } from '../data/types';
-import type { ElementKey } from '../data/elements';
+import type { TypeDef } from '../quizzes/types';
 import { CARD_SIZE, cardText, drawCard, ensureFonts, loadImage } from '../lib/card';
 import { animalUrl } from '../data/animals';
 import { track } from '../lib/analytics';
-import { HASHTAG, typeUrl } from '../lib/share';
+import { typeUrl } from '../lib/share';
+import { t } from '../lib/i18n';
+import { useQuiz } from './QuizContext';
 import { BASE, SITE_URL } from '../lib/config';
 
 function toBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
 }
 
-export function ResultCard({ type, percents }: { type: ShindanType; percents: Record<ElementKey, number> }) {
+export function ResultCard({ type, percents }: { type: TypeDef; percents: Record<string, number> }) {
+  const { def, ui } = useQuiz();
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
-  const filename = `oshikatsu-ikimono-${type.id}.png`;
-  const url = typeUrl(SITE_URL, BASE, type.id);
+  const filename = `${def.filePrefix}-${type.id}.png`;
+  const url = typeUrl(SITE_URL, BASE, type.id, def);
 
   useEffect(() => {
     let alive = true;
@@ -24,9 +26,9 @@ export function ResultCard({ type, percents }: { type: ShindanType; percents: Re
       const canvas = ref.current;
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx) return;
-      const [image] = await Promise.all([loadImage(animalUrl(type.twemoji)), ensureFonts(cardText(type) + url)]);
+      const [image] = await Promise.all([loadImage(animalUrl(type.twemoji)), ensureFonts(cardText(type, def) + url)]);
       if (!alive) return;
-      drawCard(ctx, type, { variant: 'download', percents, image, urlLabel: url.replace(/^https?:\/\//, '') });
+      drawCard(ctx, type, { variant: 'download', percents, image, urlLabel: url.replace(/^https?:\/\//, ''), quiz: def });
       setReady(true);
       try {
         const blob = await toBlob(canvas);
@@ -68,7 +70,7 @@ export function ResultCard({ type, percents }: { type: ShindanType; percents: Re
     try {
       await navigator.share({
         files: [new File([blob], filename, { type: 'image/png' })],
-        text: `#${HASHTAG} ${url}`,
+        text: `#${def.hashtag} ${url}`,
       });
     } catch {
       /* キャンセル */
@@ -83,17 +85,17 @@ export function ResultCard({ type, percents }: { type: ShindanType; percents: Re
         width={CARD_SIZE.download.width}
         height={CARD_SIZE.download.height}
         role="img"
-        aria-label={`${type.name}の結果カード`}
+        aria-label={t(ui.cardAria, { name: type.name })}
       />
       <p class="muted" style={{ margin: 0, fontSize: '14px', textAlign: 'center' }}>
-        プロフや固定ポストに貼れる縦長カード（1080×1350）
+        {ui.cardNoteFeed}
       </p>
       <button type="button" class="btn btn-primary btn-block" onClick={download} disabled={!ready}>
-        画像をダウンロード
+        {ui.download}
       </button>
       {canNativeShare && (
         <button type="button" class="btn btn-deep btn-block" onClick={nativeShare}>
-          画像つきで共有
+          {ui.nativeShare}
         </button>
       )}
     </div>

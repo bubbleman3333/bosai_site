@@ -9,7 +9,7 @@ export interface SavedResult extends ScoreResult {
   at: number;
 }
 
-function safe<T>(fn: () => T, fallback: T): T {
+export function safe<T>(fn: () => T, fallback: T): T {
   try {
     return fn();
   } catch {
@@ -17,13 +17,13 @@ function safe<T>(fn: () => T, fallback: T): T {
   }
 }
 
-export function saveLast(r: SavedResult): void {
-  safe(() => sessionStorage.setItem(LAST_KEY, JSON.stringify(r)), undefined);
+export function saveLast(r: SavedResult, key = LAST_KEY): void {
+  safe(() => sessionStorage.setItem(key, JSON.stringify(r)), undefined);
 }
 
-export function loadLast(): SavedResult | null {
+export function loadLast(key = LAST_KEY): SavedResult | null {
   return safe(() => {
-    const raw = sessionStorage.getItem(LAST_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return null;
     const v = JSON.parse(raw) as SavedResult;
     if (!v || typeof v.typeId !== 'string' || !v.percents) return null;

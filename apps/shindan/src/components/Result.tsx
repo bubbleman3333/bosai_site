@@ -1,5 +1,5 @@
 import { useEffect } from 'preact/hooks';
-import type { ShindanType } from '../data/types';
+import type { TypeDef } from '../quizzes/types';
 import type { SavedResult } from '../lib/storage';
 import { track } from '../lib/analytics';
 import { ElementBars } from './ElementBars';
@@ -10,26 +10,28 @@ import { PremiumCta } from './PremiumCta';
 import { AffiliateSlot } from './AffiliateSlot';
 import { AdSlot } from './AdSlot';
 import { useNav } from './Link';
+import { useQuiz } from './QuizContext';
 
 /** 本人向けの結果画面 */
-export function Result({ type, saved }: { type: ShindanType; saved: SavedResult }) {
+export function Result({ type, saved }: { type: TypeDef; saved: SavedResult }) {
   const { startQuiz } = useNav();
+  const { ui } = useQuiz();
   useEffect(() => track('view_type', { type: type.id, me: true }), [type.id]);
   return (
     <div class="wrap">
       <TypeHero type={type} me />
       <section class="panel">
-        <h2 class="section-title">あなたの推し活成分</h2>
+        <h2 class="section-title">{ui.barsTitle}</h2>
         <ElementBars percents={saved.percents} />
       </section>
       <TypeBody type={type} />
       <Matches type={type} />
       <section class="panel">
-        <h2 class="section-title">結果カード</h2>
+        <h2 class="section-title">{ui.cardTitle}</h2>
         <ResultCard type={type} percents={saved.percents} />
       </section>
       <section class="panel">
-        <h2 class="section-title">シェアする</h2>
+        <h2 class="section-title">{ui.shareTitle}</h2>
         <ShareButtons type={type} percents={saved.percents} />
       </section>
       <PremiumCta type={type} />
@@ -44,7 +46,7 @@ export function Result({ type, saved }: { type: ShindanType; saved: SavedResult 
             startQuiz();
           }}
         >
-          もう一度診断する
+          {ui.retry}
         </button>
       </div>
     </div>
