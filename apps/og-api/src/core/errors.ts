@@ -1,0 +1,50 @@
+export type ErrorCode =
+  | 'title_required'
+  | 'param_too_long'
+  | 'invalid_param'
+  | 'unknown_template'
+  | 'invalid_key'
+  | 'plan_required'
+  | 'not_found'
+  | 'method_not_allowed'
+  | 'rate_limited'
+  | 'quota_exceeded'
+  | 'render_failed';
+
+export const ERROR_STATUS: Record<ErrorCode, number> = {
+  title_required: 400,
+  param_too_long: 400,
+  invalid_param: 400,
+  unknown_template: 400,
+  invalid_key: 401,
+  plan_required: 403,
+  not_found: 404,
+  method_not_allowed: 405,
+  rate_limited: 429,
+  quota_exceeded: 429,
+  render_failed: 500,
+};
+
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    readonly param?: string,
+    readonly headers: Record<string, string> = {},
+  ) {
+    super(message);
+    this.status = ERROR_STATUS[code];
+  }
+
+  toJSON() {
+    return {
+      error: {
+        code: this.code,
+        message: this.message,
+        ...(this.param ? { param: this.param } : {}),
+        docs: '/docs#errors',
+      },
+    };
+  }
+}
