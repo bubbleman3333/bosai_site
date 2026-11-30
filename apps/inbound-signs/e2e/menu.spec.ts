@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gotoFresh, makeSampleMenu } from './helpers';
+import { gotoFresh, makeSampleMenu, openAndSettle, seedState } from './helpers';
 
 test.describe('メニュー', () => {
   test('3 品入力 → QR → 閲覧ページで同じ内容', async ({ page, context }) => {
@@ -35,22 +35,34 @@ test.describe('メニュー', () => {
     await expect(page.locator('.item-row')).toHaveCount(0);
   });
 
-  test('URL が 2,000 字を超えると QR を出さず分割を案内する', async ({ page }) => {
-    await gotoFresh(page, '#/menu');
-    await page.evaluate(() => {
-      const items = Array.from({ length: 40 }, (_, i) => ({
-        ja: `特製濃厚魚介豚骨醤油らーめん全部のせ${i}`,
-        romaji: `Tokusei Noko Gyokai Tonkotsu Shoyu Ramen ${i}`,
-        en: `Special Rich Seafood Pork Bone Soy Ramen No.${i}`,
-        price: 1000 + i,
-        allergens: ['wheat'],
-        pictograms: [],
-      }));
-      localStorage.setItem('inbound-signs:menu:v1', JSON.stringify({ shop: '長いメニュー', shopEn: 'Long', items }));
-    });
-    await page.reload();
+  test('URL が 2,000 字を超えると QR を出さず分割を案内する（1 つの QR にまとめる場合）', async ({ page }) => {
+    const items = Array.from({ length: 40 }, (_, i) => ({
+      ja: `特製濃厚魚介豚骨醤油らーめん全部のせ${i}`,
+      romaji: `Tokusei Noko Gyokai Tonkotsu Shoyu Ramen ${i}`,
+      en: `Special Rich Seafood Pork Bone Soy Ramen No.${i}`,
+      price: 1000 + i,
+      allergens: ['wheat'],
+      pictograms: [],
+    }));
+    await seedState(page, '#/menu', { name: '長いメニュー', nameEn: 'Long' }, { items });
     await expect(page.locator('.qr-panel')).toHaveAttribute('data-url-class', 'too-long');
     await expect(page.locator('.qr-panel img.qr-img')).toHaveCount(0);
     await expect(page.locator('.notice-error')).toContainText('品数を減らす');
+  });
+
+  test('第1弾（v1）の保存データが移行される', async ({ page }) => {
+    await openAndSettle(page);
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem(
+        'inbound-signs:menu:v1',
+        JSON.stringify({ shop: '旧データの店', shopEn: 'Old Shop', items: [{ ja: '枝豆', romaji: 'Edamame', en: 'Edamame', price: 400, allergens: ['soybean'], pictograms: [] }] }),
+      );
+    });
+    await page.goto('/#/menu');
+    await page.reload();
+    await expect(page.locator('input[name=shop]')).toHaveValue('旧データの店');
+    await expect(page.locator('.item-row input[name=ja]')).toHaveValue('枝豆');
+    expect(await page.evaluate(() => localStorage.getItem('inbound-signs:menu:v1'))).not.toBeNull();
   });
 });

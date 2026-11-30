@@ -31,3 +31,12 @@ export const KEYS = {
   menu: 'inbound-signs:menu:v1',
   sign: 'inbound-signs:sign:v1',
 } as const;
+
+/** 生の文字列を読む（使えない環境では null） */
+export function getRaw(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}

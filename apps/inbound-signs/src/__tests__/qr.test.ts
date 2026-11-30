@@ -26,17 +26,19 @@ describe('QR を実際にデコードする', () => {
     const menu: Menu = {
       shop: '居酒屋さくら',
       shopEn: 'Izakaya Sakura',
+      categories: [],
+      fx: null,
       items: [
-        { ja: '醤油ラーメン', romaji: 'Shoyu Ramen', en: 'Soy Sauce Ramen', price: 900, allergens: ['wheat', 'egg', 'soybean', 'pork'], pictograms: ['pork'] },
-        { ja: '海老天ぷら', romaji: 'Ebi Tempura', en: 'Shrimp Tempura', price: 1200, allergens: ['shrimp', 'wheat', 'egg'], pictograms: [] },
-        { ja: '日本酒', romaji: 'Nihonshu', en: 'Sake', price: 700, allergens: [], pictograms: ['alcohol'] },
+        { ja: '醤油ラーメン', romaji: 'Shoyu Ramen', en: 'Soy Sauce Ramen', price: 900, allergens: ['wheat', 'egg', 'soybean', 'pork'], pictograms: ['pork'], category: -1 },
+        { ja: '海老天ぷら', romaji: 'Ebi Tempura', en: 'Shrimp Tempura', price: 1200, allergens: ['shrimp', 'wheat', 'egg'], pictograms: [], category: -1 },
+        { ja: '日本酒', romaji: 'Nihonshu', en: 'Sake', price: 700, allergens: [], pictograms: ['alcohol'], category: -1 },
       ],
     };
     const url = buildShareUrl(menu, BASE);
     const read = encodeDecode(url, 'M');
     expect(read).toBe(url);
     const route = parseHash(new URL(read!).hash);
-    expect(route.type === 'viewer' && decodeMenu(route.payload)).toEqual({ ok: true, menu });
+    expect(route.type === 'viewer' && decodeMenu(route.payload)).toEqual({ ok: true, menu, part: null });
   });
 
   it(`${URL_OK_MAX} 字ちょうど（レベル M）で読める`, () => {

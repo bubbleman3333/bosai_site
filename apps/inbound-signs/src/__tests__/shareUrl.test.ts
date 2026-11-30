@@ -20,7 +20,9 @@ describe('buildShareUrl', () => {
     const menu: Menu = {
       shop: 'そば処',
       shopEn: 'Sobadokoro',
-      items: [{ ja: 'ざるそば', romaji: 'Zaru Soba', en: 'Cold Soba', price: 800, allergens: ['wheat', 'buckwheat'], pictograms: ['seafood-stock'] }],
+      categories: [],
+      fx: null,
+      items: [{ ja: 'ざるそば', romaji: 'Zaru Soba', en: 'Cold Soba', price: 800, allergens: ['wheat', 'buckwheat'], pictograms: ['seafood-stock'], category: -1 }],
     };
     const url = buildShareUrl(menu, BASE);
     expect(url.startsWith(`${BASE}#m=`)).toBe(true);
@@ -37,6 +39,8 @@ describe('buildShareUrl', () => {
     const make = (n: number): Menu => ({
       shop: '居酒屋さくら',
       shopEn: 'Izakaya Sakura',
+      categories: [],
+      fx: null,
       items: Array.from({ length: n }, (_, i) => ({
         ja: names[i % names.length],
         romaji: `Shoyu Ramen ${String(i).padStart(3, '0')}`.slice(0, 15),
@@ -44,6 +48,7 @@ describe('buildShareUrl', () => {
         price: 800 + i * 10,
         allergens: ['wheat', 'egg', 'soybean'],
         pictograms: [],
+        category: -1,
       })),
     });
     const lens: Record<number, number> = {};

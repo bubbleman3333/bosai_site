@@ -2,10 +2,11 @@ import { useLayoutEffect, useState } from 'preact/hooks';
 import { ALLERGENS } from '../data/allergens';
 import { PICTOGRAMS } from '../data/pictograms';
 import { MAX_ITEMS } from '../config';
-import { emptyItem, emptyMenu, LIMITS, type Menu, type MenuItem } from '../lib/menu';
+import { emptyItem, emptyMenuDoc, LIMITS, type MenuDoc, type MenuItem } from '../lib/menu';
+import { shareMenu } from '../lib/state';
+import type { StateProps } from '../lib/appTypes';
 import { kanaToRomaji } from '../lib/romaji';
 import { setPageSize, type Paper } from '../lib/paper';
-import { KEYS, remove } from '../lib/storage';
 import { AllergenDisclaimer } from './Disclaimer';
 import { MenuSheet } from './MenuSheet';
 import { QrPanel } from './QrPanel';
@@ -174,7 +175,12 @@ function ItemRow({ index, item, count, onChange, onMove, onRemove }: RowProps) {
   );
 }
 
-export function MenuEditor({ menu, setMenu }: { menu: Menu; setMenu: (fn: (m: Menu) => Menu) => void }) {
+export function MenuEditor({ state, setState }: StateProps) {
+  const menu = state.menu;
+  const profile = state.profile;
+  const setMenu = (fn: (m: MenuDoc) => MenuDoc) => setState((s) => ({ ...s, menu: fn(s.menu) }));
+  const setProfile = (patch: Partial<typeof profile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
+  const share = shareMenu(state);
   const [paper, setPaper] = useState<Paper>('A4');
   useLayoutEffect(() => setPageSize(paper, 'portrait'), [paper]);
 
@@ -191,9 +197,8 @@ export function MenuEditor({ menu, setMenu }: { menu: Menu; setMenu: (fn: (m: Me
   const removeItem = (i: number) => setMenu((m) => ({ ...m, items: m.items.filter((_, j) => j !== i) }));
   const addItem = () => setMenu((m) => (m.items.length >= MAX_ITEMS ? m : { ...m, items: [...m.items, emptyItem()] }));
   const clearAll = () => {
-    if (window.confirm('入力中のメニューをすべて消します。よろしいですか？')) {
-      remove(KEYS.menu);
-      setMenu(() => emptyMenu());
+    if (window.confirm('入力中のメニュー（品目・カテゴリ・通貨）をすべて消します。店舗情報は残ります。よろしいですか？')) {
+      setMenu(() => emptyMenuDoc());
     }
   };
 
@@ -205,16 +210,16 @@ export function MenuEditor({ menu, setMenu }: { menu: Menu; setMenu: (fn: (m: Me
           <div class="item-fields">
             <label>
               <span>店名</span>
-              <input name="shop" value={menu.shop} maxLength={LIMITS.shop} placeholder="例: 居酒屋さくら" onInput={(e) => setMenu((m) => ({ ...m, shop: e.currentTarget.value }))} />
+              <input name="shop" value={profile.name} maxLength={LIMITS.shop} placeholder="例: 居酒屋さくら" onInput={(e) => setProfile({ name: e.currentTarget.value })} />
             </label>
             <label>
               <span>店名の英語・ローマ字表記</span>
               <input
                 name="shopEn"
-                value={menu.shopEn}
+                value={profile.nameEn}
                 maxLength={LIMITS.shopEn}
                 placeholder="例: Izakaya Sakura"
-                onInput={(e) => setMenu((m) => ({ ...m, shopEn: e.currentTarget.value }))}
+                onInput={(e) => setProfile({ nameEn: e.currentTarget.value })}
               />
             </label>
           </div>
@@ -253,7 +258,7 @@ export function MenuEditor({ menu, setMenu }: { menu: Menu; setMenu: (fn: (m: Me
 
       <div class="menu-side">
         <div class="panel no-print">
-          <QrPanel menu={menu} />
+          <QrPanel menu={share} />
         </div>
         <div class="panel no-print">
           <h3>メニューを印刷</h3>
@@ -276,7 +281,7 @@ export function MenuEditor({ menu, setMenu }: { menu: Menu; setMenu: (fn: (m: Me
           <p class="preview-label no-print">印刷プレビュー（{paper}・縦）</p>
           <div class="preview-zoom" style={{ zoom: paper === 'A4' ? 0.62 : 0.85 }}>
             <div class="print-target">
-              <MenuSheet menu={menu} paper={paper} />
+              <MenuSheet menu={share} paper={paper} />
             </div>
           </div>
         </div>

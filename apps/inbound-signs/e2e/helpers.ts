@@ -7,9 +7,16 @@ export function pdfPageCount(buf: Buffer): number {
 
 /** localStorage を空にしてから開く */
 export async function gotoFresh(page: Page, hash: string): Promise<void> {
-  await page.goto('/');
+  await openAndSettle(page);
   await page.evaluate(() => localStorage.clear());
   await page.goto('/' + hash);
+  await page.reload();
+}
+
+/** 自オリジンを開き、起動直後のデバウンス保存（300ms）が終わるまで待つ。以後の localStorage 操作と競合させないため */
+export async function openAndSettle(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.waitForTimeout(450);
 }
 
 export interface DishInput {
@@ -71,4 +78,21 @@ export function collectExternal(page: Page): string[] {
     if (!['localhost', '127.0.0.1'].includes(u.hostname)) out.push(r.url());
   });
   return out;
+}
+
+/** v2 の保存状態を直接入れて開き直す（profile と menu だけ指定） */
+export async function seedState(page: Page, hash: string, profile: Record<string, unknown>, menu: Record<string, unknown>): Promise<void> {
+  await openAndSettle(page);
+  await page.evaluate(
+    ([p, m]) => {
+      localStorage.clear();
+      localStorage.setItem(
+        'inbound-signs:state:v2',
+        JSON.stringify({ schema: 2, profile: p, menu: { categories: [], fx: null, ...m }, signDocs: [], draft: { blocks: [{ type: 'template', templateId: 'no-shoes', vars: {} }] } }),
+      );
+    },
+    [profile, menu] as const,
+  );
+  await page.goto('/' + hash);
+  await page.reload();
 }

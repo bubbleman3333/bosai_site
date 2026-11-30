@@ -1,44 +1,29 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
 import { SIGN_CATEGORIES, SIGN_KIND_LABEL, SIGNS } from '../data/signs';
-import { FOREIGN_LANGS, LANG_LABEL_JA, isLang, signText, type Lang } from '../i18n';
+import { FOREIGN_LANGS, LANG_LABEL_JA, signText, type Lang } from '../i18n';
 import { fill } from '../lib/template';
 import { previewZoom, printableArea, setPageSize, type Orientation, type Paper } from '../lib/paper';
-import { KEYS, load, save } from '../lib/storage';
+import { templateBlock, type SignDoc } from '../lib/signDoc';
+import type { StateProps } from '../lib/appTypes';
 import { SignSheet } from './SignSheet';
 
 interface SignSettings {
   signId: string;
-  vars: Record<string, Record<string, string>>; // signId -> 変数名 -> 値
   langs: Lang[]; // 日本語以外で表示する言語
   paper: Paper;
   orient: Orientation;
 }
 
-const DEFAULTS: SignSettings = { signId: 'no-shoes', vars: {}, langs: [...FOREIGN_LANGS], paper: 'A4', orient: 'portrait' };
-
-function validateSettings(v: unknown): SignSettings | null {
-  if (typeof v !== 'object' || v === null) return null;
-  const o = v as Partial<SignSettings>;
-  const signId = SIGNS.some((s) => s.id === o.signId) ? o.signId! : DEFAULTS.signId;
-  const langs = Array.isArray(o.langs) ? FOREIGN_LANGS.filter((l) => o.langs!.some((x) => isLang(x) && x === l)) : DEFAULTS.langs;
-  const vars = typeof o.vars === 'object' && o.vars !== null ? (o.vars as SignSettings['vars']) : {};
-  return {
-    signId,
-    vars,
-    langs,
-    paper: o.paper === 'A5' ? 'A5' : 'A4',
-    orient: o.orient === 'landscape' ? 'landscape' : 'portrait',
-  };
-}
-
-export function SignMaker() {
-  const [s, setS] = useState<SignSettings>(() => load(KEYS.sign, DEFAULTS, validateSettings));
+export function SignMaker({ state, setState }: StateProps) {
+  const draft = state.draft;
+  const first = draft.blocks[0];
+  const block = first.type === 'template' ? first : templateBlock('no-shoes');
+  const s: SignSettings = { signId: block.templateId, langs: draft.langs, paper: draft.paper, orient: draft.orientation };
   const [query, setQuery] = useState('');
   const sign = SIGNS.find((x) => x.id === s.signId) ?? SIGNS[0];
-  const vars = s.vars[sign.id] ?? {};
+  const vars = block.vars;
   const langs: Lang[] = ['ja', ...FOREIGN_LANGS.filter((l) => s.langs.includes(l))];
 
-  useEffect(() => save(KEYS.sign, s), [s]);
   useLayoutEffect(() => setPageSize(s.paper, s.orient), [s.paper, s.orient]);
 
   const filtered = useMemo(() => {
@@ -47,11 +32,22 @@ export function SignMaker() {
     return SIGNS.filter((x) => signText('ja', x.id).title.includes(q) || signText('en', x.id).title.toLowerCase().includes(q.toLowerCase()));
   }, [query]);
 
-  const update = (patch: Partial<SignSettings>) => setS((prev) => ({ ...prev, ...patch }));
+  const setDraft = (fn: (d: SignDoc) => SignDoc) => setState((st) => ({ ...st, draft: fn(st.draft) }));
+  const update = (patch: Partial<SignSettings>) =>
+    setDraft((d) => ({
+      ...d,
+      blocks: patch.signId ? [templateBlock(patch.signId)] : d.blocks,
+      paper: patch.paper ?? d.paper,
+      orientation: patch.orient ?? d.orientation,
+    }));
   const setVar = (name: string, value: string) =>
-    setS((prev) => ({ ...prev, vars: { ...prev.vars, [sign.id]: { ...(prev.vars[sign.id] ?? {}), [name]: value } } }));
+    setDraft((d) => {
+      const b = d.blocks[0];
+      if (b.type !== 'template') return d;
+      return { ...d, blocks: [{ ...b, vars: { ...b.vars, [name]: value } }, ...d.blocks.slice(1)] };
+    });
   const toggleLang = (l: Lang) =>
-    setS((prev) => ({ ...prev, langs: prev.langs.includes(l) ? prev.langs.filter((x) => x !== l) : [...prev.langs, l] }));
+    setDraft((d) => ({ ...d, langs: d.langs.includes(l) ? d.langs.filter((x) => x !== l) : [...d.langs, l] }));
 
   const area = printableArea(s.paper, s.orient);
   const zoom = previewZoom(area.w, s.orient === 'portrait' ? 460 : 620);

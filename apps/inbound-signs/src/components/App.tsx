@@ -3,12 +3,12 @@ import { SignMaker } from './SignMaker';
 import { MenuEditor } from './MenuEditor';
 import { PreRegister, Pricing } from './PreRegister';
 import { AllergenDisclaimer, MACHINE_NOTE_JA, SourceNote } from './Disclaimer';
-import { emptyMenu, normalizeMenu, type Menu } from '../lib/menu';
-import { KEYS, load, save } from '../lib/storage';
+import { getRaw, save } from '../lib/storage';
+import { loadState, STATE_KEY, type AppState } from '../lib/state';
 import type { Plan } from '../config';
 
 export function App({ tab }: { tab: 'signs' | 'menu' }) {
-  const [menu, setMenu] = useState<Menu>(() => load(KEYS.menu, emptyMenu(), normalizeMenu));
+  const [state, setState] = useState<AppState>(() => loadState(getRaw));
   const [plan, setPlan] = useState<Plan['id'] | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -17,12 +17,12 @@ export function App({ tab }: { tab: 'signs' | 'menu' }) {
     document.title = '多言語掲示物メーカー（試作版）';
   }, []);
 
-  // 入力は 300ms デバウンスで保存
+  // 入力は 300ms デバウンスで保存（キーは 1 つ。第1弾のキーは消さない）
   useEffect(() => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => save(KEYS.menu, menu), 300);
+    timer.current = window.setTimeout(() => save(STATE_KEY, state), 300);
     return () => window.clearTimeout(timer.current);
-  }, [menu]);
+  }, [state]);
 
   return (
     <div class="app">
@@ -48,7 +48,7 @@ export function App({ tab }: { tab: 'signs' | 'menu' }) {
       </header>
 
       <main class="app-main">
-        {tab === 'signs' ? <SignMaker /> : <MenuEditor menu={menu} setMenu={setMenu} />}
+        {tab === 'signs' ? <SignMaker state={state} setState={setState} /> : <MenuEditor state={state} setState={setState} />}
       </main>
 
       <section class="no-print">

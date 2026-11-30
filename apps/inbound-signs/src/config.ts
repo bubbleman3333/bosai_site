@@ -32,6 +32,9 @@ export const URL_WARN_MAX = 2000;
 
 export const MAX_ITEMS = 40;
 
+/** 自動分割したときの QR の最大枚数 */
+export const MAX_PARTS = 6;
+
 /** アレルゲン品目を一次情報で確認した日 */
 export const ALLERGEN_CHECKED_ON = '2026-11-30';
 

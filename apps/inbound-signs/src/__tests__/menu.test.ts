@@ -33,7 +33,18 @@ describe('normalizeMenu', () => {
 import { emptyItem, emptyMenu } from '../lib/menu';
 describe('空の値', () => {
   it('emptyItem / emptyMenu', () => {
-    expect(emptyItem()).toEqual({ ja: '', romaji: '', en: '', price: null, allergens: [], pictograms: [] });
-    expect(emptyMenu()).toEqual({ shop: '', shopEn: '', items: [] });
+    expect(emptyItem()).toEqual({ ja: '', romaji: '', en: '', price: null, allergens: [], pictograms: [], category: -1 });
+    expect(emptyItem(2).category).toBe(2);
+    expect(emptyMenu()).toEqual({ shop: '', shopEn: '', categories: [], items: [], fx: null });
+  });
+});
+
+describe('カテゴリ', () => {
+  it('空の名前のカテゴリを捨て、品目の添字を詰め直す。12 件まで', () => {
+    const cats = [{ ja: '料理', en: 'Food' }, { ja: '', en: 'x' }, { ja: 'ドリンク', en: 'Drinks' }, ...Array.from({ length: 20 }, (_, i) => ({ ja: `c${i}`, en: '' }))];
+    const m = normalizeMenu({ shop: '', shopEn: '', categories: cats, items: [{ ...base, category: 2 }, { ...base, category: 1 }, { ...base, category: 99 }, { ...base, category: 0 }] });
+    expect(m?.categories).toHaveLength(12);
+    expect(m?.categories[1]).toEqual({ ja: 'ドリンク', en: 'Drinks' });
+    expect(m?.items.map((i) => i.category)).toEqual([1, -1, -1, 0]);
   });
 });
