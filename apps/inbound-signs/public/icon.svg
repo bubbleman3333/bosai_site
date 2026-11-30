@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="多言語掲示物メーカー">
+  <rect width="512" height="512" rx="96" fill="#C8371F"/>
+  <rect x="40" y="40" width="432" height="432" rx="64" fill="none" stroke="#FFFDF7" stroke-width="10"/>
+  <rect x="58" y="58" width="396" height="396" rx="52" fill="none" stroke="#FFFDF7" stroke-width="4"/>
+  <text x="256" y="350" font-size="300" text-anchor="middle" fill="#FFFDF7" font-weight="700"
+        font-family="'Hiragino Sans','Yu Gothic','Noto Sans JP','IPAGothic',sans-serif">掲</text>
+</svg>

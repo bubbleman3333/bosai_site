@@ -5,7 +5,7 @@ import { PreRegister, Pricing } from './PreRegister';
 import { AllergenDisclaimer, MACHINE_NOTE_JA, SourceNote } from './Disclaimer';
 import { getRaw, save } from '../lib/storage';
 import { loadState, STATE_KEY, type AppState } from '../lib/state';
-import type { Plan } from '../config';
+import { APP_TITLE, type Plan } from '../config';
 import type { EditorTab } from '../router';
 import { ShopTab } from './ShopTab';
 
@@ -16,7 +16,7 @@ export function App({ tab }: { tab: EditorTab }) {
 
   useEffect(() => {
     document.documentElement.lang = 'ja';
-    document.title = '多言語掲示物メーカー（試作版）';
+    document.title = APP_TITLE;
   }, []);
 
   // ページを離れる瞬間は、デバウンスを待たずに保存する（保存直後に閉じても失われないように）

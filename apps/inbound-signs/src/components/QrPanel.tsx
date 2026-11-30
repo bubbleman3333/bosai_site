@@ -4,9 +4,11 @@ import { MAX_PARTS, URL_OK_MAX, URL_WARN_MAX } from '../config';
 import { planQr, type QrPart, type QrPlan } from '../lib/qrPlan';
 import type { Menu } from '../lib/menu';
 import { checkItem } from '../lib/consistency';
+import { resolveBaseUrl } from '../lib/siteUrl';
 
+/** QR に入れるベース URL。VITE_SITE_URL があればそれ（C1） */
 export function currentBaseUrl(): string {
-  return location.origin + location.pathname;
+  return resolveBaseUrl(import.meta.env, location);
 }
 
 /** QR の SVG を data URL で返す（innerHTML を使わずに <img> で描くため） */

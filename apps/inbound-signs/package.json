@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
-    "e2e:visual": "playwright test --grep @visual"
+    "e2e:visual": "playwright test --grep @visual",
+    "gen:assets": "node scripts/gen-assets.mjs"
   },
   "dependencies": {
     "lz-string": "^1.5.0",

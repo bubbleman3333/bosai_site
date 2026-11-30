@@ -23,8 +23,22 @@ export const PLANS: Plan[] = [
   },
 ];
 
-/** 事前登録の受付フォーム（外部）。空なら「受付フォームは準備中」と表示する。 */
-export const PREREGISTER_URL: string = '';
+/** サービス名（<title>・OGP・manifest）。検索掲載の可否とは連動させない */
+export const APP_TITLE = '多言語掲示物メーカー（試作版）';
+export const APP_SHORT_NAME = '多言語掲示物';
+export const APP_DESCRIPTION = '飲食店・宿・小売店向けに、多言語の貼り紙とアレルゲン表示つきメニュー（QR コード）を作る無料ツール。翻訳は定型文で、入力内容はサーバーに送られません。';
+
+function httpsUrl(raw: string | undefined): string {
+  if (!raw) return '';
+  try {
+    return new URL(raw).protocol === 'https:' ? raw : '';
+  } catch {
+    return '';
+  }
+}
+
+/** 事前登録の受付フォーム（外部）。環境変数 VITE_PREREGISTER_URL。空なら「受付フォームは準備中」と表示する。 */
+export const PREREGISTER_URL: string = httpsUrl(import.meta.env?.VITE_PREREGISTER_URL);
 
 /** 共有 URL の文字数の閾値。URL_OK_MAX は自動分割の目標値を兼ねる。 */
 export const URL_OK_MAX = 1200;
