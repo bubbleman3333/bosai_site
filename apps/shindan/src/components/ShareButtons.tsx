@@ -21,6 +21,7 @@ export function ShareRow(props: {
   props: Record<string, string>;
   ui: { shareX: string; shareLine: string; copyLink: string; copied: string };
   onShare?: (to: string) => void;
+  variant?: 'invite';
 }) {
   const { text, url, hashtag, event, ui } = props;
   const [copied, setCopied] = useState(false);
@@ -39,7 +40,7 @@ export function ShareRow(props: {
   };
   return (
     <div class="stack">
-      <div class="share-row">
+      <div class={props.variant === 'invite' ? 'share-row share-row-invite' : 'share-row'}>
         <a class="btn btn-x" href={xShareUrl(text, url, hashtag)} target="_blank" rel="noopener" onClick={() => fire('x')}>
           {ui.shareX}
         </a>

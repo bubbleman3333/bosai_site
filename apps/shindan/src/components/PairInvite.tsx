@@ -18,7 +18,7 @@ export function loadWith(key: string, valid: (id: string) => boolean): string | 
 
 /** 結果画面の「友だちとの相性を見る」: おさそいリンク＋チップで相手を選ぶ */
 export function PairInvite({ type }: { type: TypeDef }) {
-  const { def, ui, path } = useQuiz();
+  const { def, ui, path, elements } = useQuiz();
   const url = `${siteRoot(SITE_URL, BASE)}${quizPrefix(def)}?with=${type.id}`;
   return (
     <section class="panel" aria-labelledby="pair-invite-title" data-testid="pair-invite">
@@ -28,6 +28,7 @@ export function PairInvite({ type }: { type: TypeDef }) {
         text={t(ui.pairInviteText, { name: type.name })}
         url={url}
         hashtag={def.hashtag}
+        variant="invite"
         event="pair_invite_click"
         props={{}}
         ui={{ shareX: ui.inviteX, shareLine: ui.inviteLine, copyLink: ui.inviteCopy, copied: ui.copied }}
@@ -36,7 +37,7 @@ export function PairInvite({ type }: { type: TypeDef }) {
       <div class="chips pair-chips">
         {def.types.map((tp) => (
           <Link key={tp.id} href={path.pair(...(pairId(type.id, tp.id, def).split('_') as [string, string]))} class="chip chip-link">
-            <Animal type={tp} decorative />
+            <span class="dot" style={{ background: elements[tp.main].color }} aria-hidden="true" />
             {tp.name}
           </Link>
         ))}

@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { test, expect, answerAll, plan } from './helpers';
 
 // スマホ幅（mobile プロジェクト）だけで撮る回帰スクリーンショット。基準は Linux の Chromium で作成。
-test.skip(({ isMobile, viewport }) => !isMobile && (viewport?.width ?? 0) > 400, 'mobile のみ');
+// 基準の更新は npm run e2e:update（--update-snapshots=all。許容差内の小さな変更も書き換える）。
+test.skip(({ viewport }) => (viewport?.width ?? 0) > 400, 'mobile のみ');
 
 async function settle(page: Page) {
   await page.mouse.move(0, 0);

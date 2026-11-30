@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "gen:og": "node scripts/gen-og.mjs",
     "e2e": "playwright test",
-    "e2e:update": "playwright test --update-snapshots",
+    "e2e:update": "playwright test --update-snapshots=all",
     "serve:dist": "node scripts/serve-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "verify": "npm run typecheck && npm run test && npm run build && npm run check:dist && npm run e2e"

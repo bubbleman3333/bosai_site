@@ -131,6 +131,10 @@ ul.reset { padding: 0; margin: 0; }
 .match .why { font-size: 14px; color: var(--c-ink-soft); line-height: 1.6; }
 
 .card-preview { width: 100%; max-width: 360px; margin: 0 auto; border-radius: var(--radius-md); box-shadow: var(--shadow-pop); aspect-ratio: 4 / 5; background: var(--c-line); }
+.card-preview.card-story { max-width: 260px; aspect-ratio: 9 / 16; }
+.picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.picker-label { font-weight: 700; font-size: 14px; color: var(--c-ink-soft); min-width: 4.5em; }
+.picker-row .chip { min-height: 44px; font-size: 14px; padding: 4px 12px; }
 .stack { display: grid; gap: 12px; }
 .share-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .share-row .btn { padding: 8px 6px; font-size: 15px; min-height: 52px; }
@@ -154,7 +158,11 @@ ul.reset { padding: 0; margin: 0; }
 .invite-banner img { width: 40px; height: 40px; flex: none; }
 .with-card { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 14px 16px; background: var(--c-yellow); color: var(--c-ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); text-decoration: none; font-weight: 700; font-size: 17px; }
 .with-card img { width: 48px; height: 48px; background: #fff; border-radius: 50%; padding: 6px; flex: none; }
-.pair-chips .chip { font-size: 13px; padding: 4px 10px 4px 6px; min-height: 44px; }
+.share-row-invite { grid-template-columns: 1fr 1fr; }
+.share-row-invite .btn:last-child { grid-column: 1 / -1; }
+.pair-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair-chips .chip { font-size: 12px; gap: 4px; padding: 4px 6px 4px 8px; min-height: 44px; line-height: 1.25; border-radius: 16px; }
+.pair-chips .dot { width: 9px; height: 9px; }
 .pair-chips .chip img { width: 24px; height: 24px; }
 .pair-animals { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pair-hero .animal { width: 112px; height: 112px; padding: 18px; margin: 8px 0 4px; }

@@ -13,8 +13,28 @@ const PURPLE_DEEP = '#6D3FE0';
 
 export const CARD_SIZE = {
   download: { width: 1080, height: 1350 },
+  story: { width: 1080, height: 1920 },
   og: { width: 1200, height: 630 },
 } as const;
+
+export type CardTheme = 'pop' | 'milky' | 'sticker';
+export type CardSize = 'feed' | 'story';
+export const CARD_THEMES: CardTheme[] = ['pop', 'milky', 'sticker'];
+export const CARD_SIZES: CardSize[] = ['feed', 'story'];
+
+export function cardDimensions(size: CardSize = 'feed') {
+  return size === 'story' ? CARD_SIZE.story : CARD_SIZE.download;
+}
+
+/**
+ * 縦長カードの配置。story（1080×1920）は上下 250px に重要な文字を置かないよう、feed の配置を 250px 下げる
+ */
+function layout(size: CardSize, theme: CardTheme = 'pop') {
+  const dy = size === 'story' ? 250 : 0;
+  // sticker の feed は外枠（下端から 24px）に URL がかからないよう少し上げる
+  const lift = theme === 'sticker' && size === 'feed' ? 22 : 0;
+  return { pillY: 82 + dy, py: 150 + dy, hashY: 1262 + dy - lift / 2, urlY: 1330 + dy - lift };
+}
 
 export interface CardOptions {
   variant: 'download' | 'og';
@@ -22,6 +42,10 @@ export interface CardOptions {
   percents?: Record<string, number>;
   /** 診断の定義（既定は推し活いきもの診断の日本語） */
   quiz?: QuizDefinition;
+  /** download のデザイン（og は pop 固定） */
+  theme?: CardTheme;
+  /** download のサイズ */
+  size?: CardSize;
   /** 読み込み済みのいきもの画像。無ければ成分色の丸＋頭文字で代替 */
   image?: CanvasImageSource | null;
   /** カード下部に出す URL 表記 */
@@ -63,6 +87,49 @@ function background(ctx: Ctx, w: number, h: number, from: string, to: string) {
     ctx.arc(px * w, py * h, r * (w / 1080), 0, Math.PI * 2);
     ctx.fill();
   }
+}
+
+/** 縦長カードの背景（テーマ別）。パネルの塗り・枠の色を返す */
+function themedBackground(ctx: Ctx, theme: CardTheme, w: number, h: number, from: string, to: string) {
+  if (theme === 'milky') {
+    ctx.fillStyle = '#FFF5FB';
+    ctx.fillRect(0, 0, w, h);
+    // 淡い成分色の丸模様
+    const dots: [number, number, number, string][] = [
+      [0.12, 0.1, 120, from], [0.88, 0.16, 90, to], [0.06, 0.5, 70, to], [0.95, 0.55, 110, from],
+      [0.15, 0.9, 100, from], [0.82, 0.92, 130, to], [0.5, 0.03, 50, to], [0.55, 0.98, 60, from],
+    ];
+    for (const [px, py, r, c] of dots) {
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(px * w, py * h, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    return { panelStroke: LINE, panelStrokeWidth: 6 };
+  }
+  if (theme === 'sticker') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+    // 黄色の水玉
+    ctx.fillStyle = '#FFD84D';
+    for (let y = 30; y < h; y += 90) {
+      for (let x = (y / 90) % 2 ? 75 : 30; x < w; x += 90) {
+        ctx.beginPath();
+        ctx.arc(x, y, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // 太いプラムの枠線 12px
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 12;
+    roundRect(ctx, 18, 18, w - 36, h - 36, 56);
+    ctx.stroke();
+    return { panelStroke: INK, panelStrokeWidth: 6 };
+  }
+  background(ctx, w, h, from, to);
+  return { panelStroke: '', panelStrokeWidth: 0 };
 }
 
 function pill(ctx: Ctx, text: string, cx: number, cy: number, size: number, family: string, fg = INK) {
@@ -178,17 +245,34 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
     return;
   }
 
-  const { width: W, height: H } = CARD_SIZE.download;
-  background(ctx, W, H, from, to);
-  pill(ctx, SITE_NAME, W / 2, 82, 36, family);
+  const theme = opts.theme ?? 'pop';
+  const size = opts.size ?? 'feed';
+  const { width: W, height: H } = cardDimensions(size);
+  const L = layout(size, theme);
+  const deco = themedBackground(ctx, theme, W, H, from, to);
+  pill(ctx, SITE_NAME, W / 2, L.pillY, 36, family);
+  if (theme !== 'pop') {
+    // 白地の上でもピルの輪郭が見えるように
+    ctx.strokeStyle = theme === 'sticker' ? INK : LINE;
+    ctx.lineWidth = 4;
+    font(ctx, 700, 36, family);
+    const tw = ctx.measureText(SITE_NAME).width;
+    roundRect(ctx, W / 2 - tw / 2 - 28.8, L.pillY - 32.4, tw + 57.6, 64.8, 32.4);
+    ctx.stroke();
+  }
 
   const px = 60;
-  const py = 150;
+  const py = L.py;
   const pw = W - 120;
   const ph = 1060;
   ctx.fillStyle = '#FFFFFF';
   roundRect(ctx, px, py, pw, ph, 48);
   ctx.fill();
+  if (deco.panelStrokeWidth) {
+    ctx.strokeStyle = deco.panelStroke;
+    ctx.lineWidth = deco.panelStrokeWidth;
+    ctx.stroke();
+  }
 
   drawAnimal(ctx, type, opts.image, W / 2 - 150, py + 40, 300, family, from);
 
@@ -243,13 +327,21 @@ export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
   ctx.fillStyle = INK_SOFT;
   ctx.fillText(t(def.ui.cardBest, { name: best ? best.name : '' }), W / 2, py + ph - 50);
 
-  pill(ctx, `#${HASHTAG}`, W / 2, 1262, 34, family, PURPLE_DEEP);
+  pill(ctx, `#${HASHTAG}`, W / 2, L.hashY, 34, family, PURPLE_DEEP);
+  if (theme !== 'pop') {
+    ctx.strokeStyle = theme === 'sticker' ? INK : LINE;
+    ctx.lineWidth = 4;
+    font(ctx, 700, 34, family);
+    const tw = ctx.measureText(`#${HASHTAG}`).width;
+    roundRect(ctx, W / 2 - tw / 2 - 27.2, L.hashY - 30.6, tw + 54.4, 61.2, 30.6);
+    ctx.stroke();
+  }
   if (opts.urlLabel) {
     font(ctx, 700, 26, family);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = 'rgba(43,27,74,0.75)';
-    ctx.fillText(opts.urlLabel, W / 2, 1330);
+    ctx.fillStyle = theme === 'pop' ? 'rgba(43,27,74,0.75)' : INK_SOFT;
+    ctx.fillText(opts.urlLabel, W / 2, L.urlY);
   }
 }
 
