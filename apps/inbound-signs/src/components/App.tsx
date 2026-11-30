@@ -6,8 +6,10 @@ import { AllergenDisclaimer, MACHINE_NOTE_JA, SourceNote } from './Disclaimer';
 import { getRaw, save } from '../lib/storage';
 import { loadState, STATE_KEY, type AppState } from '../lib/state';
 import type { Plan } from '../config';
+import type { EditorTab } from '../router';
+import { ShopTab } from './ShopTab';
 
-export function App({ tab }: { tab: 'signs' | 'menu' }) {
+export function App({ tab }: { tab: EditorTab }) {
   const [state, setState] = useState<AppState>(() => loadState(getRaw));
   const [plan, setPlan] = useState<Plan['id'] | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -41,6 +43,9 @@ export function App({ tab }: { tab: 'signs' | 'menu' }) {
           <a href="#/menu" class={tab === 'menu' ? 'active' : ''} aria-current={tab === 'menu' ? 'page' : undefined}>
             メニュー・アレルゲン
           </a>
+          <a href="#/shop" class={tab === 'shop' ? 'active' : ''} aria-current={tab === 'shop' ? 'page' : undefined}>
+            店舗情報
+          </a>
         </nav>
         <button type="button" class="btn btn-accent" onClick={() => setPlan('light')}>
           有料プランに事前登録
@@ -48,7 +53,13 @@ export function App({ tab }: { tab: 'signs' | 'menu' }) {
       </header>
 
       <main class="app-main">
-        {tab === 'signs' ? <SignMaker state={state} setState={setState} /> : <MenuEditor state={state} setState={setState} />}
+        {tab === 'signs' ? (
+          <SignMaker state={state} setState={setState} />
+        ) : tab === 'menu' ? (
+          <MenuEditor state={state} setState={setState} />
+        ) : (
+          <ShopTab state={state} setState={setState} />
+        )}
       </main>
 
       <section class="no-print">

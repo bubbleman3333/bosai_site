@@ -5,6 +5,7 @@ import { fill } from '../lib/template';
 import { previewZoom, printableArea, setPageSize, type Orientation, type Paper } from '../lib/paper';
 import { templateBlock, type SignDoc } from '../lib/signDoc';
 import type { StateProps } from '../lib/appTypes';
+import { profileValue } from '../lib/signVars';
 import { SignSheet } from './SignSheet';
 
 interface SignSettings {
@@ -22,7 +23,6 @@ export function SignMaker({ state, setState }: StateProps) {
   const [query, setQuery] = useState('');
   const sign = SIGNS.find((x) => x.id === s.signId) ?? SIGNS[0];
   const vars = block.vars;
-  const langs: Lang[] = ['ja', ...FOREIGN_LANGS.filter((l) => s.langs.includes(l))];
 
   useLayoutEffect(() => setPageSize(s.paper, s.orient), [s.paper, s.orient]);
 
@@ -45,6 +45,12 @@ export function SignMaker({ state, setState }: StateProps) {
       const b = d.blocks[0];
       if (b.type !== 'template') return d;
       return { ...d, blocks: [{ ...b, vars: { ...b.vars, [name]: value } }, ...d.blocks.slice(1)] };
+    });
+  const setWifiQr = (on: boolean) =>
+    setDraft((d) => {
+      const b = d.blocks[0];
+      if (b.type !== 'template') return d;
+      return { ...d, blocks: [{ ...b, wifiQr: on }, ...d.blocks.slice(1)] };
     });
   const toggleLang = (l: Lang) =>
     setDraft((d) => ({ ...d, langs: d.langs.includes(l) ? d.langs.filter((x) => x !== l) : [...d.langs, l] }));
@@ -104,16 +110,32 @@ export function SignMaker({ state, setState }: StateProps) {
                     type={v.type === 'time' ? 'time' : v.type === 'number' ? 'number' : 'text'}
                     inputMode={v.type === 'number' ? 'numeric' : undefined}
                     min={v.type === 'number' ? 0 : undefined}
-                    placeholder={v.placeholder}
+                    placeholder={profileValue(state.profile, v.profileKey) || v.placeholder}
                     value={vars[v.name] ?? ''}
                     data-var={v.name}
                     onInput={(e) => setVar(v.name, e.currentTarget.value)}
                   />
+                  {v.profileKey && profileValue(state.profile, v.profileKey) && !(vars[v.name] ?? '').trim() && (
+                    <small class="from-profile">店舗情報の値（{profileValue(state.profile, v.profileKey)}）が入ります</small>
+                  )}
                 </label>
               ))}
-              <p class="small">空欄のままにすると「＿＿」で印刷され、手書きで記入できます。</p>
+              <p class="small">
+                空欄のままにすると、<a href="#/shop">店舗情報</a>の値が入ります。店舗情報もなければ「＿＿」で印刷され、手書きで記入できます。
+              </p>
+              {sign.id === 'wifi' && (
+                <label class="toggle">
+                  <input type="checkbox" checked={block.wifiQr === true} onChange={(e) => setWifiQr(e.currentTarget.checked)} data-testid="wifi-qr-toggle" /> 接続用 QR
+                  を入れる（カメラで読むと Wi-Fi に接続できます。暗号化方式は<a href="#/shop">店舗情報</a>で設定）
+                </label>
+              )}
             </fieldset>
           )}
+
+          <label class="toggle">
+            <input type="checkbox" checked={draft.showShopName} onChange={(e) => setDraft((d) => ({ ...d, showShopName: e.currentTarget.checked }))} data-testid="show-shop-name" />{' '}
+            下部に店名を入れる{!state.profile.name && !state.profile.nameEn && <span class="small">（<a href="#/shop">店舗情報</a>で店名を入力してください）</span>}
+          </label>
 
           <fieldset class="langs">
             <legend>表示する言語</legend>
@@ -161,7 +183,7 @@ export function SignMaker({ state, setState }: StateProps) {
           </p>
           <div class="preview-zoom" style={{ zoom }}>
             <div class="print-target">
-              <SignSheet sign={sign} vars={vars} langs={langs} paper={s.paper} orient={s.orient} showReviewMarks />
+              <SignSheet doc={draft} profile={state.profile} showReviewMarks />
             </div>
           </div>
         </div>

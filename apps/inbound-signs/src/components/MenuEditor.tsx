@@ -106,7 +106,6 @@ export function MenuEditor({ state, setState }: StateProps) {
   const menu = state.menu;
   const profile = state.profile;
   const setMenu = (fn: (m: MenuDoc) => MenuDoc) => setState((s) => ({ ...s, menu: fn(s.menu) }));
-  const setProfile = (patch: Partial<typeof profile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
   const share = shareMenu(state);
   const [paper, setPaper] = useState<Paper>('A4');
   useLayoutEffect(() => setPageSize(paper, 'portrait'), [paper]);
@@ -134,24 +133,12 @@ export function MenuEditor({ state, setState }: StateProps) {
   return (
     <div class="menu-maker">
       <div class="menu-editor no-print">
-        <div class="panel">
-          <h2>店舗情報</h2>
-          <div class="item-fields">
-            <label>
-              <span>店名</span>
-              <input name="shop" value={profile.name} maxLength={LIMITS.shop} placeholder="例: 居酒屋さくら" onInput={(e) => setProfile({ name: e.currentTarget.value })} />
-            </label>
-            <label>
-              <span>店名の英語・ローマ字表記</span>
-              <input
-                name="shopEn"
-                value={profile.nameEn}
-                maxLength={LIMITS.shopEn}
-                placeholder="例: Izakaya Sakura"
-                onInput={(e) => setProfile({ nameEn: e.currentTarget.value })}
-              />
-            </label>
-          </div>
+        <div class="panel shop-summary">
+          <p>
+            店名: <strong data-testid="menu-shop-name">{profile.name || '（未入力）'}</strong>
+            {profile.nameEn && <span class="small"> / {profile.nameEn}</span>}{' '}
+            <a href="#/shop">店舗情報で変更</a>
+          </p>
         </div>
 
         <CategoryManager menu={menu} setMenu={setMenu} />

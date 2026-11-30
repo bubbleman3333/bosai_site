@@ -55,9 +55,20 @@ export async function addDishes(page: Page, dishes: DishInput[]): Promise<void> 
 }
 
 /** メニューの店名を入れる。第2弾では店舗情報タブに移るので、ここで吸収する */
+const TAB_NAME: Record<string, string> = { '#/signs': '掲示物', '#/menu': 'メニュー・アレルゲン', '#/shop': '店舗情報' };
+
+/** 作成画面のタブをリンクで切り替える（同じ文書内のハッシュ移動を page.goto で行うと取りこぼすことがあるため） */
+export async function openTab(page: Page, hash: '#/signs' | '#/menu' | '#/shop'): Promise<void> {
+  await page.locator('nav.tabs').getByRole('link', { name: TAB_NAME[hash], exact: true }).click();
+  await expect(page.locator('nav.tabs a.active')).toHaveText(TAB_NAME[hash]);
+}
+
 export async function setShopName(page: Page, name: string, nameEn: string): Promise<void> {
+  const back = (new URL(page.url()).hash || '#/menu') as '#/signs' | '#/menu';
+  await openTab(page, '#/shop');
   await page.locator('input[name=shop]').fill(name);
   await page.locator('input[name=shopEn]').fill(nameEn);
+  await openTab(page, back === '#/signs' ? '#/signs' : '#/menu');
 }
 
 export async function makeSampleMenu(page: Page): Promise<string> {

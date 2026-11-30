@@ -162,6 +162,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--color-primary)
   transform: translateX(-50%) rotate(45deg);
 }
 .sign-lines { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.sign-sheet:not(.sign-multi) .sign-block { flex: none; }
 .sign-line { display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; border-top: 0.3mm solid var(--color-line); }
 .sign-line:first-child { border-top: none; }
 .sign-title { margin: 0; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; color: var(--color-ink); }
@@ -338,3 +339,21 @@ select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radi
   .cat-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cat-add { grid-template-columns: 1fr; }
 }
+
+/* ---------- 第2弾 F2/F3: 掲示物のブロック・Wi-Fi QR・店名 ---------- */
+.sign-block { --kind: var(--sign-info); display: flex; flex-direction: column; align-items: stretch; min-height: 0; overflow: hidden; }
+.sign-block.kind-prohibit { --kind: var(--sign-prohibit); }
+.sign-block.kind-caution { --kind: var(--sign-caution); }
+.sign-block.kind-ok { --kind: var(--sign-ok); }
+.sign-block.is-row { flex-direction: row; align-items: center; gap: 3mm; }
+.sign-multi .sign-block + .sign-block { border-top: 0.5mm solid var(--color-line); padding-top: 2mm; margin-top: 2mm; }
+.sign-block.is-row .sign-icon { height: auto; align-self: center; }
+.sign-content { flex: 1; display: flex; flex-direction: row; align-items: center; gap: 3mm; min-height: 0; min-width: 0; height: 100%; }
+.sign-content .sign-lines { flex: 1; min-width: 0; height: 100%; }
+.sign-wifi-qr { margin: 0; flex: none; text-align: center; }
+.sign-wifi-qr img { display: block; }
+.sign-wifi-qr figcaption { color: var(--color-ink-soft); }
+.sign-shop { margin: 0; flex: none; display: flex; align-items: center; justify-content: center; color: var(--color-ink-soft); border-top: 0.3mm solid var(--color-line); font-weight: 600; overflow: hidden; white-space: nowrap; }
+.from-profile { color: var(--sign-ok); font-size: 0.78rem; }
+.shop-summary p { margin: 0; }
+.shop-tab { max-width: 900px; }

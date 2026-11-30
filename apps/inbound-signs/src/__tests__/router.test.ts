@@ -7,8 +7,9 @@ describe('parseHash', () => {
     expect(parseHash(h)).toEqual({ type: 'editor', tab: 'signs' });
   });
 
-  it('#/menu → メニュータブ', () => {
+  it('#/menu → メニュータブ、#/shop → 店舗情報タブ', () => {
     expect(parseHash('#/menu')).toEqual({ type: 'editor', tab: 'menu' });
+    expect(parseHash('#/shop')).toEqual({ type: 'editor', tab: 'shop' });
   });
 
   it('#m=abc → 閲覧、言語未指定', () => {

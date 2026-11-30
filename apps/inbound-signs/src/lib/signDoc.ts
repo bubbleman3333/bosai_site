@@ -13,6 +13,7 @@ export interface TemplateBlock {
   type: 'template';
   templateId: string;
   vars: Record<string, string>;
+  wifiQr?: boolean; // wifi テンプレートで接続用 QR を入れる
 }
 
 /** 自由記入。翻訳しない。入力された言語だけを表示する */
@@ -69,7 +70,9 @@ function normalizeBlock(v: unknown): SignBlock | null {
   if (!isObj(v)) return null;
   if (v.type === 'template') {
     if (typeof v.templateId !== 'string' || !SIGNS.some((s) => s.id === v.templateId)) return null;
-    return templateBlock(v.templateId, normalizeVars(v.vars));
+    const b = templateBlock(v.templateId, normalizeVars(v.vars));
+    if (v.templateId === 'wifi' && v.wifiQr === true) b.wifiQr = true;
+    return b;
   }
   if (v.type === 'custom') {
     const text: Partial<Record<Lang, string>> = {};

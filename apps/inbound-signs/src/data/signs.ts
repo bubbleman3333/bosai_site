@@ -3,11 +3,14 @@
 export type SignKind = 'prohibit' | 'caution' | 'info' | 'ok';
 export type VarType = 'time' | 'number' | 'text';
 
+export type ProfileKey = 'open' | 'close' | 'lastOrder' | 'wifiSsid' | 'wifiPassword' | 'tableCharge';
+
 export interface SignVar {
   name: string;
   type: VarType;
   label: string; // 作成画面の入力欄の見出し（日本語）
   placeholder: string;
+  profileKey?: ProfileKey; // 店舗情報にこの値があれば自動で入る
 }
 
 export interface SignCategory {
@@ -32,9 +35,9 @@ export const SIGN_CATEGORIES: SignCategory[] = [
   { id: 'retail', ja: '小売' },
 ];
 
-const time = (name: string, label: string, placeholder: string): SignVar => ({ name, type: 'time', label, placeholder });
-const num = (name: string, label: string, placeholder: string): SignVar => ({ name, type: 'number', label, placeholder });
-const text = (name: string, label: string, placeholder: string): SignVar => ({ name, type: 'text', label, placeholder });
+const time = (name: string, label: string, placeholder: string, profileKey?: ProfileKey): SignVar => ({ name, type: 'time', label, placeholder, profileKey });
+const num = (name: string, label: string, placeholder: string, profileKey?: ProfileKey): SignVar => ({ name, type: 'number', label, placeholder, profileKey });
+const text = (name: string, label: string, placeholder: string, profileKey?: ProfileKey): SignVar => ({ name, type: 'text', label, placeholder, profileKey });
 
 export const SIGNS: SignTemplate[] = [
   // A. 入店・マナー
@@ -54,15 +57,15 @@ export const SIGNS: SignTemplate[] = [
   { id: 'pay-at-table', category: 'payment', kind: 'info', icon: '🍽️' },
   { id: 'no-tipping', category: 'payment', kind: 'info', icon: '🙅' },
   { id: 'tax-free-no', category: 'payment', kind: 'caution', icon: '🛂' },
-  { id: 'table-charge', category: 'payment', kind: 'caution', icon: '🥢', vars: [num('amount', '金額（円・税込）', '500')] },
+  { id: 'table-charge', category: 'payment', kind: 'caution', icon: '🥢', vars: [num('amount', '金額（円・税込）', '500', 'tableCharge')] },
   // C. 注文・営業
-  { id: 'last-order', category: 'order', kind: 'info', icon: '⏰', vars: [time('time', 'ラストオーダー', '21:30')] },
+  { id: 'last-order', category: 'order', kind: 'info', icon: '⏰', vars: [time('time', 'ラストオーダー', '21:30', 'lastOrder')] },
   {
     id: 'open-hours',
     category: 'order',
     kind: 'info',
     icon: '🕘',
-    vars: [time('open', '開店', '11:00'), time('close', '閉店', '22:00')],
+    vars: [time('open', '開店', '11:00', 'open'), time('close', '閉店', '22:00', 'close')],
   },
   { id: 'closed-today', category: 'order', kind: 'caution', icon: '🔒' },
   { id: 'preparing', category: 'order', kind: 'caution', icon: '⏳' },
@@ -84,7 +87,7 @@ export const SIGNS: SignTemplate[] = [
     category: 'facility',
     kind: 'info',
     icon: '📶',
-    vars: [text('ssid', 'ネットワーク名（SSID）', 'Shop_FreeWiFi'), text('password', 'パスワード', 'abcd1234')],
+    vars: [text('ssid', 'ネットワーク名（SSID）', 'Shop_FreeWiFi', 'wifiSsid'), text('password', 'パスワード', 'abcd1234', 'wifiPassword')],
   },
   { id: 'mind-step', category: 'facility', kind: 'caution', icon: '⚠️' },
   { id: 'mind-head', category: 'facility', kind: 'caution', icon: '⚠️' },

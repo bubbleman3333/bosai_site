@@ -25,7 +25,7 @@ test.describe('メニュー', () => {
     await page.waitForTimeout(500);
     await page.reload();
     await expect(page.locator('.item-row')).toHaveCount(3);
-    await expect(page.locator('input[name=shop]')).toHaveValue('居酒屋さくら');
+    await expect(page.getByTestId('menu-shop-name')).toHaveText('居酒屋さくら');
   });
 
   test('「すべて消す」で空になる', async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe('メニュー', () => {
     });
     await page.goto('/#/menu');
     await page.reload();
-    await expect(page.locator('input[name=shop]')).toHaveValue('旧データの店');
+    await expect(page.getByTestId('menu-shop-name')).toHaveText('旧データの店');
     await expect(page.locator('.item-row input[name=ja]')).toHaveValue('枝豆');
     expect(await page.evaluate(() => localStorage.getItem('inbound-signs:menu:v1'))).not.toBeNull();
   });

@@ -1,7 +1,9 @@
 import { isLang, type Lang } from './i18n/langs';
 
+export type EditorTab = 'signs' | 'menu' | 'shop';
+
 export type Route =
-  | { type: 'editor'; tab: 'signs' | 'menu' }
+  | { type: 'editor'; tab: EditorTab }
   | { type: 'viewer'; payload: string; lang: Lang | null };
 
 /**
@@ -24,5 +26,6 @@ export function parseHash(hash: string): Route {
     return { type: 'viewer', payload, lang };
   }
   if (h === '/menu') return { type: 'editor', tab: 'menu' };
+  if (h === '/shop') return { type: 'editor', tab: 'shop' };
   return { type: 'editor', tab: 'signs' };
 }
