@@ -1,7 +1,8 @@
 import type { ShindanType } from '../data/types';
 
-export const SITE_NAME = '推し活いきもの診断';
-export const SITE_CATCH = 'あなたの推し方、いきものに例えると？';
+import { SITE_CATCH, SITE_NAME } from '../data/site';
+
+export { SITE_CATCH, SITE_NAME };
 export const MARKER = '<!--SHINDAN_META-->';
 
 export function escapeHtml(s: string): string {

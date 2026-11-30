@@ -2,7 +2,9 @@ import { ELEMENT_KEYS, ELEMENTS, type ElementKey } from '../data/elements';
 import type { ShindanType } from '../data/types';
 import { normalizeBase } from './route';
 
-export const HASHTAG = '推し活いきもの診断';
+import { HASHTAG } from '../data/site';
+
+export { HASHTAG };
 
 /** 公開ルート（SITE_URL + BASE）。例: https://example.com/shindan/ */
 export function siteRoot(siteUrl: string, base = '/'): string {

@@ -1,3 +1,5 @@
+import { SITE_NAME } from '../data/site';
+
 export function Footer() {
   return (
     <footer class="site-footer">
@@ -8,7 +10,7 @@ export function Footer() {
         Twitter, Inc and other contributors（
         <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC-BY 4.0</a>）
       </p>
-      <p>© 推し活いきもの診断</p>
+      <p>© {SITE_NAME}</p>
     </footer>
   );
 }

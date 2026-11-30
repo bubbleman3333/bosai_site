@@ -7,15 +7,16 @@ import { BASE } from '../lib/config';
 import { Animal } from './Animal';
 import { AdSlot } from './AdSlot';
 import { Link } from './Link';
+import { HASHTAG, SITE_CATCH, SITE_META, SITE_NAME } from '../data/site';
 
 export function Top({ onStart }: { onStart: () => void }) {
   useEffect(() => track('view_top'), []);
   return (
     <>
       <section class="hero">
-        <span class="kicker">12 問・約 1 分・全 12 タイプ</span>
-        <h1>推し活いきもの診断</h1>
-        <p class="lead">あなたの推し方、いきものに例えると？</p>
+        <span class="kicker">{SITE_META}</span>
+        <h1>{SITE_NAME}</h1>
+        <p class="lead">{SITE_CATCH}</p>
         <div class="hero-animals" aria-hidden="true">
           {TYPES.slice(0, 6).map((t) => (
             <Animal key={t.id} type={t} decorative />
@@ -24,7 +25,7 @@ export function Top({ onStart }: { onStart: () => void }) {
         <button type="button" class="btn btn-primary" style={{ minWidth: '240px', fontSize: '20px' }} onClick={onStart}>
           診断スタート
         </button>
-        <p class="meta">#推し活いきもの診断</p>
+        <p class="meta">#{HASHTAG}</p>
       </section>
       <div class="wrap">
         <section class="panel">

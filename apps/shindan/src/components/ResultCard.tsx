@@ -4,7 +4,7 @@ import type { ElementKey } from '../data/elements';
 import { CARD_SIZE, cardText, drawCard, ensureFonts, loadImage } from '../lib/card';
 import { animalUrl } from '../data/animals';
 import { track } from '../lib/analytics';
-import { typeUrl } from '../lib/share';
+import { HASHTAG, typeUrl } from '../lib/share';
 import { BASE, SITE_URL } from '../lib/config';
 
 function toBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
@@ -68,7 +68,7 @@ export function ResultCard({ type, percents }: { type: ShindanType; percents: Re
     try {
       await navigator.share({
         files: [new File([blob], filename, { type: 'image/png' })],
-        text: `#推し活いきもの診断 ${url}`,
+        text: `#${HASHTAG} ${url}`,
       });
     } catch {
       /* キャンセル */
