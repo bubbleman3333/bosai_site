@@ -142,9 +142,10 @@ if (top) {
     rows.push([a, g]);
     total += g;
   }
-  const fonts = files.filter((f) => f.endsWith('.woff2') && /assets\//.test(f));
+  // 法務ページ専用（unicode-range でそのページだけ読まれる）フォントは除く
+  const fonts = files.filter((f) => f.endsWith('.woff2') && /assets\//.test(f) && !/-legal-/.test(f));
   const fontBytes = fonts.reduce((s, f) => s + statSync(f).size, 0);
-  rows.push([`fonts (woff2 ×${fonts.length}、unicode-range 分割なら一部だけ読まれる)`, fontBytes]);
+  rows.push([`fonts (woff2 ×${fonts.length})`, fontBytes]);
   notes.push(`初回表示の転送サイズ (gzip): HTML+JS+CSS ${(total / 1024).toFixed(1)}KB / フォント ${(fontBytes / 1024).toFixed(1)}KB / 合計 ${((total + fontBytes) / 1024).toFixed(1)}KB`);
   const LIMIT = 300 * 1024;
   if (process.env.CHECK_SIZE !== '0' && total + fontBytes > LIMIT && fonts.length <= 4) fail(`初回表示の転送サイズが 300KB を超えている (${((total + fontBytes) / 1024).toFixed(1)}KB)`);

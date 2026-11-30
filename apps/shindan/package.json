@@ -14,10 +14,10 @@
     "e2e:update": "playwright test --update-snapshots=all",
     "serve:dist": "node scripts/serve-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
-    "verify": "npm run typecheck && npm run test && npm run build && npm run check:dist && npm run e2e"
+    "verify": "npm run typecheck && npm run test && npm run build && npm run check:dist && npm run e2e",
+    "gen:font": "node scripts/gen-font.mjs"
   },
   "dependencies": {
-    "@fontsource/zen-maru-gothic": "^5.3.1",
     "preact": "^11.2.0"
   },
   "devDependencies": {
