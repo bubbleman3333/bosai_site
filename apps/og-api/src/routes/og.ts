@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { ApiError } from '../core/errors';
+import { hasFeature } from '../core/store/plans';
 import { cacheKey, parseParams } from '../core/params';
 import { layout, renderPng, type RenderResult } from '../core/render';
 import { getTemplate, templateIds } from '../core/templates';
@@ -21,7 +22,7 @@ og.get('/api/og', auth(), async (c) => {
   const limitRate = () => rateLimit(c, keyId ?? `ip:${ip}`, plan.perMinute);
 
   const p = parseParams(c.req.query(), templateIds());
-  if (p.scale === 2 && !plan.scale2) {
+  if (p.scale === 2 && !hasFeature(plan, 'scale2')) {
     throw new ApiError('plan_required', 'scale=2 は Hobby 以上のプランで使えます。', 'scale');
   }
   if (p.naive && plan.id !== 'demo') p.naive = false; // 比較用の隠しパラメータはデモのみ

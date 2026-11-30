@@ -181,6 +181,45 @@
   }
   loadTemplates();
 
+  // 料金表（/api/plans から描画。plans.ts が唯一の情報源）
+  const yen = (n) => `¥${n.toLocaleString('ja-JP')}`;
+  async function loadPlans() {
+    const box = $('#pricing-cards');
+    try {
+      const j = await (await fetch('/api/plans')).json();
+      box.innerHTML = j.plans
+        .filter((p) => p.id !== 'demo')
+        .map((p) => {
+          const items = [
+            `<li data-k="monthly">${p.monthly.toLocaleString('ja-JP')} 枚 / 月</li>`,
+            `<li data-k="perMinute">${p.perMinute} リクエスト / 分</li>`,
+            `<li>${p.watermark ? '右下に小さな透かし' : '透かしなし'}</li>`,
+          ];
+          for (const [k, f] of Object.entries(j.features)) {
+            if (!p.features[k]) continue;
+            items.push(f.implemented ? `<li>${escapeHtml(f.label)}</li>` : `<li class="muted">${escapeHtml(f.label)}（近日）</li>`);
+          }
+          if (p.id === 'free') items.push('<li>全テンプレート・クレジットカード不要</li>');
+          const featured = p.id === 'pro';
+          const cta =
+            p.id === 'free'
+              ? '<a class="btn" href="/docs#keys">今すぐ使う</a>'
+              : `<button type="button" class="btn${featured ? ' btn-primary' : ''}" data-waitlist="${p.id}">事前登録する</button>`;
+          return `<div class="plan${featured ? ' featured' : ''}" data-plan="${p.id}">
+            ${featured ? '<span class="badge">おすすめ</span>' : ''}
+            <h3>${escapeHtml(p.name)}</h3>
+            <div class="price" data-k="price">${yen(p.priceJpy)}<small> /月</small></div>
+            <ul>${items.join('')}</ul>
+            ${cta}
+          </div>`;
+        })
+        .join('');
+      box.querySelectorAll('[data-waitlist]').forEach(bindWaitlist);
+    } catch {
+      box.innerHTML = '<p class="error show">料金表を読み込めませんでした。</p>';
+    }
+  }
+
   // 事前登録
   const dlg = $('#waitlist-dialog');
   const wlForm = $('#waitlist-form');
@@ -188,7 +227,7 @@
   const wlOk = $('#wl-success');
   const wlSubmit = $('#wl-submit');
   const PLAN_NAMES = { hobby: 'Hobby', pro: 'Pro', business: 'Business' };
-  document.querySelectorAll('[data-waitlist]').forEach((btn) =>
+  function bindWaitlist(btn) {
     btn.addEventListener('click', () => {
       const plan = btn.dataset.waitlist;
       $('#wl-plan').value = plan;
@@ -197,10 +236,14 @@
       wlOk.hidden = true;
       wlSubmit.hidden = false;
       $('#wl-email').disabled = false;
+      lastOpener = btn;
       dlg.showModal();
       $('#wl-email').focus();
-    }),
-  );
+    });
+  }
+  let lastOpener = null;
+  dlg.addEventListener('close', () => lastOpener?.focus());
+  loadPlans();
   $('#wl-cancel').addEventListener('click', () => dlg.close());
   wlForm.addEventListener('submit', async (e) => {
     e.preventDefault();

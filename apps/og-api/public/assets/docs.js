@@ -23,6 +23,22 @@
           `<tr><td><code>${esc(t.id)}</code></td><td>${esc(t.name)}<br><small>${esc(t.description)}</small></td><td>${esc(t.defaults.theme)} / ${esc(t.defaults.font)} / ${esc(t.defaults.align)} / <code>${esc(t.defaults.accent)}</code></td><td>${t.supports.map((s) => `<code>${esc(s)}</code>`).join(' ')}</td></tr>`,
       )
       .join('');
+    const pj = await (await fetch('/api/plans')).json();
+    const ps = pj.plans;
+    const num = (n) => (n === null ? '–' : n.toLocaleString('ja-JP'));
+    document.getElementById('plan-head').innerHTML = `<tr><th>項目</th>${ps.map((p) => `<th>${esc(p.name)}</th>`).join('')}</tr>`;
+    const row = (label, f) => `<tr><th scope="row">${label}</th>${ps.map((p) => `<td>${f(p)}</td>`).join('')}</tr>`;
+    const rows = [
+      row('月額（税込）', (p) => (p.priceJpy === null ? '–' : `¥${num(p.priceJpy)}`)),
+      row('枚数', (p) => (p.monthly !== null ? `${num(p.monthly)} / 月` : `${num(p.daily)} / 日`)),
+      row('分間レート', (p) => `${p.perMinute}`),
+      row('透かし', (p) => (p.watermark ? 'あり' : 'なし')),
+      ...Object.entries(pj.features).map(([k, f]) =>
+        row(esc(f.label) + (f.implemented ? '' : '（近日）'), (p) => (p.features[k] ? (f.implemented ? '✔' : '近日') : '–')),
+      ),
+    ];
+    document.getElementById('plan-rows').innerHTML = rows.join('');
+    document.getElementById('plan-notes').innerHTML = pj.notes.map((n) => `<li>${esc(n)}</li>`).join('');
   } catch {
     document.getElementById('param-rows').innerHTML = '<tr><td colspan="4">読み込みに失敗しました。</td></tr>';
   }

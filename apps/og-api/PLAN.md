@@ -1,5 +1,7 @@
 # OGP画像 自動生成API「Kumihan OG」MVP 実装計画
 
+> **料金表の最新は [PLAN-phase2.md](./PLAN-phase2.md) §B**（実装上の唯一の情報源は `src/core/store/plans.ts`）。
+
 > 仮称: **Kumihan OG**（組版 OG）。開発者向けの OGP 画像（SNS シェア用サムネイル）生成 API。
 > この文書は実装担当セッション向けの指示書。**`apps/og-api/` の外は一切変更しない**（リポジトリは防災サイトからの一時的な間借り）。
 > デプロイなし・有料API なし・認証情報なし。すべてローカルで動作確認できること。

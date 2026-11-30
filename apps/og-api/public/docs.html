@@ -30,6 +30,7 @@
     <nav aria-label="目次">
       <a href="#quickstart">クイックスタート</a>
       <a href="#keys">API キー</a>
+      <a href="#plans">プラン</a>
       <a href="#params">パラメータ</a>
       <a href="#templates">テンプレート</a>
       <a href="#endpoints">エンドポイント</a>
@@ -72,16 +73,24 @@ curl -G -o og.png 'http://localhost:8787/api/og' \
 }</code></pre>
 
       <h2 id="keys">API キー</h2>
-      <p>キー無しでも「デモ」として使えます（透かしあり、IP ごとに 20 枚/分・100 枚/日）。キーは <code>?key=</code> か <code>Authorization: Bearer &lt;key&gt;</code> で渡します。MVP では発行画面がないため、次のシードキーを使ってください。</p>
+      <p>キー無しでも「デモ」として使えます（透かしあり、IP ごとの上限あり）。キーは <code>?key=</code> か <code>Authorization: Bearer &lt;key&gt;</code> で渡します。MVP では発行画面がないため、次のシードキーを使ってください。</p>
       <div class="table-wrap"><table>
-        <thead><tr><th>プラン</th><th>キー</th><th>上限</th></tr></thead>
+        <thead><tr><th>プラン</th><th>キー</th></tr></thead>
         <tbody>
-          <tr><td>Free</td><td><code>og_live_free_demo000000000000</code></td><td>1,000 枚/月・10 枚/分・透かしあり</td></tr>
-          <tr><td>Hobby</td><td><code>og_live_hobby_demo00000000000</code></td><td>10,000 枚/月・60 枚/分・scale=2 可</td></tr>
-          <tr><td>Pro</td><td><code>og_live_pro_demo0000000000000</code></td><td>100,000 枚/月・300 枚/分</td></tr>
+          <tr><td>Free</td><td><code>og_live_free_demo000000000000</code></td></tr>
+          <tr><td>Hobby</td><td><code>og_live_hobby_demo00000000000</code></td></tr>
+          <tr><td>Pro</td><td><code>og_live_pro_demo0000000000000</code></td></tr>
         </tbody>
       </table></div>
-      <p>使用量は <code>GET /api/usage?key=...</code> で確認できます。</p>
+      <p>使用量は <code>GET /api/usage?key=...</code> で確認できます。各プランの上限と機能は<a href="#plans">プラン</a>を参照してください。</p>
+
+      <h2 id="plans">プラン</h2>
+      <p>この表は <code>GET /api/plans</code> から描画しています。「近日」は未実装の機能です。</p>
+      <div class="table-wrap"><table>
+        <thead id="plan-head"><tr><th>項目</th></tr></thead>
+        <tbody id="plan-rows"><tr><td>読み込み中…</td></tr></tbody>
+      </table></div>
+      <ul id="plan-notes"></ul>
 
       <h2 id="params">パラメータ（<code>GET /api/og</code>）</h2>
       <p>すべてクエリ文字列（UTF-8 でパーセントエンコード）。未知のパラメータは無視します。文字数は書記素（見た目の 1 文字）単位です。</p>
@@ -133,7 +142,7 @@ curl -G -o og.png 'http://localhost:8787/api/og' \
       <ul>
         <li>数えるのは<strong>新規レンダリング 1 回 = 1 枚</strong>。キャッシュヒット・<code>304</code>・<code>debug=1</code>・エラーは数えません。</li>
         <li>月間の枠は UTC の月初（デモは UTC の日付）でリセットします。</li>
-        <li>分間レートは新規レンダリングと <code>debug=1</code> に掛かります。</li>
+        <li>分間レートは新規レンダリングと <code>debug=1</code> にだけ掛かります（キャッシュヒット・304 は対象外）。</li>
       </ul>
       <pre><code>X-OG-Cache: HIT | MISS
 X-OG-Render-Ms: 42            # 描画にかかった時間

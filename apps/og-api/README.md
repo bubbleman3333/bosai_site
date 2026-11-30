@@ -51,14 +51,30 @@ curl -G 'http://localhost:8787/api/og' --data-urlencode 'title=今日は良い�
 - 主なパラメータ: `title`（必須）, `subtitle`, `site`, `author`, `date`, `tag`（カンマ区切り 3 個まで）, `theme`, `accent`, `bg`, `font`（sans/serif/rounded）, `align`, `size`（og/twitter/square）, `scale`（1/2）, `key`, `debug`
 - 全仕様・エラー一覧・ヘッダ: LP の `/docs`、または `GET /api/templates`
 
+### プラン
+
+料金・枚数・機能の唯一の情報源は `src/core/store/plans.ts`（`GET /api/plans`）。LP・docs の表はこの JSON から描画し、下の表はテスト（`test/plans.test.ts`）で一致を確認している。
+
+<!-- plans-table:start -->
+| プラン | 月額（税込） | 枚数 | 分間レート | 透かし |
+|---|---|---|---|---|
+| デモ | – | 100 / 日 | 20 | あり |
+| Free | ¥0 | 1,000 / 月 | 10 | あり |
+| Hobby | ¥980 | 10,000 / 月 | 60 | なし |
+| Pro | ¥2,980 | 100,000 / 月 | 300 | なし |
+| Business | ¥9,800 | 500,000 / 月 | 600 | なし |
+<!-- plans-table:end -->
+
+分間レートは新規レンダリングと `debug=1` にだけ掛かる（キャッシュヒット・304 は対象外）。
+
 ### シードキー（MVP。発行 UI は無い）
 
 | プラン | キー | 上限 |
 |---|---|---|
-| （キー無し）デモ | – | 透かしあり・IP ごとに 20 枚/分・100 枚/日 |
-| Free | `og_live_free_demo000000000000` | 1,000 枚/月・10 枚/分・透かしあり |
-| Hobby | `og_live_hobby_demo00000000000` | 10,000 枚/月・60 枚/分・`scale=2` 可 |
-| Pro | `og_live_pro_demo0000000000000` | 100,000 枚/月・300 枚/分 |
+| （キー無し）デモ | – | 上の表のデモ |
+| Free | `og_live_free_demo000000000000` | 上の表の Free |
+| Hobby | `og_live_hobby_demo00000000000` | 上の表の Hobby |
+| Pro | `og_live_pro_demo0000000000000` | 上の表の Pro |
 
 数えるのは新規レンダリングのみ（キャッシュヒット・304・debug・エラーは数えない）。ストアはメモリ上（`MemoryKV`）なので、再起動で使用量・事前登録はリセットされる。
 
@@ -108,7 +124,6 @@ fontsource の `*-japanese-<weight>-normal.woff` を直接使う方式を採用�
 - **デプロイ**: Cloudflare Workers へ（`Rasterizer` を resvg-wasm に、フォントは R2、PNG は Cache API）。あるいは Node のまま Fly.io / Cloud Run ＋ CDN。
 - **キー発行・課金**: マジックリンクのダッシュボード、Stripe Checkout（円建て）。現状はシードキーのみ・有料プランは事前登録のみ。
 - **署名付き URL・許可ドメイン**（キーが URL に露出する問題への対策）。
-- **プラン差分の細部**: PLAN の「Pro でアクセント色・フォント全開放」は解釈が曖昧なため、MVP では全プランで `accent`/`font` を許可している。
 - **絵文字**（Twemoji 同梱）、ロゴ・アバター画像（SSRF 対策込み）、`tategaki`（縦書き）テンプレ（任意ステップのため未実装）。
 - **組版の改善余地**: BudouX の境界が不自然な場合の補正、balance 時の文節境界優先度の重み付け、ぶら下げ組み。
 - **起動時間・メモリ**: 和文フォント 9 本（約 15MB）を起動時に全読込している。未使用ファミリの遅延ロード。

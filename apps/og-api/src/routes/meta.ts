@@ -4,6 +4,7 @@ import { PARAM_SPEC, SIZES } from '../core/params';
 import { TEMPLATES } from '../core/templates';
 import { extractKey, lookupKey } from '../middleware/auth';
 import { quotaFor } from '../middleware/limits';
+import { plansJson } from '../core/store/plans';
 import type { AppEnv } from '../types';
 
 export const meta = new Hono<AppEnv>();
@@ -23,21 +24,13 @@ meta.get('/api/templates', (c) =>
       })),
       params: PARAM_SPEC,
       sizes: SIZES,
-      plans: Object.values(c.get('deps').plans).map((p) => ({
-        id: p.id,
-        name: p.name,
-        priceJpy: p.priceJpy,
-        monthly: p.monthly,
-        daily: p.daily,
-        perMinute: p.perMinute,
-        watermark: p.watermark,
-        scale2: p.scale2,
-      })),
     },
     200,
     { 'Cache-Control': 'public, max-age=300' },
   ),
 );
+
+meta.get('/api/plans', (c) => c.json(plansJson(c.get('deps').plans), 200, { 'Cache-Control': 'public, max-age=300' }));
 
 meta.get('/api/usage', async (c) => {
   const key = extractKey(c);
