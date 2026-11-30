@@ -201,6 +201,8 @@
     "invalidData": "このメニューのリンクは壊れているか、途中で切れています。スタッフにお尋ねください。",
     "price": "価格",
     "yen": "{price}円",
-    "taxIncluded": "税込"
+    "taxIncluded": "税込",
+    "partNote": "{count} 枚中 {index} 枚目のメニューです。続きは別の QR コードを読み取ってください。",
+    "jumpTo": "カテゴリへ移動"
   }
 }

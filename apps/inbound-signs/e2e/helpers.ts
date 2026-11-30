@@ -81,18 +81,68 @@ export function collectExternal(page: Page): string[] {
 }
 
 /** v2 の保存状態を直接入れて開き直す（profile と menu だけ指定） */
-export async function seedState(page: Page, hash: string, profile: Record<string, unknown>, menu: Record<string, unknown>): Promise<void> {
+export async function seedState(
+  page: Page,
+  hash: string,
+  profile: Record<string, unknown>,
+  menu: Record<string, unknown>,
+  extra: Record<string, unknown> = {},
+): Promise<void> {
   await openAndSettle(page);
   await page.evaluate(
-    ([p, m]) => {
+    ([p, m, x]) => {
       localStorage.clear();
       localStorage.setItem(
         'inbound-signs:state:v2',
-        JSON.stringify({ schema: 2, profile: p, menu: { categories: [], fx: null, ...m }, signDocs: [], draft: { blocks: [{ type: 'template', templateId: 'no-shoes', vars: {} }] } }),
+        JSON.stringify({
+          schema: 2,
+          profile: p,
+          menu: { categories: [], fx: null, ...m },
+          signDocs: [],
+          draft: { blocks: [{ type: 'template', templateId: 'no-shoes', vars: {} }] },
+          prefs: { singleQr: false },
+          ...x,
+        }),
       );
     },
-    [profile, menu] as const,
+    [profile, menu, extra] as const,
   );
   await page.goto('/' + hash);
   await page.reload();
 }
+
+/** 画面上の要素（QR）をスクリーンショットし、jsQR で読む */
+export async function decodeQrElement(locator: import('@playwright/test').Locator): Promise<string | null> {
+  const { PNG } = await import('pngjs');
+  const jsQR = (await import('jsqr')).default;
+  const png = PNG.sync.read(await locator.screenshot());
+  const data = new Uint8ClampedArray(png.data);
+  const first = jsQR(data, png.width, png.height);
+  if (first) return first.data;
+  // 縮小描画の縁のにじみで読めないことがあるので、2 値化して読み直す
+  for (let i = 0; i < data.length; i += 4) {
+    const v = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114 < 128 ? 0 : 255;
+    data[i] = data[i + 1] = data[i + 2] = v;
+  }
+  const second = jsQR(data, png.width, png.height);
+  return second ? second.data : null;
+}
+
+const DISHES = ['醤油ラーメン', '味噌ラーメン', '餃子', '鶏の唐揚げ', '枝豆', '刺身盛り合わせ', '焼き鳥', 'だし巻き卵', '海老天ぷら', 'ざるそば', '牛丼', '親子丼', 'カツ丼', '焼きおにぎり', '冷奴'];
+const EN = ['Soy Sauce Ramen', 'Miso Ramen', 'Pan-fried Dumplings', 'Japanese Fried Chicken', 'Boiled Green Soybeans', 'Assorted Sashimi', 'Grilled Chicken Skewers', 'Rolled Omelette', 'Shrimp Tempura', 'Cold Soba', 'Beef Bowl', 'Chicken and Egg Bowl', 'Pork Cutlet Bowl', 'Grilled Rice Ball', 'Chilled Tofu'];
+/** 現実的なメニュー n 品（料理とドリンクの 2 カテゴリ） */
+export function manyItems(n: number, drinksFrom = Math.floor(n * 0.7)) {
+  return Array.from({ length: n }, (_, i) => ({
+    ja: `${DISHES[i % DISHES.length]}${i >= DISHES.length ? `（${Math.floor(i / DISHES.length) + 1}）` : ''}`,
+    romaji: `Item ${i}`,
+    en: `${EN[i % EN.length]} #${i + 1}`,
+    price: 400 + i * 30,
+    allergens: i % 2 ? ['wheat', 'soybean'] : ['egg'],
+    pictograms: [],
+    category: i < drinksFrom ? 0 : 1,
+  }));
+}
+export const TWO_CATS = [
+  { ja: '料理', en: 'Food' },
+  { ja: 'ドリンク', en: 'Drinks' },
+];

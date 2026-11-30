@@ -26,11 +26,12 @@ export const PLANS: Plan[] = [
 /** 事前登録の受付フォーム（外部）。空なら「受付フォームは準備中」と表示する。 */
 export const PREREGISTER_URL: string = '';
 
-/** 共有 URL の文字数の閾値（7 章）。 */
+/** 共有 URL の文字数の閾値。URL_OK_MAX は自動分割の目標値を兼ねる。 */
 export const URL_OK_MAX = 1200;
 export const URL_WARN_MAX = 2000;
 
-export const MAX_ITEMS = 40;
+/** 全体の品数上限。QR は自動で分割する（PLAN-phase2 1 章） */
+export const MAX_ITEMS = 120;
 
 /** 自動分割したときの QR の最大枚数 */
 export const MAX_PARTS = 6;

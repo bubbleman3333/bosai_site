@@ -55,3 +55,23 @@ describe('QR を実際にデコードする', () => {
     console.info(`${URL_WARN_MAX} 字・L のバージョン`, qrVersion(url, 'L'));
   });
 });
+
+import { splitMenu } from '../lib/split';
+import { realisticMenu } from './support/sampleMenu';
+describe('分割した QR', () => {
+  it('各パートがそれぞれ読め、全パートをつなぐと元の品目列に戻る', () => {
+    const menu = realisticMenu(45, (i) => (i < 30 ? 0 : 1));
+    const r = splitMenu(menu, BASE);
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.parts.length).toBeGreaterThan(1);
+    const joined = r.parts.flatMap((p) => {
+      const read = encodeDecode(p.url, 'M');
+      expect(read).toBe(p.url);
+      const route = parseHash(new URL(read!).hash);
+      const d = route.type === 'viewer' ? decodeMenu(route.payload) : null;
+      if (!d || !d.ok) throw new Error('decode failed');
+      return d.menu.items.map((it) => [it.ja, it.en, it.price]);
+    });
+    expect(joined).toEqual(menu.items.map((it) => [it.ja, it.en, it.price]));
+  });
+});

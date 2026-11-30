@@ -1,177 +1,104 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
-import { ALLERGENS } from '../data/allergens';
-import { PICTOGRAMS } from '../data/pictograms';
 import { MAX_ITEMS } from '../config';
-import { emptyItem, emptyMenuDoc, LIMITS, type MenuDoc, type MenuItem } from '../lib/menu';
+import { CATEGORY_PRESETS, emptyMenuDoc, LIMITS, type MenuDoc, type MenuItem } from '../lib/menu';
+import {
+  addCategory,
+  addItem,
+  canMove,
+  moveCategory,
+  moveItem,
+  removeCategory,
+  renameCategory,
+  setItemCategory,
+} from '../lib/menuOps';
 import { shareMenu } from '../lib/state';
 import type { StateProps } from '../lib/appTypes';
-import { kanaToRomaji } from '../lib/romaji';
 import { setPageSize, type Paper } from '../lib/paper';
 import { AllergenDisclaimer } from './Disclaimer';
+import { ItemRow } from './ItemRow';
 import { MenuSheet } from './MenuSheet';
 import { QrPanel } from './QrPanel';
 
-const MANDATORY = ALLERGENS.filter((a) => a.tier === 'mandatory');
-const RECOMMENDED = ALLERGENS.filter((a) => a.tier === 'recommended');
-
-function toggle(list: string[], id: string): string[] {
-  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-}
-
-function capitalizeWords(s: string): string {
-  return s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
-}
-
-interface RowProps {
-  index: number;
-  item: MenuItem;
-  count: number;
-  onChange: (patch: Partial<MenuItem>) => void;
-  onMove: (dir: -1 | 1) => void;
-  onRemove: () => void;
-}
-
-function ItemRow({ index, item, count, onChange, onMove, onRemove }: RowProps) {
-  const [romajiMsg, setRomajiMsg] = useState('');
-  const recCount = item.allergens.filter((id) => RECOMMENDED.some((a) => a.id === id)).length;
-
-  const autoRomaji = () => {
-    const r = kanaToRomaji(item.ja);
-    if (r === null) {
-      setRomajiMsg('漢字などが含まれるため自動変換できません。手入力してください。');
-    } else {
-      onChange({ romaji: capitalizeWords(r) });
-      setRomajiMsg('');
-    }
-  };
+function CategoryManager({ menu, setMenu }: { menu: MenuDoc; setMenu: (fn: (m: MenuDoc) => MenuDoc) => void }) {
+  const [ja, setJa] = useState('');
+  const [en, setEn] = useState('');
+  const full = menu.categories.length >= LIMITS.categories;
+  const presets = CATEGORY_PRESETS.filter((p) => !menu.categories.some((c) => c.ja === p.ja));
 
   return (
-    <li class="item-row" data-index={index}>
-      <div class="item-head">
-        <span class="item-no">#{index + 1}</span>
-        <div class="item-tools">
-          <button type="button" class="btn btn-small" onClick={() => onMove(-1)} disabled={index === 0} aria-label="上へ">
-            ↑
-          </button>
-          <button type="button" class="btn btn-small" onClick={() => onMove(1)} disabled={index === count - 1} aria-label="下へ">
-            ↓
-          </button>
-          <button type="button" class="btn btn-small btn-danger" onClick={onRemove}>
-            削除
-          </button>
-        </div>
-      </div>
-      <div class="item-fields">
-        <label>
-          <span>料理名（日本語）<em>必須</em></span>
-          <input
-            name="ja"
-            value={item.ja}
-            maxLength={LIMITS.ja}
-            placeholder="例: しょうゆらーめん／醤油ラーメン"
-            onInput={(e) => onChange({ ja: e.currentTarget.value })}
-          />
-        </label>
-        <label>
-          <span>ローマ字</span>
-          <div class="with-btn">
-            <input
-              name="romaji"
-              value={item.romaji}
-              maxLength={LIMITS.romaji}
-              placeholder="例: Shoyu Ramen"
-              onInput={(e) => onChange({ romaji: e.currentTarget.value })}
-            />
-            <button type="button" class="btn btn-small" onClick={autoRomaji} title="料理名がかなだけのときに変換します">
-              かなから自動入力
-            </button>
-          </div>
-          {romajiMsg && <small class="field-msg">{romajiMsg}</small>}
-        </label>
-        <label>
-          <span>英語名（手入力）</span>
-          <input
-            name="en"
-            value={item.en}
-            maxLength={LIMITS.en}
-            placeholder="例: Soy Sauce Ramen"
-            onInput={(e) => onChange({ en: e.currentTarget.value })}
-          />
-        </label>
-        <label class="price">
-          <span>価格（円・税込）</span>
-          <input
-            name="price"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={LIMITS.price}
-            step={1}
-            value={item.price ?? ''}
-            placeholder="空欄で非表示"
-            onInput={(e) => {
-              const v = e.currentTarget.value;
-              const n = Number(v);
-              onChange({ price: v === '' || !Number.isInteger(n) || n < 0 || n > LIMITS.price ? null : n });
+    <details class="panel category-manager" open={menu.categories.length > 0}>
+      <summary>
+        <h2>カテゴリ</h2>
+        <span class="small">
+          （{menu.categories.length} / {LIMITS.categories}）料理・ドリンクなどで分けると、閲覧ページと印刷物に見出しが付き、QR もカテゴリの境目で分かれます
+        </span>
+      </summary>
+      {menu.categories.length > 0 && (
+        <ol class="cat-list">
+          {menu.categories.map((c, i) => (
+            <li key={i} class="cat-row">
+              <input
+                aria-label={`カテゴリ ${i + 1} の日本語名`}
+                value={c.ja}
+                maxLength={LIMITS.catJa}
+                onInput={(e) => setMenu((m) => renameCategory(m, i, { ja: e.currentTarget.value }))}
+              />
+              <input
+                aria-label={`カテゴリ ${i + 1} の英語名`}
+                value={c.en}
+                maxLength={LIMITS.catEn}
+                placeholder="English"
+                onInput={(e) => setMenu((m) => renameCategory(m, i, { en: e.currentTarget.value }))}
+              />
+              <button type="button" class="btn btn-small" disabled={i === 0} onClick={() => setMenu((m) => moveCategory(m, i, -1))} aria-label={`${c.ja} を上へ`}>
+                ↑
+              </button>
+              <button
+                type="button"
+                class="btn btn-small"
+                disabled={i === menu.categories.length - 1}
+                onClick={() => setMenu((m) => moveCategory(m, i, 1))}
+                aria-label={`${c.ja} を下へ`}
+              >
+                ↓
+              </button>
+              <button type="button" class="btn btn-small btn-danger" onClick={() => setMenu((m) => removeCategory(m, i))} aria-label={`カテゴリ ${c.ja} を削除`}>
+                削除
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {!full && (
+        <>
+          {presets.length > 0 && (
+            <div class="chips" role="group" aria-label="よく使うカテゴリ">
+              {presets.map((p) => (
+                <button key={p.ja} type="button" class="btn btn-small" data-preset={p.ja} onClick={() => setMenu((m) => addCategory(m, p))}>
+                  ＋ {p.ja} / {p.en}
+                </button>
+              ))}
+            </div>
+          )}
+          <form
+            class="cat-add"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!ja.trim()) return;
+              setMenu((m) => addCategory(m, { ja: ja.trim(), en: en.trim() }));
+              setJa('');
+              setEn('');
             }}
-          />
-        </label>
-      </div>
-
-      <fieldset class="allergen-picker">
-        <legend>
-          アレルゲン：<strong>特定原材料（表示義務）9 品目</strong>
-        </legend>
-        <div class="chips">
-          {MANDATORY.map((a) => (
-            <label key={a.id} class={`chip-check tier-mandatory ${item.allergens.includes(a.id) ? 'on' : ''}`}>
-              <input
-                type="checkbox"
-                checked={item.allergens.includes(a.id)}
-                data-allergen={a.id}
-                onChange={() => onChange({ allergens: toggle(item.allergens, a.id) })}
-              />
-              <span aria-hidden="true">{a.icon}</span> {a.ja}
-            </label>
-          ))}
-        </div>
-        <details open={recCount > 0}>
-          <summary>
-            特定原材料に準ずるもの（表示推奨）20 品目{recCount > 0 && `（${recCount} 件選択中）`}
-          </summary>
-          <div class="chips">
-            {RECOMMENDED.map((a) => (
-              <label key={a.id} class={`chip-check tier-recommended ${item.allergens.includes(a.id) ? 'on' : ''}`}>
-                <input
-                  type="checkbox"
-                  checked={item.allergens.includes(a.id)}
-                  data-allergen={a.id}
-                  onChange={() => onChange({ allergens: toggle(item.allergens, a.id) })}
-                />
-                <span aria-hidden="true">{a.icon}</span> {a.ja}
-              </label>
-            ))}
-          </div>
-        </details>
-      </fieldset>
-
-      <fieldset class="picto-picker">
-        <legend>食材・調理の表示（宗教・食習慣向け。アレルゲンとは別に選びます）</legend>
-        <div class="chips">
-          {PICTOGRAMS.map((p) => (
-            <label key={p.id} class={`chip-check picto ${item.pictograms.includes(p.id) ? 'on' : ''}`}>
-              <input
-                type="checkbox"
-                checked={item.pictograms.includes(p.id)}
-                data-pictogram={p.id}
-                onChange={() => onChange({ pictograms: toggle(item.pictograms, p.id) })}
-              />
-              <span aria-hidden="true">{p.icon}</span> {p.ja}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </li>
+          >
+            <input aria-label="新しいカテゴリの日本語名" placeholder="例: 季節のおすすめ" value={ja} maxLength={LIMITS.catJa} onInput={(e) => setJa(e.currentTarget.value)} />
+            <input aria-label="新しいカテゴリの英語名" placeholder="例: Seasonal" value={en} maxLength={LIMITS.catEn} onInput={(e) => setEn(e.currentTarget.value)} />
+            <button type="submit" class="btn btn-small">
+              カテゴリを追加
+            </button>
+          </form>
+        </>
+      )}
+    </details>
   );
 }
 
@@ -185,22 +112,24 @@ export function MenuEditor({ state, setState }: StateProps) {
   useLayoutEffect(() => setPageSize(paper, 'portrait'), [paper]);
 
   const updateItem = (i: number, patch: Partial<MenuItem>) =>
-    setMenu((m) => ({ ...m, items: m.items.map((it, j) => (j === i ? { ...it, ...patch } : it)) }));
-  const moveItem = (i: number, dir: -1 | 1) =>
     setMenu((m) => {
-      const j = i + dir;
-      if (j < 0 || j >= m.items.length) return m;
-      const items = [...m.items];
-      [items[i], items[j]] = [items[j], items[i]];
-      return { ...m, items };
+      const { category, ...rest } = patch;
+      const next = { ...m, items: m.items.map((it, j) => (j === i ? { ...it, ...rest } : it)) };
+      return category === undefined ? next : setItemCategory(next, i, category);
     });
   const removeItem = (i: number) => setMenu((m) => ({ ...m, items: m.items.filter((_, j) => j !== i) }));
-  const addItem = () => setMenu((m) => (m.items.length >= MAX_ITEMS ? m : { ...m, items: [...m.items, emptyItem()] }));
   const clearAll = () => {
     if (window.confirm('入力中のメニュー（品目・カテゴリ・通貨）をすべて消します。店舗情報は残ります。よろしいですか？')) {
       setMenu(() => emptyMenuDoc());
     }
   };
+  const full = menu.items.length >= MAX_ITEMS;
+
+  // 表示はカテゴリごと（配列はカテゴリ順に保たれている）
+  const groups: { cat: number; title: string }[] = [
+    ...menu.categories.map((c, i) => ({ cat: i, title: c.en ? `${c.ja} / ${c.en}` : c.ja })),
+    { cat: -1, title: 'カテゴリなし' },
+  ];
 
   return (
     <div class="menu-maker">
@@ -225,29 +154,47 @@ export function MenuEditor({ state, setState }: StateProps) {
           </div>
         </div>
 
+        <CategoryManager menu={menu} setMenu={setMenu} />
+
         <div class="panel">
           <h2>
             品目 <span class="small">（{menu.items.length} / {MAX_ITEMS} 品）</span>
           </h2>
           <AllergenDisclaimer compact />
-          <ol class="items">
-            {menu.items.map((it, i) => (
-              <ItemRow
-                key={i}
-                index={i}
-                item={it}
-                count={menu.items.length}
-                onChange={(p) => updateItem(i, p)}
-                onMove={(d) => moveItem(i, d)}
-                onRemove={() => removeItem(i)}
-              />
-            ))}
-          </ol>
+          {groups.map((g) => {
+            const indexes = menu.items.map((it, i) => (it.category === g.cat ? i : -1)).filter((i) => i >= 0);
+            if (g.cat === -1 && indexes.length === 0 && menu.categories.length > 0) return null;
+            return (
+              <section key={g.cat} class="item-group" data-group={g.cat}>
+                {menu.categories.length > 0 && <h3 class="group-title">{g.title}</h3>}
+                <ol class="items">
+                  {indexes.map((i) => (
+                    <ItemRow
+                      key={i}
+                      index={i}
+                      item={menu.items[i]}
+                      categories={menu.categories}
+                      canUp={canMove(menu, i, -1)}
+                      canDown={canMove(menu, i, 1)}
+                      onChange={(p) => updateItem(i, p)}
+                      onMove={(d) => setMenu((m) => moveItem(m, i, d))}
+                      onRemove={() => removeItem(i)}
+                    />
+                  ))}
+                </ol>
+                {g.cat >= 0 && (
+                  <button type="button" class="btn btn-small" disabled={full} onClick={() => setMenu((m) => addItem(m, g.cat))} data-add-to={g.cat}>
+                    ＋ 「{menu.categories[g.cat].ja}」に品目を追加
+                  </button>
+                )}
+              </section>
+            );
+          })}
           <div class="row">
-            <button type="button" class="btn btn-primary" onClick={addItem} disabled={menu.items.length >= MAX_ITEMS} data-testid="add-item">
-              ＋ 品目を追加
+            <button type="button" class="btn btn-primary" onClick={() => setMenu((m) => addItem(m))} disabled={full} data-testid="add-item">
+              ＋ 品目を追加{menu.categories.length > 0 && '（カテゴリなし）'}
             </button>
-            {menu.items.length >= MAX_ITEMS && <span class="small">品数の上限（{MAX_ITEMS} 品）です。メニューを分けてください。</span>}
+            {full && <span class="small">品数の上限（{MAX_ITEMS} 品）です。メニューを分けてください。</span>}
             <button type="button" class="btn btn-danger push-right" onClick={clearAll}>
               すべて消す
             </button>
@@ -258,7 +205,7 @@ export function MenuEditor({ state, setState }: StateProps) {
 
       <div class="menu-side">
         <div class="panel no-print">
-          <QrPanel menu={share} />
+          <QrPanel menu={share} single={state.prefs.singleQr} setSingle={(v) => setState((s) => ({ ...s, prefs: { ...s.prefs, singleQr: v } }))} />
         </div>
         <div class="panel no-print">
           <h3>メニューを印刷</h3>
@@ -267,7 +214,7 @@ export function MenuEditor({ state, setState }: StateProps) {
               <legend>用紙</legend>
               {(['A4', 'A5'] as Paper[]).map((p) => (
                 <label key={p}>
-                  <input type="radio" name="menu-paper" checked={paper === p} onChange={() => setPaper(p)} /> {p}
+                  <input type="radio" name="menu-paper" value={p} checked={paper === p} onChange={() => setPaper(p)} /> {p}
                 </label>
               ))}
             </fieldset>
@@ -281,7 +228,7 @@ export function MenuEditor({ state, setState }: StateProps) {
           <p class="preview-label no-print">印刷プレビュー（{paper}・縦）</p>
           <div class="preview-zoom" style={{ zoom: paper === 'A4' ? 0.62 : 0.85 }}>
             <div class="print-target">
-              <MenuSheet menu={share} paper={paper} />
+              <MenuSheet menu={share} paper={paper} single={state.prefs.singleQr} />
             </div>
           </div>
         </div>

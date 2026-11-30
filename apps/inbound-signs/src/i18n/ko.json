@@ -201,6 +201,8 @@
     "invalidData": "이 메뉴 링크가 손상되었거나 불완전합니다. 직원에게 문의해 주세요.",
     "price": "가격",
     "yen": "{price}엔",
-    "taxIncluded": "세금 포함"
+    "taxIncluded": "세금 포함",
+    "partNote": "메뉴 {count}장 중 {index}번째입니다. 나머지는 다른 QR 코드를 스캔해 주세요.",
+    "jumpTo": "바로 가기"
   }
 }

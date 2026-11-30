@@ -201,6 +201,8 @@
     "invalidData": "This menu link is broken or incomplete. Please ask our staff.",
     "price": "Price",
     "yen": "¥{price}",
-    "taxIncluded": "tax incl."
+    "taxIncluded": "tax incl.",
+    "partNote": "This is part {index} of {count} of the menu. Scan the other QR codes to see the rest.",
+    "jumpTo": "Jump to"
   }
 }

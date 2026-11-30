@@ -4,12 +4,18 @@ import { defaultSignDoc, MAX_SIGN_DOCS, normalizeSignDoc, templateBlock, type Si
 import { FOREIGN_LANGS, isLang } from '../i18n/langs';
 import { SIGNS } from '../data/signs';
 
+/** 作成画面の設定（QR には載せない） */
+export interface Prefs {
+  singleQr: boolean; // QR を 1 つにまとめる（既定は自動分割）
+}
+
 export interface AppState {
   schema: 2;
   profile: ShopProfile;
   menu: MenuDoc;
   signDocs: SignDoc[];
   draft: SignDoc;
+  prefs: Prefs;
 }
 
 export const STATE_KEY = 'inbound-signs:state:v2';
@@ -17,7 +23,7 @@ export const V1_MENU_KEY = 'inbound-signs:menu:v1';
 export const V1_SIGN_KEY = 'inbound-signs:sign:v1';
 
 export function emptyState(): AppState {
-  return { schema: 2, profile: emptyProfile(), menu: emptyMenuDoc(), signDocs: [], draft: defaultSignDoc() };
+  return { schema: 2, profile: emptyProfile(), menu: emptyMenuDoc(), signDocs: [], draft: defaultSignDoc(), prefs: { singleQr: false } };
 }
 
 /** どんな入力でも例外を投げず AppState を返す。未知のフィールドは捨てる */
@@ -41,6 +47,7 @@ export function normalizeState(input: unknown): AppState {
       menu: normalizeMenuDoc(input.menu) ?? emptyMenuDoc(),
       signDocs,
       draft: normalizeSignDoc(input.draft) ?? defaultSignDoc(),
+      prefs: { singleQr: isObj(input.prefs) && input.prefs.singleQr === true },
     };
   } catch {
     return emptyState();

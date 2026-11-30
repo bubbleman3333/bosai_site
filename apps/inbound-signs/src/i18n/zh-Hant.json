@@ -201,6 +201,8 @@
     "invalidData": "此菜單連結已損毀或不完整。請詢問工作人員。",
     "price": "價格",
     "yen": "{price}日圓",
-    "taxIncluded": "含稅"
+    "taxIncluded": "含稅",
+    "partNote": "這是菜單的第 {index} 部分（共 {count} 部分）。請掃描其他 QR 碼查看其餘內容。",
+    "jumpTo": "跳至"
   }
 }

@@ -1,5 +1,5 @@
 import { URL_OK_MAX, URL_WARN_MAX } from '../config';
-import { encodeMenu } from './codec';
+import { encodeMenu, type PartInfo } from './codec';
 import type { Menu } from './menu';
 
 export type UrlLengthClass = 'ok' | 'warn' | 'too-long';
@@ -11,7 +11,7 @@ export function classifyUrlLength(len: number): UrlLengthClass {
 }
 
 /** 閲覧ページの URL。フラグメントはサーバーに送られないので、内容は外部に出ない。 */
-export function buildShareUrl(menu: Menu, baseUrl: string): string {
+export function buildShareUrl(menu: Menu, baseUrl: string, part: PartInfo | null = null): string {
   const base = baseUrl.split('#')[0];
-  return `${base}#m=${encodeMenu(menu)}`;
+  return `${base}#m=${encodeMenu(menu, part)}`;
 }

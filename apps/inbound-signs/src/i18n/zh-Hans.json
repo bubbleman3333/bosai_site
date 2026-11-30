@@ -201,6 +201,8 @@
     "invalidData": "此菜单链接已损坏或不完整。请询问工作人员。",
     "price": "价格",
     "yen": "{price}日元",
-    "taxIncluded": "含税"
+    "taxIncluded": "含税",
+    "partNote": "这是菜单的第 {index} 部分（共 {count} 部分）。请扫描其他二维码查看其余内容。",
+    "jumpTo": "跳转到"
   }
 }

@@ -94,6 +94,12 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
     if (result.ok) document.title = `${result.menu.shopEn || result.menu.shop || 'Menu'} — ${dict[lang].viewer.menuTitle}`;
   }, [lang, result]);
 
+  // ページ内リンクはハッシュ（#m=...）を書き換えるとメニューが消えるので、スクロールだけ行う
+  const jump = (e: Event, c: number) => {
+    e.preventDefault();
+    document.getElementById(`cat-${c}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const choose = (l: Lang) => {
     setLang(l);
     // 共有しやすいよう、選んだ言語を URL に残す（履歴は増やさない）
@@ -116,8 +122,14 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
     );
   }
 
-  const { menu } = result;
+  const { menu, part } = result;
   const v = dict[lang].viewer;
+  const catTitle = (c: number) => {
+    const cat = c >= 0 ? menu.categories[c] : null;
+    if (!cat) return { main: lang === 'ja' ? 'その他' : 'Other', sub: '' };
+    return lang === 'ja' || !cat.en ? { main: cat.ja, sub: '' } : { main: cat.en, sub: cat.ja };
+  };
+  const usedCats = menu.categories.length ? [...new Set(menu.items.map((it) => it.category))] : [];
 
   return (
     <div class="viewer" lang={HTML_LANG[lang]}>
@@ -147,14 +159,47 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
         </nav>
       </header>
 
+      {part && (
+        <p class="v-part" role="note" data-part={`${part.index}/${part.count}`}>
+          {fill(v.partNote, { index: String(part.index), count: String(part.count) })}
+        </p>
+      )}
       <p class="v-ask">⚠ {v.askStaff}</p>
 
       <h2 class="v-title">{v.menuTitle}</h2>
-      <ul class="v-items">
-        {menu.items.map((it, i) => (
-          <Item key={i} item={it} lang={lang} />
-        ))}
-      </ul>
+      {usedCats.length > 1 && (
+        <nav class="v-jump" aria-label={v.jumpTo}>
+          {usedCats.map((c) => (
+            <a key={c} href={`#cat-${c}`} onClick={(e) => jump(e, c)}>
+              {catTitle(c).main}
+            </a>
+          ))}
+        </nav>
+      )}
+      {usedCats.length > 0 ? (
+        usedCats.map((c) => (
+          <section key={c} class="v-cat" id={`cat-${c}`} aria-labelledby={`cat-h-${c}`}>
+            <h3 class="v-cat-title" id={`cat-h-${c}`}>
+              {catTitle(c).main}
+              {catTitle(c).sub && (
+                <span class="v-cat-sub" lang="ja">
+                  {' '}
+                  {catTitle(c).sub}
+                </span>
+              )}
+            </h3>
+            <ul class="v-items">
+              {menu.items.map((it, i) => (it.category === c ? <Item key={i} item={it} lang={lang} /> : null))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <ul class="v-items">
+          {menu.items.map((it, i) => (
+            <Item key={i} item={it} lang={lang} />
+          ))}
+        </ul>
+      )}
 
       <footer class="v-footer">
         <section class="v-disclaimer">

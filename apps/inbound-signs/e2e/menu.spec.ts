@@ -44,10 +44,14 @@ test.describe('メニュー', () => {
       allergens: ['wheat'],
       pictograms: [],
     }));
-    await seedState(page, '#/menu', { name: '長いメニュー', nameEn: 'Long' }, { items });
+    await seedState(page, '#/menu', { name: '長いメニュー', nameEn: 'Long' }, { items }, { prefs: { singleQr: true } });
+    await expect(page.getByTestId('single-qr')).toBeChecked();
     await expect(page.locator('.qr-panel')).toHaveAttribute('data-url-class', 'too-long');
     await expect(page.locator('.qr-panel img.qr-img')).toHaveCount(0);
-    await expect(page.locator('.notice-error')).toContainText('品数を減らす');
+    await expect(page.locator('.qr-panel .notice-error')).toContainText('品数を減らす');
+    // まとめるのをやめると自動で分割されて QR が出る
+    await page.getByTestId('single-qr').uncheck();
+    expect(Number(await page.locator('.qr-panel').getAttribute('data-parts'))).toBeGreaterThan(1);
   });
 
   test('第1弾（v1）の保存データが移行される', async ({ page }) => {
