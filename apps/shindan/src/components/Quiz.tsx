@@ -15,12 +15,13 @@ export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
   const orders = useMemo(() => QUESTIONS.map((q) => shuffle(q.choices, rand)), [rand]);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<ElementKey[]>([]);
-  const firstChoice = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
   const total = QUESTIONS.length;
   const q = QUESTIONS[index];
 
   useEffect(() => {
-    firstChoice.current?.focus({ preventScroll: true });
+    // 次の質問の最初の選択肢へフォーカス（キーボードだけで回答できるように）
+    container.current?.querySelector<HTMLButtonElement>('.choice')?.focus({ preventScroll: true });
   }, [index]);
 
   const choose = (el: ElementKey) => {
@@ -43,7 +44,7 @@ export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
   };
 
   return (
-    <div class="wrap quiz">
+    <div class="wrap quiz" ref={container}>
       <div class="progress">
         <span class="progress-track" aria-hidden="true">
           <span class="progress-fill" style={{ width: `${((index + 1) / total) * 100}%`, display: 'block' }} />
@@ -56,12 +57,11 @@ export function Quiz({ onComplete, onExit, rand = Math.random }: QuizProps) {
         <span class="q-no">Q{q.no}</span>
         <h1 class="q-text" id="q-text">{q.text}</h1>
         <div class="choices" role="group" aria-labelledby="q-text">
-          {orders[index].map((c, i) => (
+          {orders[index].map((c) => (
             <button
               type="button"
               class="choice"
               key={c.el}
-              ref={i === 0 ? firstChoice : undefined}
               aria-pressed={answers[index] === c.el}
               onClick={() => choose(c.el)}
             >

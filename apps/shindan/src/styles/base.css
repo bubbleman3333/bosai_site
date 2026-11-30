@@ -71,7 +71,8 @@ button { font: inherit; color: inherit; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
 ul.reset { padding: 0; margin: 0; }
 
-.type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 480px) { .type-grid { grid-template-columns: repeat(3, 1fr); } }
 .type-grid a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--c-ink); background: var(--c-bg); border-radius: var(--radius-md); padding: 12px 4px 10px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; border: 2px solid transparent; }
 .type-grid a:hover { border-color: var(--c-pink); }
 .type-grid img { width: 44px; height: 44px; }
