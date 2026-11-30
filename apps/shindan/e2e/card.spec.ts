@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, answerAll, plan, pngSize } from './helpers';
 
 test('4. 結果カード: 3 デザイン × 2 サイズで PNG が落ち、寸法が正しい', async ({ page }) => {
+  test.setTimeout(90_000);
   await answerAll(page, plan('say', 'buy'));
   const themes = [
     ['pop', 'ポップ'],

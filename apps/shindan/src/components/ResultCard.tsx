@@ -56,6 +56,7 @@ export function ResultCard({ type, percents, onBeforeShare }: { type: TypeDef; p
   }, [type.id, theme, size]);
 
   const changeTheme = (v: CardTheme) => {
+    if (v !== theme) setReady(false);
     setTheme(v);
     safe(() => localStorage.setItem(storageKey('cardTheme'), v), undefined);
     track('card_theme_change', { theme: v });
@@ -112,7 +113,10 @@ export function ResultCard({ type, percents, onBeforeShare }: { type: TypeDef; p
         label={ui.sizeLabel}
         testId="card-size"
         value={size}
-        onChange={setSize}
+        onChange={(v) => {
+          if (v !== size) setReady(false);
+          setSize(v);
+        }}
         options={[
           { value: 'feed', label: ui.sizeFeed },
           { value: 'story', label: ui.sizeStory },
