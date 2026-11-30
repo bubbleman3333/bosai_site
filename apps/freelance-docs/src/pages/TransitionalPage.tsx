@@ -10,6 +10,7 @@ import {
   type TaxRateKey,
 } from '../config/rules'
 import { SourceNote } from '../components/SourceNote'
+import { TransitionalYear } from '../components/TransitionalYear'
 import { formatDateJa, formatYen, isIsoDate } from '../lib/text'
 import { calcTransitional } from '../lib/transitional'
 
@@ -29,6 +30,7 @@ export function TransitionalPage() {
   const [date, setDate] = useState(todayIso())
   const [amount, setAmount] = useState('110000')
   const [rate, setRate] = useState<TaxRateKey>('standard')
+  const [mode, setMode] = useState<'single' | 'year'>('single')
 
   const amt = Number(amount.replace(/,/g, ''))
   let error = ''
@@ -52,7 +54,16 @@ export function TransitionalPage() {
       <p className="lead">
         免税事業者など、登録番号のない相手からの仕入れについて、仕入税額控除できる額の目安を計算します。
       </p>
-      <div className="card">
+      <div className="seg" role="tablist" aria-label="計算の方法">
+        <button type="button" role="tab" aria-selected={mode === 'single'} className="seg__btn" onClick={() => setMode('single')}>
+          1件で計算
+        </button>
+        <button type="button" role="tab" aria-selected={mode === 'year'} className="seg__btn" onClick={() => setMode('year')}>
+          年間でまとめて計算
+        </button>
+      </div>
+      {mode === 'year' && <TransitionalYear />}
+      <div className="card" hidden={mode !== 'single'}>
         <div className="grid-3">
           <div className="field">
             <label htmlFor="tx-date">取引日（課税仕入れの日）</label>

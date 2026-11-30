@@ -102,9 +102,9 @@ async function shoot(name, route, viewport, { seed = true, print = false, fullPa
 
 const PHONE = { width: 360, height: 780 }
 const PC = { width: 1280, height: 900 }
-for (const r of ['terms', 'invoice', 'regnum', 'transitional', 'about']) {
-  await shoot(`phone-${r}`, r, PHONE)
-  await shoot(`pc-${r}`, r, PC, { fullPage: r !== 'terms' && r !== 'invoice' })
+for (const r of ['terms', 'invoice', 'regnum', 'transitional', 'relief', 'book', 'history', 'about', 'legal/privacy']) {
+  await shoot(`phone-${r.replace('/', '-')}`, r, PHONE)
+  await shoot(`pc-${r.replace('/', '-')}`, r, PC, { fullPage: r !== 'terms' && r !== 'invoice' })
 }
 await shoot('pc-terms-empty', 'terms', PC, { seed: false, fullPage: false })
 await shoot('print-terms', 'terms', { width: 794, height: 1123 }, { print: true, pdf: true })

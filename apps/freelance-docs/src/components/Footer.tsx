@@ -33,6 +33,12 @@ export function Footer() {
             ))}
           </dl>
         </details>
+        <nav className="footer-links" aria-label="規約など">
+          <a href="#/about">このツールについて</a>
+          <a href="#/legal/terms">利用規約</a>
+          <a href="#/legal/privacy">プライバシーポリシー</a>
+          <a href="#/legal/tokushoho">特定商取引法に基づく表記</a>
+        </nav>
         <p className="muted small">フリーランス取引書類キット（試作版）</p>
       </div>
     </footer>

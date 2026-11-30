@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { PLANNED_PRICING } from '../config/rules'
+import { SITE } from '../config/site'
+import { track } from '../lib/analytics'
 
 const CLICK_KEY = 'freelance-docs:prereg-clicks'
-const PREREGISTER_URL = import.meta.env.VITE_PREREGISTER_URL as string | undefined
+const PREREGISTER_URL = SITE.preregisterUrl
 
 function countClick() {
   try {
@@ -33,7 +35,10 @@ export function PreRegister() {
           className="btn btn--gold"
           aria-expanded={open}
           onClick={() => {
-            if (!open) countClick()
+            if (!open) {
+              countClick()
+              track('prereg_click')
+            }
             setOpen(!open)
           }}
         >

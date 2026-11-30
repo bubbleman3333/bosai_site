@@ -60,6 +60,8 @@ export type Party = z.infer<typeof partySchema>
 export type ItemPreset = z.infer<typeof itemPresetSchema>
 export type HistoryEntry = z.infer<typeof historyEntrySchema>
 
+export const hasProfile = (p: Profile) => !!(p.name || p.registrationNumber || p.address || p.bankInfo)
+
 export const emptyProfile = (): Profile => ({ name: '', registrationNumber: '', address: '', bankInfo: '' })
 
 export function newId(): string {

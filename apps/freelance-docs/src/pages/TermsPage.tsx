@@ -16,10 +16,40 @@ import {
   type UnfixableKey,
 } from '../lib/freelanceTerms'
 import { TermsSheet } from './TermsSheet'
+import { PartyPicker, SavePartyButton } from '../components/BookTools'
+import { useToast } from '../hooks/useToast'
+import { RecordIssue } from '../components/RecordIssue'
+import { navigate } from '../hooks/useHashRoute'
+import { useBook } from '../hooks/useBook'
+import { track } from '../lib/analytics'
+import { setFlash } from '../lib/flash'
+import { emptyInvoice } from '../lib/invoice'
+import { hasDraft, loadDraft, saveDraft } from '../lib/storage'
+import { termsToInvoice } from '../lib/termsToInvoice'
+
+/** 明示書から請求書の下書きを作り、請求書タブへ移る。上書きを断ったら何もしない */
+function makeInvoice(t: TermsInput, profile: ReturnType<typeof useBook>['profile']) {
+  if (hasDraft('invoice')) {
+    const cur = loadDraft('invoice', emptyInvoice())
+    const blank = JSON.stringify(cur) === JSON.stringify(emptyInvoice())
+    if (!blank && !confirm('請求書の下書きがあります。明示書の内容で上書きしますか？')) return false
+  }
+  const inv = termsToInvoice(t, profile)
+  if (!saveDraft('invoice', inv)) return false
+  const msgs = ['明示書から作成しました。金額・税率・登録番号を確認してください。']
+  if (t.expenses.trim()) msgs.push('経費は明細に含めていません。必要なら明細を追加してください。')
+  setFlash(...msgs)
+  track('terms_to_invoice')
+  navigate('invoice')
+  return true
+}
 
 export function TermsPage() {
   const { form, values, savedAt, resetDraft } = useDraftForm<TermsInput>('terms', termsSchema, emptyTerms)
-  const { register, formState } = form
+  const { register, formState, setValue } = form
+  const { profile, parties, reload } = useBook()
+  const toast = useToast()
+  const setV = (name: 'clientName' | 'freelancerName', v: string) => setValue(name, v, { shouldDirty: true, shouldValidate: true })
   const errors = formState.errors as Record<string, unknown>
   const t = { ...emptyTerms(), ...values, unfixed: values.unfixed ?? [] }
   const issues = checkTerms(t)
@@ -45,9 +75,20 @@ export function TermsPage() {
             <legend>当事者</legend>
             <Field {...f('clientName')} label="委託事業者（発注者）の名称" required>
               <input id="clientName" {...register('clientName')} placeholder="株式会社サンプル" />
+              <div className="field-tools">
+                <PartyPicker parties={parties} onPick={(p) => setV('clientName', p.name)} label="発注者を台帳から入れる" />
+                <SavePartyButton name={t.clientName} parties={parties} onSaved={(m, ok) => { toast.show(m, ok); reload() }} />
+              </div>
             </Field>
             <Field {...f('freelancerName')} label="フリーランス（受託者）の名称" required hint="氏名・屋号・ペンネームなど、相手を識別できる名称で可。">
               <input id="freelancerName" {...register('freelancerName')} placeholder="山田デザイン" />
+              {profile.name && (
+                <div className="field-tools">
+                  <button type="button" className="btn btn--ghost btn--small" onClick={() => setV('freelancerName', profile.name)}>
+                    自分の情報を入れる
+                  </button>
+                </div>
+              )}
             </Field>
             <Field {...f('commissionDate')} label="業務委託をした日（合意した日）" required>
               <input id="commissionDate" type="date" {...register('commissionDate')} />
@@ -178,7 +219,14 @@ export function TermsPage() {
 
         <div className="preview">
           <IssueList issues={issues} okText="法定の明示事項はすべて記入されています。" />
+          {toast.node}
           <PrintButton errorCount={errorCount} />
+          <div className="btn-row no-print">
+            <button type="button" className="btn btn--secondary" onClick={() => makeInvoice(t, profile)}>
+              この内容で請求書を作る
+            </button>
+          </div>
+          <RecordIssue kind="terms" counterpart={t.freelancerName || t.clientName} docDate={t.commissionDate} snapshot={t} />
           <div className="sheet-wrap">
             <TermsSheet t={t} />
           </div>
