@@ -1,32 +1,115 @@
-# React + TypeScript + Vite
+# フリーランス取引書類キット（試作版 MVP）
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+フリーランスとの取引で必要になる書類づくりを、ブラウザだけで支援する試作品です。
 
-Currently, two official plugins are available:
+| 機能 | 内容 |
+|---|---|
+| 取引条件明示書 | フリーランス法3条の明示事項を入力し、漏れ・支払期日（受領日を算入して60日、再委託特例は30日）をチェックして印刷・PDF化 |
+| 適格請求書 | 消費税法57条の4第1項の6つの記載事項をチェック。税率ごとの合計と消費税額を自動計算（端数処理は税率ごとに1回） |
+| 登録番号チェック | 「T＋13桁」の形式と法人番号のチェックデジットを確認（全角・ハイフン・空白も可）。照会はしない |
+| 経過措置の計算機 | 免税事業者等からの仕入れで控除できる額（80%→70%→50%→30%）の目安 |
+| 事前登録ボタン | 有料プラン「年額3,000円（税込・予定）」の事前登録。決済はしない |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 入力は自動でブラウザの localStorage に下書き保存されます（入力から500ms後）。外部には送信しません。
+- 全画面のフッターに「税務・法律上の助言ではない」旨と、各規定の出典・最終確認日を常に表示します。
+- **このツールは税務・法律上の助言ではありません。**
 
-## React Compiler
+> このアプリは防災サイトのリポジトリを一時的に借りて置いています。`apps/freelance-docs/` の外には依存せず、リポジトリの他のファイルにも触れていません。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 起動方法
 
-## Expanding the Oxlint configuration
+Node.js 22 以降が必要です。
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd apps/freelance-docs
+npm install
+npm run dev        # 開発サーバー（http://localhost:5173/）
+npm run build      # 型チェック＋本番ビルド（dist/）
+npm run preview    # ビルド結果の確認
+npm test           # 単体テスト（Vitest）
+npm run lint       # oxlint
+npm run screenshots  # build 後に実行。スマホ幅・PC幅・印刷のスクリーンショットとPDFを screenshots/ に出力（Playwright が必要）
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`dist/` は相対パス（`base: './'`）でビルドするので、静的ホスティングのどのパスにも置けます。今回はデプロイしていません。
+
+事前登録の受け皿がある場合は、ビルド時に `VITE_PREREGISTER_URL` を設定すると、事前登録パネルに外部フォームへのリンクを出します。未設定なら「公開時に受付を開始します」とだけ表示します。クリック数は端末の localStorage（`freelance-docs:prereg-clicks`）に数えるだけです。
+
+## 使い方
+
+1. 上のタブで書類を選び、フォームに入力します。
+2. 「チェック結果」の赤（必須漏れ）と橙（要確認）を確認します。項目名を押すと入力欄へ移動します。
+3. 「印刷・PDFで保存」を押し、印刷ダイアログで「PDFに保存」を選びます。印刷時は書面だけがA4で出力されます。URLや日付が入る場合は、印刷設定の「ヘッダーとフッター」をオフにしてください。
+4. 「下書きを消す」で入力を初期状態に戻せます。
+
+明示書は、PDFをメール・チャットなど相手を特定できる方法で送って初めて「明示」になります。
+
+## 制度情報と確認日
+
+制度の数値はすべて `src/config/rules.ts` にまとめています。各値には出典URL・最終確認日・確認状態（`verified`）が付いています。調査の詳細は `PLAN.md` §4 を参照してください。
+
+確認日はすべて **2026-11-30** です。
+
+| 項目 | 内容 | 確認状態 |
+|---|---|---|
+| 経過措置の割合 | 2023/10/1〜2026/9/30 80%、2026/10/1〜2028/9/30 **70%**、2028/10/1〜2030/9/30 50%、2030/10/1〜2031/9/30 30%、以後は控除不可（令和8年度改正後） | 国税庁 インボイスQ&A 問113（令和8年4月改訂）で確認 |
+| 経過措置の上限 | 同じ相手から年1億円（税込）超の部分は対象外（2026/10/1以後に開始する課税期間。それ以前は10億円） | 問113の注で確認。**計算機では判定しない** |
+| 適格請求書の記載事項 | 6項目。端数処理は1枚の請求書につき税率ごとに1回 | 国税庁 問54・問57・No.6625 で確認 |
+| 消費税率 | 標準10%（国税7.8%）、軽減8%（国税6.24%） | 国税庁 No.6625 で確認 |
+| 法人番号のチェックデジット | 9 −（Σ Pn×Qn を9で割った余り） | 省令・国税庁の計算例で確認。実在する法人番号5件で検算 |
+| フリーランス法の明示事項 | 規則1条1項1〜12号、再委託の3事項、支払期日60日・30日（初日算入） | 厚生労働省掲載の法・規則・解釈ガイドライン・Q&A（令和8年10月23日時点）で確認 |
+
+### 確かめられなかったこと
+
+- **公正取引委員会・e-Gov・財務省のサイトは、作業環境から接続できず本文を読めていません。** フリーランス法は同じ文書を厚生労働省掲載のPDFで確認しました。画面には該当する出典を「（未読）」と表示しています。
+- **個人事業者の登録番号**に法人番号と同じチェックデジットが使われるかは、国税庁の資料で確認できませんでした。そのため不一致は「エラー」ではなく「要確認」の警告にしています。
+- 経過措置の改正法の法律番号・公布日、70%期間の帳簿記載例の文言。
+- 令和9年4月からの飲食料品の税率引下げ後の税率（未対応）。
+- 令和8年1月1日施行の規則改正による明示事項の実質的な変更点、令和8年10月の解釈ガイドライン改正の変更点。
+- 中小受託取引適正化法（取適法）の明示事項（このツールの対象外）。
+
+> 参考レポート（`reports/個人で稼げる新サービス案.md`）の「2026年10月から50%」は**改正前**の数字です。このアプリは改正後の70%を使っています。
+
+### 制度値の更新手順
+
+1. `src/config/rules.ts` の値（`TRANSITIONAL_PERIODS`、`TAX_RATES` など）と、対応する `*_META` の `sources`・`checkedOn`・`verified`・`note` を更新します。
+2. 期間や割合を変えたら `src/lib/transitional.test.ts` の境界日テスト（T-X1〜T-X9）を新しい表に合わせて直します。T-X19 が期間表のすき間・重複を検出します。
+3. `npm test && npm run build` を実行し、README の上の表も更新します。
+
+## テスト
+
+`npm test` で、PLAN.md §5 のテストケース（73件）を実行します。
+
+- `registrationNumber.test.ts`: チェックデジット（国税庁の計算例と実在する法人番号）、正規化、4種類の判定
+- `transitional.test.ts`: 期間の境界日すべて、端数、浮動小数の誤差、期間表の整合性
+- `invoice.test.ts`: 税率ごとに1回の端数処理、税込・税抜、記載事項チェック
+- `freelanceTerms.test.ts`: 必須項目の判定、未定事項、支払方法、60日・30日（初日算入）、期間納品
+- `text.test.ts`: 日付・正規化などの補助関数
+
+画面は `npm run screenshots` で、幅360px・1280px と印刷（A4）のスクリーンショット・PDFを撮って確認しています。横スクロールの有無とコンソールエラーも出力します。
+
+## ディレクトリ構成
+
+```
+src/
+  config/rules.ts      制度の数値・出典・確認日（制度値はここだけ）
+  lib/                 React に依存しない純粋関数とテスト
+  hooks/               useDraftForm（react-hook-form＋zod＋下書き保存）、useHashRoute
+  components/          Field, IssueList, SourceNote, PrintButton, PreRegister, Footer
+  pages/               各画面と印刷用の書面（TermsSheet, InvoiceSheet）
+scripts/screenshots.mjs
+```
+
+画面の切り替えは `location.hash`（`#/terms` `#/invoice` `#/regnum` `#/transitional` `#/about`）で行います。
+
+## 今後の課題
+
+- 公正取引委員会・e-Gov・財務省の本文を読み、未読の出典を確認する。個人事業者の登録番号の検査方式を国税庁に確認する。
+- 国税庁 適格請求書発行事業者公表システムの Web-API で、登録番号の実在を照会する（アプリIDの申請が必要）。
+- 税率を期間つきで持たせ、令和9年4月からの飲食料品の税率引下げに対応する。
+- 経過措置の年1億円上限の判定、2割特例・3割特例の計算。
+- 共通事項（あらかじめ示した取引条件）の参照、取適法の明示事項への対応。
+- 明示書から請求書への転記、取引先台帳、複数の下書き（有料プラン候補）。
+- 事前登録の受け皿（外部フォーム）と、需要を測る仕組み。
+- デプロイ（Cloudflare Pages などの静的ホスティング）と、制度改正時の更新運用。
+- スマホでの印刷プレビューの改善（現在は書面の枠内を横スクロール）。

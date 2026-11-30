@@ -32,3 +32,13 @@ export function isIsoDate(s: string | undefined): s is string {
   const dt = new Date(Date.UTC(y, m - 1, d))
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
 }
+
+export type Rounding = 'floor' | 'round' | 'ceil'
+
+/** 浮動小数の誤差（例: 99.99999999）を吸収してから円未満を丸める */
+export function roundYen(x: number, mode: Rounding): number {
+  const v = Math.round(x * 1e6) / 1e6
+  if (mode === 'floor') return Math.floor(v)
+  if (mode === 'ceil') return Math.ceil(v)
+  return Math.round(v)
+}

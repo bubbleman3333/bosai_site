@@ -2,10 +2,11 @@ import { z } from 'zod'
 import { TAX_RATES, type TaxRateKey } from '../config/rules'
 import type { Issue } from './issues'
 import { checkRegistrationNumber } from './registrationNumber'
-import { isIsoDate } from './text'
+import { isIsoDate, roundYen, type Rounding } from './text'
 
-export const ROUNDING = { floor: '切り捨て', round: '四捨五入', ceil: '切り上げ' } as const
-export type Rounding = keyof typeof ROUNDING
+export { roundYen, type Rounding }
+
+export const ROUNDING: Record<Rounding, string> = { floor: '切り捨て', round: '四捨五入', ceil: '切り上げ' }
 
 const optionalDate = z
   .string()
@@ -67,14 +68,6 @@ const toNum = (s: string) => {
 
 /** 明細の金額（1円未満は切り捨て） */
 export const lineAmount = (it: InvoiceItem) => Math.floor(toNum(it.quantity) * toNum(it.unitPrice))
-
-export function roundYen(x: number, mode: Rounding): number {
-  // 浮動小数の誤差（例: 1100*10/110 = 99.99999…）を吸収してから丸める
-  const v = Math.round(x * 1e6) / 1e6
-  if (mode === 'floor') return Math.floor(v)
-  if (mode === 'ceil') return Math.ceil(v)
-  return Math.round(v)
-}
 
 export interface RateSummary {
   rate: TaxRateKey
@@ -142,7 +135,7 @@ export function checkInvoice(inv: InvoiceInput): Issue[] {
   // 1号 発行事業者の氏名又は名称及び登録番号
   req('issuerName', !blank(inv.issuerName), '「発行事業者の氏名または名称」が未記入です（記載事項1）。')
   const reg = checkRegistrationNumber(inv.registrationNumber)
-  if (reg.status === 'empty') req('registrationNumber', false, '「登録番号」が未記入です（記載事項1）。登録番号がない請求書は適格請求書になりません。')
+  if (reg.status === 'empty') req('registrationNumber', false, '「登録番号」が未記入です（記載事項1）。適格請求書の要件を満たしません。免税事業者の請求書として使う場合は、受け取る側で経過措置の対象になり得ます。')
   else if (reg.status === 'bad-format') req('registrationNumber', false, `登録番号：${reg.message}`)
   else if (reg.status === 'checkdigit-ng') issues.push({ field: 'registrationNumber', severity: 'warning', message: `登録番号：${reg.message}` })
   // 2号 取引年月日

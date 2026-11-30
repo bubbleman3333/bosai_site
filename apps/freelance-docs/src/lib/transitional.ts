@@ -5,7 +5,7 @@ import {
   type TaxRateKey,
   type TransitionalPeriod,
 } from '../config/rules'
-import { isIsoDate } from './text'
+import { isIsoDate, roundYen } from './text'
 
 export type TransitionalPhase =
   | 'before-invoice' // インボイス制度開始前（区分記載請求書等保存方式）
@@ -54,8 +54,9 @@ export function calcTransitional(
   if (!isIsoDate(input.date)) throw new Error('取引日が正しい日付ではありません')
   if (!Number.isFinite(input.amount) || input.amount < 0) throw new Error('金額は0以上の数値で入力してください')
   const r = TAX_RATES[input.rate]
-  const fullTaxExact = (input.amount * r.percent) / (100 + r.percent)
-  const nationalExact = (input.amount * r.nationalPercent) / (100 + r.percent)
+  // 整数の分子・分母で計算し、最後に誤差を吸収して切り捨てる（7.8 などの小数を掛けない）
+  const denom = 100 + r.percent // 110 または 108
+  const national100 = Math.round(r.nationalPercent * 100) // 780 または 624
 
   let phase: TransitionalPhase
   let percent: number
@@ -71,8 +72,9 @@ export function calcTransitional(
     percent = 0
   }
 
-  const fullTax = Math.floor(fullTaxExact)
-  const deductible = Math.floor((fullTaxExact * percent) / 100)
+  const fullTax = roundYen((input.amount * r.percent) / denom, 'floor')
+  const deductible = roundYen((input.amount * r.percent * percent) / (denom * 100), 'floor')
+  const deductibleNational = roundYen((input.amount * national100 * percent) / (denom * 100 * 100), 'floor')
   return {
     phase,
     period,
@@ -80,6 +82,6 @@ export function calcTransitional(
     fullTax,
     deductible,
     nonDeductible: fullTax - deductible,
-    deductibleNational: Math.floor((nationalExact * percent) / 100),
+    deductibleNational,
   }
 }

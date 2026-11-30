@@ -1,122 +1,48 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Footer } from './components/Footer'
+import { PreRegister } from './components/PreRegister'
+import { useHashRoute, type Route } from './hooks/useHashRoute'
+import { AboutPage } from './pages/AboutPage'
+import { InvoicePage } from './pages/InvoicePage'
+import { RegNumberPage } from './pages/RegNumberPage'
+import { TermsPage } from './pages/TermsPage'
+import { TransitionalPage } from './pages/TransitionalPage'
 
-function App() {
-  const [count, setCount] = useState(0)
+const TABS: { route: Route; label: string; short: string }[] = [
+  { route: 'terms', label: '取引条件明示書', short: '明示書' },
+  { route: 'invoice', label: '適格請求書', short: '請求書' },
+  { route: 'regnum', label: '登録番号チェック', short: '登録番号' },
+  { route: 'transitional', label: '経過措置の計算', short: '経過措置' },
+  { route: 'about', label: 'このツールについて', short: '説明' },
+]
 
+export default function App() {
+  const route = useHashRoute()
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <header className="site-header no-print">
+        <div className="container site-header__inner">
+          <a href="#/terms" className="brand">
+            フリーランス取引書類キット<span className="brand__tag">試作版</span>
+          </a>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <nav className="tabs container" aria-label="機能">
+          {TABS.map((t) => (
+            <a key={t.route} href={`#/${t.route}`} className="tab" aria-current={route === t.route ? 'page' : undefined}>
+              <span className="tab__long">{t.label}</span>
+              <span className="tab__short">{t.short}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main className="container main">
+        {route === 'terms' && <TermsPage />}
+        {route === 'invoice' && <InvoicePage />}
+        {route === 'regnum' && <RegNumberPage />}
+        {route === 'transitional' && <TransitionalPage />}
+        {route === 'about' && <AboutPage />}
+        {route !== 'about' && <PreRegister />}
+      </main>
+      <Footer />
     </>
   )
 }
-
-export default App
