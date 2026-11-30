@@ -10,7 +10,10 @@ import { graphemes } from './normalize';
 export function balanceLines(tokens: Token[], maxEm: number, lineCount: number, measurer?: Measurer): Line[] {
   const base = breakLines(tokens, maxEm, measurer);
   if (base.length <= 1 || lineCount <= 1) return base;
-  let lo = 0;
+  // 目標幅は最も幅のあるトークンを下回らない（下回ると分割禁止区間が文字単位に割れる）
+  const widest = tokens.reduce((a, t) => (t.space ? a : Math.max(a, t.width)), 0);
+  if (widest > maxEm) return base;
+  let lo = widest;
   let hi = maxEm;
   for (let k = 0; k < 16; k++) {
     const mid = (lo + hi) / 2;

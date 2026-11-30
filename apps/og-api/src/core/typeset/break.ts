@@ -2,6 +2,8 @@ import { isLineEndForbidden, isLineStartForbidden } from './kinsoku';
 import type { Measurer } from './measure';
 import type { Token } from './tokenize';
 
+const DIGITISH = /^[0-9０-９,，.．]$/;
+
 export interface Line {
   tokens: Token[];
   /** 表示文字列（先頭・末尾の空白なし） */
@@ -36,7 +38,10 @@ function splitWide(tokens: Token[], maxEm: number, measurer?: Measurer): Token[]
     const groups: string[][] = [];
     for (const g of t.gs) {
       const last = groups[groups.length - 1];
-      if (last && (isLineStartForbidden(g) || isLineEndForbidden(last[last.length - 1]))) last.push(g);
+      const prev = last?.[last.length - 1];
+      // 禁則を守り、数字の連なり（桁区切り・小数点を含む）も切らない
+      const digits = prev !== undefined && DIGITISH.test(prev) && DIGITISH.test(g);
+      if (last && (isLineStartForbidden(g) || isLineEndForbidden(prev!) || digits)) last.push(g);
       else groups.push([g]);
     }
     groups.forEach((gs, i) => {

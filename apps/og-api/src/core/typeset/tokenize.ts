@@ -7,6 +7,7 @@ import {
   NUMBER_SUFFIX,
   isLineEndForbidden,
   isLineStartForbidden,
+  noBreakSpans,
 } from './kinsoku';
 import type { Measurer } from './measure';
 import { graphemes } from './normalize';
@@ -100,6 +101,9 @@ export function tokenize(text: string, measurer: Measurer): Token[] {
     if (cleaned.length === 0) return;
 
     const phrases = phraseBoundaries(cleaned);
+    // 数量表現などの分割禁止区間（区間内部の境界は none）
+    const inside = new Set<number>();
+    for (const sp of noBreakSpans(cleaned)) for (let p = sp.start + 1; p < sp.end; p++) inside.add(p);
     let cur: string[] = [cleaned[0]];
     let curBrk: Break = pi > 0 && tokens.length > 0 ? 'force' : 'high';
     const flush = (next: Break) => {
@@ -109,7 +113,7 @@ export function tokenize(text: string, measurer: Measurer): Token[] {
       curBrk = next;
     };
     for (let p = 1; p < cleaned.length; p++) {
-      const opp = opportunity(cleaned[p - 1], cleaned[p], phrases.has(p));
+      const opp = inside.has(p) ? 'none' : opportunity(cleaned[p - 1], cleaned[p], phrases.has(p));
       if (opp === 'none') {
         cur.push(cleaned[p]);
       } else {

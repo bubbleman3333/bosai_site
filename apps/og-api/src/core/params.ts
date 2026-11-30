@@ -106,9 +106,25 @@ function textParam(q: Query, name: string, keepNewlines = false): string | undef
 }
 
 /**
+ * HTML からコピーした URL は `&amp;` のまま届くことがある（パラメータ名が `amp;title` になる）。
+ * `amp;` を外して扱う（同名が既にあれば元の方を優先）。
+ */
+export function fixAmpKeys(q: Query): Query {
+  const out: Query = {};
+  for (const [k, v] of Object.entries(q)) if (!k.startsWith('amp;')) out[k] = v;
+  for (const [k, v] of Object.entries(q)) {
+    if (!k.startsWith('amp;')) continue;
+    const name = k.replace(/^(amp;)+/, '');
+    if (name && out[name] === undefined) out[name] = v;
+  }
+  return out;
+}
+
+/**
  * クエリを検証・正規化する。templateIds は存在するテンプレ ID の一覧。
  */
-export function parseParams(q: Query, templateIds: string[]): OgParams {
+export function parseParams(raw: Query, templateIds: string[]): OgParams {
+  const q = fixAmpKeys(raw);
   const template = (q.template ?? '').trim().toLowerCase() || 'blog';
   if (!templateIds.includes(template)) {
     throw new ApiError('unknown_template', `template "${template}" はありません。使えるテンプレ: ${templateIds.join(', ')}`, 'template');

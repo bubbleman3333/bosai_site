@@ -63,3 +63,48 @@ export function kinsokuViolations(lines: string[]): string[] {
   });
   return out;
 }
+
+/** 行配列 → 元テキスト（正規化・空白詰め後）の書記素インデックス上の改行位置 */
+export function breakPositions(lines: string[], text: string): number[] {
+  const seg = (s: string) => [...new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+  const gs = seg(text);
+  const out: number[] = [];
+  let p = 0;
+  for (let li = 0; li < lines.length; li++) {
+    let lg = seg(lines[li]);
+    // 切り詰めの「…」は最終行の末尾だけ（本文の「……」と区別するため、一致しない場合だけ外す）
+    if (li === lines.length - 1 && lg[lg.length - 1] === '…') {
+      const rest = gs.slice(p).filter((g) => g !== ' ');
+      if (rest.join('') !== lg.filter((g) => g !== ' ').join('')) lg = lg.slice(0, -1);
+    }
+    while (p < gs.length && (gs[p] === ' ' || gs[p] === '\n') && lg[0] !== gs[p]) p++;
+    for (const g of lg) {
+      if (gs[p] !== g) throw new Error(`行と元テキストが対応しません: "${lines[li]}" @${p} (${gs[p]} != ${g})`);
+      p++;
+    }
+    if (li < lines.length - 1) out.push(p);
+  }
+  return out;
+}
+
+/** 分割禁止区間（数量表現・英数字の連なり）の内側で改行していれば、その区間を返す */
+export function breaksInsideNoBreakSpan(lines: string[], text: string): string[] {
+  const seg = (s: string) => [...new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+  const gs = seg(text);
+  const spans = kinsoku.noBreakSpans(gs);
+  // 英数字の連なりも区間として扱う
+  let i = 0;
+  while (i < gs.length) {
+    if (kinsoku.ALNUM_RUN.test(gs[i])) {
+      let j = i;
+      while (j < gs.length && kinsoku.ALNUM_RUN.test(gs[j])) j++;
+      if (j - i >= 2) spans.push({ start: i, end: j });
+      i = j;
+    } else i++;
+  }
+  const bad: string[] = [];
+  for (const b of breakPositions(lines, text)) {
+    for (const s of spans) if (s.start < b && b < s.end) bad.push(gs.slice(s.start, s.end).join(''));
+  }
+  return bad;
+}
