@@ -37,6 +37,9 @@ function percentToPermille(text: string): number | null {
   return v >= 0 && v <= 1000 ? v : null;
 }
 
+/** テスト用ビルド（VITE_DEV_TOOLS=1）だけで出す開発者向け機能。ストア版には含めない。 */
+const DEV_TOOLS = import.meta.env.VITE_DEV_TOOLS === '1';
+
 export function App() {
   const { data, setData } = useAppData();
   const [status, setStatus] = useState('');
@@ -383,13 +386,15 @@ export function App() {
             初期値に戻す
           </button>
         </div>
-        <label class="dev-toggle">
-          <input type="checkbox" checked={pro} data-testid="dev-pro" onChange={(e) => {
-            const on = (e.currentTarget as HTMLInputElement).checked;
-            void update((s) => ({ ...s, plan: on ? 'pro' : 'free' }), on ? 'Pro を有効にしました（開発者向け）' : '無料版に戻しました');
-          }} />
-          開発者向け: Pro を試す（公開版では削除します）
-        </label>
+        {DEV_TOOLS && (
+          <label class="dev-toggle">
+            <input type="checkbox" checked={pro} data-testid="dev-pro" onChange={(e) => {
+              const on = (e.currentTarget as HTMLInputElement).checked;
+              void update((s) => ({ ...s, plan: on ? 'pro' : 'free' }), on ? 'Pro を有効にしました（開発者向け）' : '無料版に戻しました');
+            }} />
+            開発者向け: Pro を試す（テスト用ビルドのみ）
+          </label>
+        )}
         <p class="muted small">
           バージョン {browser.runtime.getManifest().version} ・ 料率・送料は改定されることがあります。公式情報をご確認ください。計算結果は目安です。
           Tedori は各フリマサービスとは関係のない非公式ツールです。
