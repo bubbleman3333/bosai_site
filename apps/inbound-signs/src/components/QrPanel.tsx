@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { MAX_PARTS, URL_OK_MAX, URL_WARN_MAX } from '../config';
 import { planQr, type QrPart, type QrPlan } from '../lib/qrPlan';
 import type { Menu } from '../lib/menu';
+import { checkItem } from '../lib/consistency';
 
 export function currentBaseUrl(): string {
   return location.origin + location.pathname;
@@ -75,11 +76,17 @@ function PartQr({ p }: { p: QrPart }) {
 
 export function QrPanel({ menu, single, setSingle }: { menu: Menu; single: boolean; setSingle: (v: boolean) => void }) {
   const plan = usePlan(menu, single);
+  const warnCount = menu.items.filter((it) => checkItem(it).length > 0).length;
   const cls = !plan.ok ? 'too-long' : plan.parts.some((p) => p.cls === 'warn') ? 'warn' : 'ok';
 
   return (
     <div class={`qr-panel qr-${cls}`} data-url-class={cls} data-parts={plan.ok ? plan.parts.length : 0}>
       <h3>QR コード（客席・入口に掲示）</h3>
+      {warnCount > 0 && (
+        <p class="notice" role="status" data-testid="warn-count">
+          表示に矛盾のある品目が {warnCount} 件あります（品目の欄に注意を出しています）。QR はこのままでも作れますが、内容を確認してください。
+        </p>
+      )}
       <label class="toggle">
         <input type="checkbox" checked={single} onChange={(e) => setSingle(e.currentTarget.checked)} data-testid="single-qr" /> 1 つの QR にまとめる（品数が多いと細かい QR
         になります）

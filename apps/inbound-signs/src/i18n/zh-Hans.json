@@ -186,7 +186,10 @@
     "raw": "含生食",
     "spicy": "辣",
     "vegetarian": "未使用肉类和鱼类",
-    "vegan": "未使用动物性食材"
+    "vegan": "未使用动物性食材",
+    "no-pork": "未使用猪肉及猪肉来源食材",
+    "no-alcohol": "未使用酒精（包括清酒和味醂）",
+    "no-gokun": "未使用五荤（葱、蒜、韭菜、藠头、细香葱）"
   },
   "viewer": {
     "menuTitle": "菜单",
@@ -203,6 +206,12 @@
     "yen": "{price}日元",
     "taxIncluded": "含税",
     "partNote": "这是菜单的第 {index} 部分（共 {count} 部分）。请扫描其他二维码查看其余内容。",
-    "jumpTo": "跳转到"
+    "jumpTo": "跳转到",
+    "myAllergens": "选择您关注的过敏原",
+    "contains": "含有：{names}",
+    "filterSummary": "标示了所选过敏原的菜品：{total} 道中有 {count} 道",
+    "filterNote": "没有标记的菜品也可能含有微量过敏原。点餐前请向工作人员确认。",
+    "dietNote": "“未使用”标示并不涵盖共用厨具或炸油的情况。",
+    "clearSelection": "清除"
   }
 }

@@ -28,7 +28,9 @@ describe('アレルゲン（消費者庁 令和8年4月改正後）', () => {
     );
   });
 
-  it('ピクトグラム 8 件の ID 順序が固定されている', () => {
-    expect(PICTOGRAMS.map((p) => p.id).join(',')).toBe('pork,beef,alcohol,seafood-stock,raw,spicy,vegetarian,vegan');
+  it('ピクトグラムの ID 順序が固定されている（既存 8 件 + 第2弾の 3 件）', () => {
+    expect(PICTOGRAMS.map((p) => p.id).join(',')).toBe(
+      'pork,beef,alcohol,seafood-stock,raw,spicy,vegetarian,vegan,' + 'no-pork,no-alcohol,no-gokun',
+    );
   });
 });

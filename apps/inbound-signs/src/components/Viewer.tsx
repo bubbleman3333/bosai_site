@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { ALLERGENS } from '../data/allergens';
-import { PICTOGRAMS } from '../data/pictograms';
+import { ALLERGEN_IDS, ALLERGENS } from '../data/allergens';
+import { DIET_NOTE_IDS, PICTOGRAMS } from '../data/pictograms';
+import { getRaw, save } from '../lib/storage';
 import { allergenName, dict, LANGS, pickLang, pictogramName, type Lang } from '../i18n';
 import { decodeMenu } from '../lib/codec';
 import { fill } from '../lib/template';
@@ -14,12 +15,30 @@ function priceText(lang: Lang, price: number): string {
   return fill(dict[lang].viewer.yen, { price: price.toLocaleString('en-US') });
 }
 
-function Item({ item, lang }: { item: MenuItem; lang: Lang }) {
+/** 閲覧者が選んだ「気になるアレルゲン」。その端末の localStorage だけに保存する */
+const MINE_KEY = 'inbound-signs:viewer-allergens';
+function loadMine(): string[] {
+  try {
+    const v = JSON.parse(getRaw(MINE_KEY) ?? '[]');
+    return Array.isArray(v) ? ALLERGEN_IDS.filter((id) => v.includes(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function Item({ item, lang, mine }: { item: MenuItem; lang: Lang; mine: string[] }) {
   const v = dict[lang].viewer;
   // 料理名は翻訳しない。en では英語名を主に、他言語ではローマ字と英語名を補助にする
   const primaryEn = lang === 'en' && item.en;
+  // 選んだアレルゲンを「含む」と店舗が表示している品目だけに印を付ける。含まない品目には何も付けない
+  const hits = ALLERGENS.filter((a) => mine.includes(a.id) && item.allergens.includes(a.id));
   return (
-    <li class="v-item">
+    <li class={`v-item ${hits.length ? 'v-item--hit' : ''}`} data-hit={hits.length ? 'true' : undefined}>
+      {hits.length > 0 && (
+        <p class="v-hit" role="note">
+          ⚠ {fill(v.contains, { names: hits.map((a) => allergenName(lang, a.id)).join(lang === 'en' ? ', ' : '、') })}
+        </p>
+      )}
       <div class="v-item-head">
         <div class="v-names">
           {primaryEn ? (
@@ -60,7 +79,7 @@ function Item({ item, lang }: { item: MenuItem; lang: Lang }) {
         ) : (
           <ul class="v-chips">
             {ALLERGENS.filter((a) => item.allergens.includes(a.id)).map((a) => (
-              <li key={a.id} class="v-chip">
+              <li key={a.id} class={`v-chip ${mine.includes(a.id) ? 'v-chip--mine' : ''}`}>
                 <span aria-hidden="true">{a.icon}</span> {allergenName(lang, a.id)}
               </li>
             ))}
@@ -78,6 +97,7 @@ function Item({ item, lang }: { item: MenuItem; lang: Lang }) {
               </li>
             ))}
           </ul>
+          {item.pictograms.some((id) => DIET_NOTE_IDS.includes(id)) && <p class="v-diet-note">{v.dietNote}</p>}
         </div>
       )}
     </li>
@@ -87,6 +107,17 @@ function Item({ item, lang }: { item: MenuItem; lang: Lang }) {
 export function Viewer({ payload, initialLang }: { payload: string; initialLang: Lang | null }) {
   const result = useMemo(() => decodeMenu(payload), [payload]);
   const [lang, setLang] = useState<Lang>(() => initialLang ?? pickLang(navigator.languages ?? [navigator.language]));
+  const [mine, setMine] = useState<string[]>(loadMine);
+  const toggleMine = (id: string) =>
+    setMine((m) => {
+      const next = m.includes(id) ? m.filter((x) => x !== id) : ALLERGEN_IDS.filter((x) => x === id || m.includes(x));
+      save(MINE_KEY, next);
+      return next;
+    });
+  const clearMine = () => {
+    save(MINE_KEY, []);
+    setMine([]);
+  };
 
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang];
@@ -166,6 +197,34 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
       )}
       <p class="v-ask">⚠ {v.askStaff}</p>
 
+      <details class="v-mine" open={mine.length > 0}>
+        <summary>
+          {v.myAllergens}
+          {mine.length > 0 && <span class="v-mine-count"> ({mine.length})</span>}
+        </summary>
+        <div class="v-mine-chips" role="group" aria-label={v.myAllergens}>
+          {ALLERGENS.map((a) => (
+            <button key={a.id} type="button" class="v-mine-chip" aria-pressed={mine.includes(a.id)} data-mine={a.id} onClick={() => toggleMine(a.id)}>
+              <span aria-hidden="true">{a.icon}</span> {allergenName(lang, a.id)}
+            </button>
+          ))}
+        </div>
+        {mine.length > 0 && (
+          <button type="button" class="v-mine-clear" onClick={clearMine}>
+            {v.clearSelection}
+          </button>
+        )}
+      </details>
+      {mine.length > 0 && (
+        <p class="v-summary" role="status" data-testid="filter-summary">
+          {fill(v.filterSummary, {
+            count: String(menu.items.filter((it) => it.allergens.some((a) => mine.includes(a))).length),
+            total: String(menu.items.length),
+          })}
+        </p>
+      )}
+      <p class="v-filter-note">{v.filterNote}</p>
+
       <h2 class="v-title">{v.menuTitle}</h2>
       {usedCats.length > 1 && (
         <nav class="v-jump" aria-label={v.jumpTo}>
@@ -189,14 +248,14 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
               )}
             </h3>
             <ul class="v-items">
-              {menu.items.map((it, i) => (it.category === c ? <Item key={i} item={it} lang={lang} /> : null))}
+              {menu.items.map((it, i) => (it.category === c ? <Item key={i} item={it} lang={lang} mine={mine} /> : null))}
             </ul>
           </section>
         ))
       ) : (
         <ul class="v-items">
           {menu.items.map((it, i) => (
-            <Item key={i} item={it} lang={lang} />
+            <Item key={i} item={it} lang={lang} mine={mine} />
           ))}
         </ul>
       )}

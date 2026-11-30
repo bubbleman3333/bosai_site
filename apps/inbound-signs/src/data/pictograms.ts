@@ -17,6 +17,13 @@ export const PICTOGRAMS: readonly Pictogram[] = [
   { id: 'spicy', ja: '辛い', icon: '🌶️' },
   { id: 'vegetarian', ja: '肉・魚を使っていません', icon: '🥦' },
   { id: 'vegan', ja: '動物性食材を使っていません', icon: '🌿' },
+  // 第2弾で末尾に追加（bit 8〜10）。認証を連想させる語は使わず、使っていない食材だけを書く
+  { id: 'no-pork', ja: '豚肉・豚由来の食材を使っていません', icon: '🚫🐖' },
+  { id: 'no-alcohol', ja: 'アルコール（酒・みりんを含む）を使っていません', icon: '🚫🍶' },
+  { id: 'no-gokun', ja: '五葷（ねぎ・にんにく・にら・らっきょう・あさつき）を使っていません', icon: '🚫🧄' },
 ];
+
+/** 「使っていません」の表示のうち、調理器具や揚げ油の共用まで表さないことを添えるもの */
+export const DIET_NOTE_IDS: readonly string[] = ['no-pork', 'no-alcohol'];
 
 export const PICTOGRAM_IDS: readonly string[] = PICTOGRAMS.map((p) => p.id);

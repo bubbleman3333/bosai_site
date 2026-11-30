@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { ALLERGENS } from '../data/allergens';
-import { PICTOGRAMS } from '../data/pictograms';
+import { DIET_NOTE_IDS, PICTOGRAMS } from '../data/pictograms';
+import { checkItem } from '../lib/consistency';
 import { LIMITS, type Category, type MenuItem } from '../lib/menu';
 import { kanaToRomaji } from '../lib/romaji';
 
@@ -28,6 +29,7 @@ interface RowProps {
 
 export function ItemRow({ index, item, categories, canUp, canDown, onChange, onMove, onRemove }: RowProps) {
   const [romajiMsg, setRomajiMsg] = useState('');
+  const warnings = checkItem(item);
   const recCount = item.allergens.filter((id) => RECOMMENDED.some((a) => a.id === id)).length;
 
   const autoRomaji = () => {
@@ -179,7 +181,20 @@ export function ItemRow({ index, item, categories, canUp, canDown, onChange, onM
             </label>
           ))}
         </div>
+        {item.pictograms.some((id) => DIET_NOTE_IDS.includes(id)) && (
+          <p class="small diet-note">「使っていません」の表示は、調理器具や揚げ油の共用までは表していません（閲覧ページにも同じ注記が出ます）。</p>
+        )}
+        <p class="small">
+          ※「ハラール」「コーシャ」などの語は、認証を受けたと受け取られるおそれがあり店舗が保証できないため使わず、使っていない食材だけを表示します。
+        </p>
       </fieldset>
+      {warnings.length > 0 && (
+        <ul class="item-warnings" role="status" data-testid="item-warnings">
+          {warnings.map((w) => (
+            <li key={w.code}>⚠ {w.message}</li>
+          ))}
+        </ul>
+      )}
     </li>
   );
 }
