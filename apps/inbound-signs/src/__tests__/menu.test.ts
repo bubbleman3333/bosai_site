@@ -29,3 +29,11 @@ describe('normalizeMenu', () => {
     expect(normalizeMenu({ shop: 'x' })).toBeNull();
   });
 });
+
+import { emptyItem, emptyMenu } from '../lib/menu';
+describe('空の値', () => {
+  it('emptyItem / emptyMenu', () => {
+    expect(emptyItem()).toEqual({ ja: '', romaji: '', en: '', price: null, allergens: [], pictograms: [] });
+    expect(emptyMenu()).toEqual({ shop: '', shopEn: '', items: [] });
+  });
+});

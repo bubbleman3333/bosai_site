@@ -9,5 +9,11 @@ export default defineConfig({
     include: ['src/__tests__/**/*.test.ts'],
     environment: 'node',
     passWithNoTests: true,
+    coverage: {
+      provider: 'v8',
+      include: ['src/lib/**', 'src/data/**', 'src/router.ts', 'src/i18n/**/*.ts'],
+      reporter: ['text-summary', 'text'],
+      thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
+    },
   },
 });
