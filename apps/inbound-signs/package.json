@@ -15,7 +15,8 @@
     "e2e:update": "playwright test --update-snapshots",
     "e2e:visual": "playwright test --grep @visual",
     "gen:assets": "node scripts/gen-assets.mjs",
-    "serve:dist": "node scripts/serve-dist.mjs"
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "check:release": "node scripts/check-release.mjs"
   },
   "dependencies": {
     "lz-string": "^1.5.0",
@@ -34,6 +35,7 @@
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
   }
 }
