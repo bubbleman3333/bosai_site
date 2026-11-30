@@ -1,5 +1,5 @@
 import type { ElementDef, QuizDefinition, TypeDef } from '../quizzes/types.ts';
-import { DEFAULT_SLUG, ogDir, quizPrefix } from '../quizzes/index.ts';
+import { DEFAULT_SLUG, ogDir, quizPrefix } from '../quizzes/paths.ts';
 import { normalizeBase } from './route.ts';
 
 /** 定義＋ベースパスから、画面で使う索引とパスをまとめたもの */

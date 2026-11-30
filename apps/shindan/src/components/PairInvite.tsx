@@ -1,5 +1,5 @@
 import type { TypeDef } from '../quizzes/types';
-import { quizPrefix } from '../quizzes';
+import { quizPrefix } from '../quizzes/paths';
 import { siteRoot } from '../lib/share';
 import { BASE, SITE_URL } from '../lib/config';
 import { pairId } from '../lib/pair';

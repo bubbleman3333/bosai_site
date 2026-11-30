@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { parseStats, statsView, type StatsView } from '../lib/stats';
 import { t } from '../lib/i18n';
-import { DEFAULT_SLUG } from '../quizzes';
+import { DEFAULT_SLUG } from '../quizzes/paths';
 import { useQuiz } from './QuizContext';
 
 let cache: Promise<unknown> | null = null;

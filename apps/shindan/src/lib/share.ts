@@ -1,6 +1,6 @@
 import { HASHTAG } from '../data/site.ts';
 import { OSHIKATSU_JA } from '../quizzes/oshikatsu/ja.ts';
-import { quizPrefix } from '../quizzes/index.ts';
+import { quizPrefix } from '../quizzes/paths.ts';
 import type { QuizDefinition, TypeDef } from '../quizzes/types.ts';
 import { normalizeBase } from './route.ts';
 import { t } from './i18n.ts';

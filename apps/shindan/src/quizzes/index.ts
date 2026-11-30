@@ -1,12 +1,15 @@
 import type { Locale, QuizDefinition } from './types.ts';
+import { DEFAULT_LOCALE, DEFAULT_SLUG } from './paths.ts';
 import { OSHIKATSU_JA } from './oshikatsu/ja.ts';
+import { OSHIKATSU_EN } from './oshikatsu/en.ts';
 
-/** 登録されている診断（slug × 言語）。ビルド時の静的ページ・sitemap・OGP 生成はこの一覧から回る */
-export const QUIZZES: QuizDefinition[] = [OSHIKATSU_JA];
+export { DEFAULT_LOCALE, DEFAULT_SLUG, ogDir, quizPrefix } from './paths.ts';
 
-/** 最初の診断。URL に /q/<slug>/ を付けない */
-export const DEFAULT_SLUG = 'oshikatsu';
-export const DEFAULT_LOCALE: Locale = 'ja';
+/**
+ * 登録されている診断（slug × 言語）。ビルド時の静的ページ・sitemap・OGP 生成とテストはこの一覧から回る。
+ * ブラウザ側は src/quizzes/client.ts の一覧から必要な定義だけを読みこむ（両方に登録する。テストで一致を確認）。
+ */
+export const QUIZZES: QuizDefinition[] = [OSHIKATSU_JA, OSHIKATSU_EN];
 
 export function getQuiz(slug: string = DEFAULT_SLUG, locale: Locale = DEFAULT_LOCALE): QuizDefinition | undefined {
   return QUIZZES.find((q) => q.slug === slug && q.locale === locale);
@@ -14,14 +17,4 @@ export function getQuiz(slug: string = DEFAULT_SLUG, locale: Locale = DEFAULT_LO
 
 export function localesOf(slug: string): Locale[] {
   return QUIZZES.filter((q) => q.slug === slug).map((q) => q.locale);
-}
-
-/** ベースからの相対パスの頭。例: "" / "en/" / "q/foo/" / "en/q/foo/" */
-export function quizPrefix(def: Pick<QuizDefinition, 'slug' | 'locale'>): string {
-  return `${def.locale === DEFAULT_LOCALE ? '' : `${def.locale}/`}${def.slug === DEFAULT_SLUG ? '' : `q/${def.slug}/`}`;
-}
-
-/** OGP 画像のディレクトリ（public/ からの相対）。例: "og/" / "og/en/" / "og/q/foo/" */
-export function ogDir(def: Pick<QuizDefinition, 'slug' | 'locale'>): string {
-  return `og/${quizPrefix(def)}`;
 }

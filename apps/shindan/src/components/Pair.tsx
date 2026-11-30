@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TypeDef } from '../quizzes/types';
-import { quizPrefix } from '../quizzes';
+import { quizPrefix } from '../quizzes/paths';
 import { pairOf } from '../lib/pair';
 import { t } from '../lib/i18n';
 import { track } from '../lib/analytics';

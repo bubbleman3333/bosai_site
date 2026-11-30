@@ -38,3 +38,22 @@ describe('wrapText', () => {
     expect(wrapText(measure, '', 100)).toEqual([]);
   });
 });
+
+describe('wrapText（英語）', () => {
+  const m = (s: string) => s.length * 10;
+  it('語の途中で折らない・行末の空白は数えない・つなげると元の文', () => {
+    const text = 'Bringing the energy of the venue straight to you';
+    const lines = wrapText(m, text, 160);
+    expect(lines.join('')).toBe(text);
+    for (const l of lines) {
+      expect(m(l.trimEnd())).toBeLessThanOrEqual(160);
+      expect(/^\S/.test(l)).toBe(true);
+    }
+    expect(lines[0]).toBe('Bringing the ');
+  });
+  it('幅より長い 1 語だけは文字単位', () => {
+    const lines = wrapText(m, 'Shrine-Builder', 60);
+    expect(lines.join('')).toBe('Shrine-Builder');
+    lines.forEach((l) => expect(m(l)).toBeLessThanOrEqual(60));
+  });
+});

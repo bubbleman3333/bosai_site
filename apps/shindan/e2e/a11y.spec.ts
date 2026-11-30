@@ -51,6 +51,13 @@ test.describe('アクセシビリティ（axe: wcag2a・wcag2aa）', () => {
     await axe(page);
   });
 
+  test('英語版トップ・タイプページ', async ({ page }) => {
+    await page.goto('/en/');
+    await axe(page);
+    await page.goto('/en/t/dig-say/');
+    await axe(page);
+  });
+
   test('タイプページ', async ({ page }) => {
     await page.goto('/t/go-say/');
     await axe(page);

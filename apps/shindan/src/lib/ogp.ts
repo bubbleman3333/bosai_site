@@ -1,6 +1,6 @@
 import type { QuizDefinition, TypeDef } from '../quizzes/types.ts';
 import { OSHIKATSU_JA } from '../quizzes/oshikatsu/ja.ts';
-import { ogDir, quizPrefix } from '../quizzes/index.ts';
+import { ogDir, quizPrefix } from '../quizzes/paths.ts';
 import { SITE_CATCH, SITE_NAME } from '../data/site.ts';
 import { t } from './i18n.ts';
 

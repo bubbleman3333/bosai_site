@@ -6,7 +6,8 @@ import { track } from './lib/analytics';
 import { BASE } from './lib/config';
 import { t } from './lib/i18n';
 import { makeEnv } from './lib/quizEnv';
-import { DEFAULT_SLUG, getQuiz } from './quizzes';
+import { DEFAULT_SLUG } from './quizzes/paths';
+import { getLoadedQuiz, hasQuiz, loadQuiz } from './quizzes/client';
 import { Top } from './components/Top';
 import { Quiz } from './components/Quiz';
 import { Result } from './components/Result';
@@ -15,7 +16,8 @@ import { NotFound } from './components/NotFound';
 import { Footer } from './components/Footer';
 import { Zukan } from './components/Zukan';
 import { Pair } from './components/Pair';
-import { Legal } from './components/Legal';
+import type { Legal as LegalType } from './components/Legal';
+import { LangSwitch } from './components/LangSwitch';
 import { LEGAL_PAGES } from './data/legal';
 import { loadWith } from './components/PairInvite';
 import { canonicalPair } from './lib/pair';
@@ -46,8 +48,33 @@ export function App() {
   }, []);
 
   const { route, me } = loc;
-  const def = getQuiz(route.quiz ?? DEFAULT_SLUG, route.lang ?? 'ja');
-  const env = useMemo(() => makeEnv(def ?? getQuiz()!, BASE), [def]);
+  const slug = route.quiz ?? DEFAULT_SLUG;
+  const lang = route.lang ?? 'ja';
+  const known = hasQuiz(slug, lang);
+  // 英語など、最初の診断以外の定義は必要になったときに読みこむ
+  const [, setLoadedCount] = useState(0);
+  const def = getLoadedQuiz(slug, lang);
+  const loading = known && !def;
+  useEffect(() => {
+    if (loading) loadQuiz(slug, lang).then(() => setLoadedCount((n) => n + 1));
+  }, [slug, lang, loading]);
+  const env = useMemo(() => makeEnv(def ?? getLoadedQuiz()!, BASE), [def]);
+
+  // 相性ページは正規形の URL に直す
+  useEffect(() => {
+    if (loading || route.name !== 'pair' || !env.getType(route.a) || !env.getType(route.b)) return;
+    const [a, b] = canonicalPair(route.a, route.b, env.def);
+    if (a !== route.a) {
+      history.replaceState(null, '', env.path.pair(a, b) + location.search);
+      setLoc(current());
+    }
+  }, [route, env, loading]);
+
+  // 法務ページ（日本語の長文）は開いたときに読みこむ
+  const [LegalPage, setLegalPage] = useState<typeof LegalType | null>(null);
+  useEffect(() => {
+    if (route.name === 'legal' && !LegalPage) import('./components/Legal').then((m) => setLegalPage(() => m.Legal));
+  }, [route.name]);
   const { ui } = env;
 
   // おさそいリンク /?with=<id>: 正しい id なら sessionStorage に保存（不正な id は無視）。最初の描画より前に行う
@@ -63,15 +90,7 @@ export function App() {
     if (inviteFrom) track('pair_invite_open', { from: inviteFrom });
   }, []);
 
-  // 相性ページは正規形の URL に直す
-  useEffect(() => {
-    if (route.name !== 'pair' || !env.getType(route.a) || !env.getType(route.b)) return;
-    const [a, b] = canonicalPair(route.a, route.b, env.def);
-    if (a !== route.a) {
-      history.replaceState(null, '', env.path.pair(a, b) + location.search);
-      setLoc(current());
-    }
-  }, [route]);
+
 
   const navigate = useCallback((path: string, opts: { startQuiz?: boolean } = {}) => {
     history.pushState(null, '', path);
@@ -109,7 +128,9 @@ export function App() {
 
   let page;
   let title = t(ui.metaTitleTop, { site: env.def.title, tagline: env.def.tagline });
-  if (!def) {
+  if (loading) {
+    page = <div class="wrap" aria-busy="true" style={{ minHeight: '60vh' }} />;
+  } else if (!def) {
     title = t(ui.metaTitleNotFound, { site: env.def.title });
     page = <NotFound />;
   } else if (route.name === 'top') {
@@ -129,7 +150,7 @@ export function App() {
     page = <Pair a={a} b={b} />;
   } else if (route.name === 'legal') {
     title = `${LEGAL_PAGES[route.page].title}｜${env.def.title}`;
-    page = <Legal page={route.page} />;
+    page = LegalPage ? <LegalPage page={route.page} /> : <div class="wrap" aria-busy="true" style={{ minHeight: '60vh' }} />;
   } else if (route.name === 'types') {
     title = t(ui.metaTitleZukan, { site: env.def.title });
     page = <Zukan />;
@@ -157,6 +178,7 @@ export function App() {
             >
               {env.def.title}
             </a>
+            <LangSwitch onNavigate={(p) => navigate(p)} />
           </div>
         </header>
         <main>{page}</main>
