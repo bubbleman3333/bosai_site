@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
-    "test": "vitest run",
+    "test": "vitest run --update=none",
     "typecheck": "tsc --noEmit",
-    "gallery": "tsx scripts/gallery.mjs"
+    "gallery": "tsx scripts/gallery.mjs",
+    "test:update": "UPDATE_SNAPSHOTS=1 vitest run -u"
   },
   "engines": {
     "node": ">=22"
@@ -29,6 +30,9 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/opentype.js": "^1.3.10",
+    "@types/pngjs": "^6.0.5",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

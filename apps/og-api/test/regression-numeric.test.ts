@@ -4,21 +4,9 @@ import { SIZES } from '../src/core/params';
 import { TEMPLATES } from '../src/core/templates';
 import { typeset, type TextBox } from '../src/core/typeset';
 import { graphemes, normalizeText } from '../src/core/typeset/normalize';
-import { WORDS } from './fixtures/titles';
+import { NUMERIC_TITLES, WORDS } from './fixtures/titles';
 import { breakPositions, breaksInsideNoBreakSpan, fonts, kinsokuViolations, makeApp, q } from './helpers';
 
-export const NUMERIC_TITLES = [
-  '個人開発で月収10万円を目指すために本当に必要だったこと',
-  '売上が前年比120%になった3つの理由',
-  '2026年11月30日に開催する第3回オンライン勉強会のお知らせ',
-  'フォロワー1万人までにやった100個のこと',
-  '年収1,200万円のエンジニアが毎朝5時間かけて続けていること',
-  '開発期間3ヶ月・費用50万円以下で作ったサービスが月間10万PVになるまで',
-  '数十万円かかると思っていた開発が3日間で終わった話',
-  'Next.js 15とReact 19で作る、表示速度0.8秒のブログ',
-  '10〜20万円台で買えるおすすめノートPC 5選',
-  'iPhone16とPixel 9を2週間使い比べてわかった3つの違い',
-];
 
 const FONTS: FontKey[] = ['sans', 'serif', 'rounded'];
 
