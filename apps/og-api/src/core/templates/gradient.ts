@@ -1,6 +1,6 @@
-import { alpha, mix, rotateHue, textOn, WHITE } from '../color';
+import { BLACK, alpha, contrast, mix, rotateHue, textOn, WHITE } from '../color';
 import { box } from '../h';
-import { SAFE, line, pill, root, textBlock, watermark } from './shared';
+import { SAFE, inkColors, line, pill, root, textBlock, watermark } from './shared';
 import type { TemplateDef } from './types';
 
 const PANEL_PX = 56;
@@ -35,8 +35,21 @@ export const template: TemplateDef = {
     const { canvas, r, p } = ctx;
     const a = r.accent;
     const b = rotateHue(a, 60);
-    const text = textOn(mix(a, b, 0.5));
-    const light = text === WHITE;
+    // 文字は白か黒。グラデーションの両端で 4.5:1 を満たすまでパネル（黒/白の半透明）を濃くする
+    const pick = () => {
+      for (const k of [0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]) {
+        for (const light of [textOn(mix(a, b, 0.5)) === WHITE, textOn(mix(a, b, 0.5)) !== WHITE]) {
+          const over = light ? '#000000' : '#ffffff';
+          const op = light ? k : Math.min(0.9, k * 1.8);
+          const ends = [mix(a, over, op), mix(b, over, op)];
+          const t = light ? WHITE : BLACK;
+          if (ends.every((e) => contrast(t, e) >= 4.5)) return { light, op, ends };
+        }
+      }
+      return { light: true, op: 0.7, ends: [mix(a, '#000000', 0.7), mix(b, '#000000', 0.7)] };
+    };
+    const { light, op, ends } = pick();
+    const { text } = inkColors(ctx, ends, { text: light ? WHITE : BLACK, muted: '' });
     const align = r.align;
     const site = ctx.one(p.site, r.font, 700, 24, canvas.width - SAFE * 2);
     return root(
@@ -48,7 +61,7 @@ export const template: TemplateDef = {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: align === 'center' ? 'center' : 'flex-start',
-          backgroundColor: light ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.22)',
+          backgroundColor: light ? `rgba(0, 0, 0, ${op})` : `rgba(255, 255, 255, ${op})`,
           borderRadius: 28,
           padding: `${PANEL_PY}px ${PANEL_PX}px`,
         },

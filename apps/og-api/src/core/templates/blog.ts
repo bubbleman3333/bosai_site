@@ -1,7 +1,7 @@
 import { alpha, ensureContrast, isDark } from '../color';
 import { box } from '../h';
-import { SAFE, dotGrid, joinDot, line, pill, root, textBlock, watermark } from './shared';
-import type { LayoutInput, TemplateDef } from './types';
+import { SAFE, bgFill, bgMid, dotGrid, inkColors, joinDot, line, pill, root, textBlock, watermark } from './shared';
+import type { TemplateCtx, TemplateDef } from './types';
 
 const LEFT = 96; // 左の縦線ぶん広め
 const TAG_H = 44;
@@ -12,12 +12,16 @@ const SUB_FS = 30;
 const SUB_LH = 1.5;
 const SUB_GAP = 20;
 
-function palette(r: LayoutInput['r']) {
+function palette(ctx: TemplateCtx) {
+  const r = ctx.r;
   const bg = r.bg ?? (r.theme === 'dark' ? '#070b14' : '#f6f8fc');
-  const dark = isDark(bg);
-  const text = dark ? '#f3f6fc' : '#0d1220';
-  const muted = dark ? '#a3aec4' : '#4b5568';
-  return { bg, dark, text, muted, accentText: ensureContrast(r.accent, bg, text) };
+  const mid = bgMid(bg, r.bg2);
+  const dark = isDark(mid);
+  const { text, muted } = inkColors(ctx, r.bg2 ? [bg, r.bg2] : [bg], {
+    text: dark ? '#f3f6fc' : '#0d1220',
+    muted: dark ? '#a3aec4' : '#4b5568',
+  });
+  return { bg, dark, text, muted, accentText: ensureContrast(r.accent, mid, text) };
 }
 
 export const template: TemplateDef = {
@@ -41,14 +45,14 @@ export const template: TemplateDef = {
   },
   render(ctx) {
     const { canvas, r, p } = ctx;
-    const c = palette(r);
+    const c = palette(ctx);
     const width = canvas.width - LEFT - SAFE;
     const footer = !!(p.site || p.author || p.date);
     const right = ctx.one(joinDot(p.author, p.date), r.font, 400, 24, width * 0.55);
     const site = ctx.one(p.site, r.font, 700, 24, width - (right ? width * 0.55 + 24 : 0));
     return root(
       ctx,
-      { backgroundColor: c.bg, flexDirection: 'column', paddingTop: SAFE, paddingBottom: SAFE, paddingLeft: LEFT, paddingRight: SAFE },
+      { ...bgFill(c.bg, r.bg2), flexDirection: 'column', paddingTop: SAFE, paddingBottom: SAFE, paddingLeft: LEFT, paddingRight: SAFE },
       // 左端のアクセント縦線
       box({ position: 'absolute', left: 0, top: 0, width: 8, height: canvas.height, backgroundColor: `#${r.accent.replace('#', '')}` }),
       // 右下のドットグリッド

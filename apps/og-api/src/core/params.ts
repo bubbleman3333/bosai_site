@@ -1,6 +1,7 @@
 import { isHex, normalizeHex } from './color';
 import { ApiError } from './errors';
 import type { FontKey } from './fonts';
+import { PALETTE_IDS } from './palettes';
 import { graphemeLength, normalizeText } from './typeset/normalize';
 
 export type Theme = 'dark' | 'light';
@@ -24,6 +25,11 @@ export interface OgParams {
   theme?: Theme;
   accent?: string;
   bg?: string;
+  /** 文字色（コントラスト不足なら白/黒に自動補正） */
+  fg?: string;
+  /** 指定時は bg → bg2 の斜めグラデーション */
+  bg2?: string;
+  palette?: string;
   font?: FontKey;
   align?: Align;
   size: SizeKey;
@@ -45,6 +51,9 @@ export const PARAM_SPEC = [
   { name: 'theme', required: false, values: ['dark', 'light'], desc: 'テーマ（既定はテンプレごと）' },
   { name: 'accent', required: false, desc: 'アクセント色。# 無しの 3/6 桁 hex（例 39ff14）' },
   { name: 'bg', required: false, desc: '背景色の上書き（# 無し hex。対応テンプレのみ）' },
+  { name: 'bg2', required: false, desc: '指定すると bg → bg2 の斜めグラデーション（bg 対応テンプレのみ）' },
+  { name: 'fg', required: false, desc: '文字色（# 無し hex）。背景とのコントラストが 3:1 未満なら白/黒に自動補正し X-OG-Adjusted: fg を返す' },
+  { name: 'palette', required: false, values: PALETTE_IDS, desc: '和色パレット。bg / fg / accent を一括指定（個別指定が優先）' },
   { name: 'font', required: false, values: ['sans', 'serif', 'rounded'], desc: 'フォント' },
   { name: 'align', required: false, values: ['left', 'center'], desc: '文字揃え' },
   { name: 'size', required: false, default: 'og', values: ['og', 'twitter', 'square'], desc: 'og=1200×630 / twitter=1200×600 / square=1200×1200' },
@@ -166,6 +175,9 @@ export function parseParams(raw: Query, templateIds: string[]): OgParams {
     theme: enumParam(q, 'theme', ['dark', 'light'] as const),
     accent: colorParam(q, 'accent'),
     bg: colorParam(q, 'bg'),
+    fg: colorParam(q, 'fg'),
+    bg2: colorParam(q, 'bg2'),
+    palette: enumParam(q, 'palette', PALETTE_IDS),
     font: enumParam(q, 'font', ['sans', 'serif', 'rounded'] as const),
     align: enumParam(q, 'align', ['left', 'center'] as const),
     size: enumParam(q, 'size', ['og', 'twitter', 'square'] as const) ?? 'og',
@@ -192,6 +204,9 @@ export function canonicalString(p: OgParams, extra: Record<string, string | numb
   add('theme', p.theme);
   add('accent', p.accent);
   add('bg', p.bg);
+  add('fg', p.fg);
+  add('bg2', p.bg2);
+  add('palette', p.palette);
   add('font', p.font);
   add('align', p.align);
   add('size', p.size);

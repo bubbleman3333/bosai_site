@@ -23,8 +23,12 @@ export function cacheControl(watermark: boolean, exp: number | null, nowMs: numb
 }
 
 /** 組版結果をヘッダで返す（X-OG-Lines: 行数、X-OG-Layout: 行の配列を JSON にして % エンコード） */
-function layoutHeaders(lines: string[]): Record<string, string> {
-  return { 'X-OG-Lines': String(lines.length), 'X-OG-Layout': encodeURIComponent(JSON.stringify(lines)) };
+function layoutHeaders(lines: string[], adjusted: string[] = []): Record<string, string> {
+  return {
+    'X-OG-Lines': String(lines.length),
+    'X-OG-Layout': encodeURIComponent(JSON.stringify(lines)),
+    ...(adjusted.length ? { 'X-OG-Adjusted': adjusted.join(',') } : {}),
+  };
 }
 
 /** キーごとのエラー件数（ダッシュボード用） */
@@ -92,7 +96,7 @@ og.get('/api/og', auth(), countErrors(), async (c) => {
       'X-OG-Cache': 'HIT',
       'X-OG-Render-Ms': '0',
       'X-OG-Font-Size': String(hit.fontSize),
-      ...layoutHeaders(hit.lines),
+      ...layoutHeaders(hit.lines, hit.adjusted),
     });
   }
 
@@ -121,7 +125,7 @@ og.get('/api/og', auth(), countErrors(), async (c) => {
     console.error('[render_failed]', e);
     throw new ApiError('render_failed', '画像の生成に失敗しました。');
   }
-  deps.lru.set(key, { png: r.png, fontSize: r.fontSize, ms: r.ms, lines: r.lines });
+  deps.lru.set(key, { png: r.png, fontSize: r.fontSize, ms: r.ms, lines: r.lines, adjusted: r.adjusted });
   quota = await consume(c, quota);
   await recordUsage(c, 'render', p.template);
 
@@ -132,7 +136,7 @@ og.get('/api/og', auth(), countErrors(), async (c) => {
     'X-OG-Cache': 'MISS',
     'X-OG-Render-Ms': String(r.ms),
     'X-OG-Font-Size': String(r.fontSize),
-    ...layoutHeaders(r.lines),
+    ...layoutHeaders(r.lines, r.adjusted),
   });
 });
 

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { PALETTES } from '../core/palettes';
 import { PARAM_SPEC, SIZES } from '../core/params';
 import { TEMPLATES } from '../core/templates';
 import { plansJson } from '../core/store/plans';
@@ -20,6 +21,7 @@ meta.get('/api/templates', (c) =>
         supports: t.supports,
       })),
       params: PARAM_SPEC,
+      palettes: PALETTES,
       sizes: SIZES,
     },
     200,

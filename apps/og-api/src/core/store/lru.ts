@@ -5,6 +5,7 @@ export interface CacheEntry {
   ms: number;
   /** タイトルの行（X-OG-Layout 用） */
   lines: string[];
+  adjusted?: string[];
 }
 
 export class LRU {

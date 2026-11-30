@@ -1,4 +1,4 @@
-import { alpha } from '../color';
+import { alpha, contrast, ensureContrast, mix, textOn } from '../color';
 import { box, type Style, type VNode } from '../h';
 import type { SetText, TemplateCtx } from './types';
 
@@ -101,4 +101,38 @@ export function dotGrid(o: { right?: number; bottom?: number; left?: number; top
     { position: 'absolute', right: o.right, bottom: o.bottom, left: o.left, top: o.top, flexDirection: 'column', gap: o.gap - o.size },
     ...rows,
   );
+}
+
+/** 背景（bg2 があれば斜めグラデーション） */
+export function bgFill(bg: string, bg2?: string): Style {
+  return bg2 ? { backgroundColor: bg, backgroundImage: `linear-gradient(135deg, ${bg} 0%, ${bg2} 100%)` } : { backgroundColor: bg };
+}
+
+/** 背景の代表色（グラデーションなら中間） */
+export function bgMid(bg: string, bg2?: string): string {
+  return bg2 ? mix(bg, bg2, 0.5) : bg;
+}
+
+/**
+ * 本文色と補助色を決める。fg の指定があれば背景（複数ならすべて）とのコントラストを確認し、
+ * 足りなければ白/黒に補正して ctx.adjusted に 'fg' を記録する（利用者の指定は 3:1、パレット由来は 4.5:1 を要求）。
+ */
+export function inkColors(ctx: TemplateCtx, bgs: string[], def: { text: string; muted: string }): { text: string; muted: string } {
+  let text = def.text;
+  let muted = def.muted;
+  const fg = ctx.r.fg;
+  const mid = bgs.length > 1 ? mix(bgs[0], bgs[bgs.length - 1], 0.5) : bgs[0];
+  if (fg) {
+    const worst = Math.min(...bgs.map((b) => contrast(fg, b)));
+    const need = ctx.r.fgStrict ? 4.5 : 3;
+    if (worst < need) {
+      text = textOn(mid);
+      ctx.adjusted.add('fg');
+    } else {
+      text = fg;
+    }
+    muted = ensureContrast(mix(text, mid, 0.28), mid, text, 4.5);
+  }
+  ctx.colors = { title: text, bgs };
+  return { text, muted };
 }

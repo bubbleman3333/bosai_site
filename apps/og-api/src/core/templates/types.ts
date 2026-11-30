@@ -24,6 +24,12 @@ export interface Resolved {
   theme: Theme;
   accent: string; // '#rrggbb'
   bg?: string; // '#rrggbb'
+  /** bg → bg2 の斜めグラデーション */
+  bg2?: string;
+  /** 文字色の指定 */
+  fg?: string;
+  /** fg がパレット由来（4.5:1 を要求）か、利用者の指定（3:1 を要求）か */
+  fgStrict?: boolean;
   font: FontKey;
   align: Align;
 }
@@ -51,6 +57,10 @@ export interface TemplateCtx extends LayoutInput {
   subtitle?: SetText;
   fonts: FontRegistry;
   watermark: boolean;
+  /** 自動補正した項目（X-OG-Adjusted） */
+  adjusted: Set<string>;
+  /** タイトルの文字色と、その下の背景色（テスト用に記録） */
+  colors?: { title: string; bgs: string[] };
   /** 1 行に収める（はみ出したら「…」） */
   one(text: string | undefined, key: FontKey, weight: number, size: number, maxWidth: number): string;
   family(key: FontKey): string;

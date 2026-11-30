@@ -80,3 +80,11 @@ test('9. キーボードだけで主要操作（Tab 移動・Enter・Esc）', as
   await page.keyboard.press('Enter');
   await expect(page.locator('#f-template')).toHaveValue('news');
 });
+
+test('2b. パレットの色見本を選ぶと URL とプレビューに反映', async ({ page }) => {
+  await page.goto('/');
+  const first = await waitPreview(page);
+  await page.locator('.swatch', { hasText: 'yoru' }).click();
+  await waitPreview(page, first);
+  await expect(page.locator('#url-out')).toContainText('palette=yoru');
+});

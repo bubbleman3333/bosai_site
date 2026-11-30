@@ -1,7 +1,7 @@
 import { alpha, ensureContrast, isDark } from '../color';
 import { box } from '../h';
-import { joinDot, line, root, textBlock, watermark } from './shared';
-import type { LayoutInput, TemplateDef } from './types';
+import { bgFill, bgMid, inkColors, joinDot, line, root, textBlock, watermark } from './shared';
+import type { TemplateCtx, TemplateDef } from './types';
 
 const PX = 96;
 const PY = 84;
@@ -13,11 +13,13 @@ const SUB_FS = 28;
 const SUB_LH = 1.6;
 const SUB_GAP = 18;
 
-function palette(r: LayoutInput['r']) {
+function palette(ctx: TemplateCtx) {
+  const r = ctx.r;
   const bg = r.bg ?? (r.theme === 'dark' ? '#1b1a17' : '#f6f1e7');
-  const dark = isDark(bg);
-  const ink = dark ? '#efe8da' : '#1c1b19';
-  return { bg, ink, muted: dark ? '#b9b1a1' : '#5b5548', seal: ensureContrast(r.accent, bg, ink) };
+  const mid = bgMid(bg, r.bg2);
+  const dark = isDark(mid);
+  const { text: ink, muted } = inkColors(ctx, r.bg2 ? [bg, r.bg2] : [bg], { text: dark ? '#efe8da' : '#1c1b19', muted: dark ? '#b9b1a1' : '#5b5548' });
+  return { bg, ink, muted, seal: ensureContrast(r.accent, mid, ink) };
 }
 
 export const template: TemplateDef = {
@@ -40,7 +42,7 @@ export const template: TemplateDef = {
   },
   render(ctx) {
     const { canvas, r, p } = ctx;
-    const c = palette(r);
+    const c = palette(ctx);
     const width = canvas.width - PX * 2;
     const right = ctx.one(joinDot(p.author, p.date), r.font, 400, 24, width * 0.5);
     const site = ctx.one(p.site, r.font, 700, 24, width - (right ? width * 0.5 + 24 : 0));
@@ -48,7 +50,7 @@ export const template: TemplateDef = {
       box({ position: 'absolute', left: inset, top: inset, width: canvas.width - inset * 2, height: canvas.height - inset * 2, border: `${w}px solid ${alpha(c.ink, o)}` });
     return root(
       ctx,
-      { backgroundColor: c.bg, flexDirection: 'column', padding: `${PY}px ${PX}px` },
+      { ...bgFill(c.bg, r.bg2), flexDirection: 'column', padding: `${PY}px ${PX}px` },
       frame(28, 3, 0.85),
       frame(38, 1, 0.6),
       p.tags.length > 0 &&

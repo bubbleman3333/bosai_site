@@ -1,5 +1,6 @@
 import satori from 'satori';
 import { normalizeHex } from './color';
+import { getPalette } from './palettes';
 import type { FontKey, FontRegistry } from './fonts';
 import { SIZES, type OgParams } from './params';
 import type { Rasterizer } from './rasterizer';
@@ -39,6 +40,7 @@ function supportedOnly(t: TemplateDef, p: OgParams): OgParams {
     date: s.has('date') ? p.date : undefined,
     tags: s.has('tag') ? p.tags : [],
     bg: s.has('bg') ? p.bg : undefined,
+    bg2: s.has('bg') ? p.bg2 : undefined,
   };
 }
 
@@ -48,10 +50,15 @@ export function layout(input: OgParams, fonts: FontRegistry): Layout {
   if (!template) throw new Error(`unknown template ${input.template}`);
   const p = supportedOnly(template, input);
   const d = template.defaults;
+  const pal = getPalette(p.palette);
+  const supportsBg = template.supports.includes('bg');
   const r = {
     theme: p.theme ?? d.theme,
-    accent: '#' + normalizeHex(p.accent ?? d.accent),
-    bg: p.bg ? '#' + p.bg : undefined,
+    accent: '#' + normalizeHex(p.accent ?? pal?.accent.slice(1) ?? d.accent),
+    bg: p.bg ? '#' + p.bg : supportsBg ? pal?.bg : undefined,
+    bg2: p.bg2 ? '#' + p.bg2 : undefined,
+    fg: p.fg ? '#' + p.fg : pal?.fg,
+    fgStrict: !p.fg && !!pal,
     font: p.font ?? d.font,
     align: p.align ?? d.align,
   };
@@ -73,6 +80,7 @@ export function layout(input: OgParams, fonts: FontRegistry): Layout {
     subtitle: p.subtitle && boxes.subtitle ? set(p.subtitle, boxes.subtitle) : undefined,
     fonts,
     watermark: false,
+    adjusted: new Set(),
     one: (text, key, weight, size, maxWidth) => (text ? fitOneLine(text, fonts.measurer(key, weight), size, maxWidth) : ''),
     family: (key) => fonts.cssFamily(key),
   };
@@ -94,6 +102,8 @@ export interface RenderResult {
   fontSize: number;
   lines: string[];
   ms: number;
+  /** 自動補正した項目（X-OG-Adjusted） */
+  adjusted: string[];
 }
 
 /** params → SVG(satori) → PNG(Rasterizer) */
@@ -101,5 +111,5 @@ export async function renderPng(p: OgParams, deps: RenderDeps, watermark: boolea
   const t0 = performance.now();
   const { svg, layout: l } = await renderSvg(p, deps.fonts, watermark);
   const png = await deps.rasterizer.toPng(svg, l.ctx.canvas.width * p.scale);
-  return { png, fontSize: l.ctx.title.fontSize, lines: l.ctx.title.lines, ms: Math.round(performance.now() - t0) };
+  return { png, fontSize: l.ctx.title.fontSize, lines: l.ctx.title.lines, ms: Math.round(performance.now() - t0), adjusted: [...l.ctx.adjusted] };
 }

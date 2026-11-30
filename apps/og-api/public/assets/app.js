@@ -22,7 +22,7 @@
   function params() {
     const fd = new FormData(form);
     const p = new URLSearchParams();
-    for (const name of ['template', 'title', 'subtitle', 'site', 'author', 'date', 'tag', 'theme', 'font']) {
+    for (const name of ['template', 'title', 'subtitle', 'site', 'author', 'date', 'tag', 'theme', 'font', 'palette']) {
       const v = String(fd.get(name) ?? '').trim();
       if (v && !(name === 'template' && v === 'blog')) p.set(name, v);
     }
@@ -152,6 +152,20 @@
     try {
       const j = await (await fetch('/api/templates')).json();
       templates = j.templates;
+      $('#palette-list').insertAdjacentHTML(
+        'beforeend',
+        (j.palettes || [])
+          .map(
+            (p) => `<label class="swatch" title="${escapeHtml(p.name)}"><input type="radio" name="palette" value="${p.id}">
+              <span class="chip" aria-hidden="true" data-c1="${p.bg}" data-c2="${p.accent}"></span><span>${escapeHtml(p.id)}</span></label>`,
+          )
+          .join(''),
+      );
+      // CSP（style-src 'self'）でも効くよう、色は CSSOM で設定する
+      document.querySelectorAll('.chip[data-c1]').forEach((el) => {
+        el.style.setProperty('--c1', el.dataset.c1);
+        el.style.setProperty('--c2', el.dataset.c2);
+      });
     } catch {
       templates = [{ id: 'blog', name: 'ブログ', description: '' }];
     }

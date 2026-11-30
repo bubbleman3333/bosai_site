@@ -1,7 +1,7 @@
 import { ensureContrast, isDark, textOn } from '../color';
 import { box } from '../h';
-import { SAFE, line, root, textBlock, watermark } from './shared';
-import type { LayoutInput, TemplateDef } from './types';
+import { SAFE, bgFill, bgMid, inkColors, line, root, textBlock, watermark } from './shared';
+import type { TemplateCtx, TemplateDef } from './types';
 
 const BAND_H = 76;
 const BAND_THIN = 14;
@@ -10,11 +10,13 @@ const BOTTOM_GAP = 28;
 const DATE_FS = 40;
 const VENUE_FS = 24;
 
-function palette(r: LayoutInput['r']) {
+function palette(ctx: TemplateCtx) {
+  const r = ctx.r;
   const bg = r.bg ?? (r.theme === 'dark' ? '#0a0f1e' : '#f8fafc');
-  const dark = isDark(bg);
-  const text = dark ? '#f1f5fb' : '#0f172a';
-  return { bg, text, muted: dark ? '#9aa6bd' : '#526077', accentText: ensureContrast(r.accent, bg, text) };
+  const mid = bgMid(bg, r.bg2);
+  const dark = isDark(mid);
+  const { text, muted } = inkColors(ctx, r.bg2 ? [bg, r.bg2] : [bg], { text: dark ? '#f1f5fb' : '#0f172a', muted: dark ? '#9aa6bd' : '#526077' });
+  return { bg, text, muted, accentText: ensureContrast(r.accent, mid, text) };
 }
 
 function bottomHeight(p: { date: boolean; subtitle: boolean; author: boolean }): number {
@@ -41,7 +43,7 @@ export const template: TemplateDef = {
   },
   render(ctx) {
     const { canvas, r, p, present } = ctx;
-    const c = palette(r);
+    const c = palette(ctx);
     const W = canvas.width - SAFE * 2;
     const bandLabel = p.tags.length ? p.tags.join(' / ') : p.site;
     const band = bandLabel ? BAND_H : BAND_THIN;
@@ -52,7 +54,7 @@ export const template: TemplateDef = {
     const bh = bottomHeight(present);
     return root(
       ctx,
-      { backgroundColor: c.bg, flexDirection: 'column' },
+      { ...bgFill(c.bg, r.bg2), flexDirection: 'column' },
       box(
         { height: band, backgroundColor: r.accent, alignItems: 'center', paddingLeft: SAFE, paddingRight: SAFE, color: textOn(r.accent), fontSize: 28, fontWeight: 700 },
         bandText ? line(bandText, {}) : null,

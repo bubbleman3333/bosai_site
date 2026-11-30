@@ -1,7 +1,7 @@
 import { ensureContrast, isDark } from '../color';
 import { box } from '../h';
-import { joinDot, line, root, watermark } from './shared';
-import type { LayoutInput, TemplateDef } from './types';
+import { bgFill, bgMid, inkColors, joinDot, line, root, watermark } from './shared';
+import type { TemplateCtx, TemplateDef } from './types';
 
 const INSET = 48;
 const BAR_H = 56;
@@ -17,18 +17,20 @@ const SUB_LH = 1.5;
 const SUB_GAP = 16;
 const CURSOR = 0.55; // em
 
-function palette(r: LayoutInput['r']) {
+function palette(ctx: TemplateCtx) {
+  const r = ctx.r;
   const page = r.bg ?? (r.theme === 'dark' ? '#05070d' : '#e7ebf2');
-  const dark = r.bg ? isDark(r.bg) : r.theme === 'dark';
+  const dark = r.bg ? isDark(bgMid(r.bg, r.bg2)) : r.theme === 'dark';
   const win = dark ? '#0d1117' : '#ffffff';
+  const { text, muted } = inkColors(ctx, [win], { text: dark ? '#e6edf7' : '#0f172a', muted: dark ? '#8b98b0' : '#556070' });
   return {
     page,
     win,
     border: dark ? '#2b3445' : '#cfd6e0',
     bar: dark ? '#141a24' : '#f1f4f8',
-    text: dark ? '#e6edf7' : '#0f172a',
-    muted: dark ? '#8b98b0' : '#556070',
-    accent: ensureContrast(r.accent, win, dark ? '#e6edf7' : '#0f172a', 3),
+    text,
+    muted,
+    accent: ensureContrast(r.accent, win, text, 3),
   };
 }
 
@@ -54,7 +56,7 @@ export const template: TemplateDef = {
   },
   render(ctx) {
     const { canvas, r, p, title } = ctx;
-    const c = palette(r);
+    const c = palette(ctx);
     const bodyW = canvas.width - INSET * 2 - BODY_PX * 2;
     const file = ctx.one(p.site ?? 'post.md', 'mono', 400, CMD_FS, bodyW - 140);
     const meta = ctx.one(joinDot(p.author, p.date), 'mono', 400, 22, bodyW);
@@ -62,7 +64,7 @@ export const template: TemplateDef = {
     const dot = (color: string) => box({ width: 16, height: 16, borderRadius: 8, backgroundColor: color });
     return root(
       ctx,
-      { backgroundColor: c.page, padding: INSET },
+      { ...bgFill(c.page, r.bg2), padding: INSET },
       box(
         { flexGrow: 1, flexDirection: 'column', backgroundColor: c.win, border: `1px solid ${c.border}`, borderRadius: 18, overflow: 'hidden' },
         box(

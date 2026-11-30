@@ -24,6 +24,8 @@ export const IMAGE_CASES: Array<{ name: string; q: Record<string, string>; water
   { name: 'blog-square', q: { template: 'blog', size: 'square', title: TITLES.next, ...FULL } },
   { name: 'blog-light', q: { template: 'blog', theme: 'light', title: NUMERIC_TITLES[0], ...FULL } },
   { name: 'paper-dark', q: { template: 'paper', theme: 'dark', title: NUMERIC_TITLES[2], ...FULL } },
+  { name: 'blog-palette-ai', q: { template: 'blog', palette: 'ai', title: NUMERIC_TITLES[3], ...FULL } },
+  { name: 'paper-sakura-bg2', q: { template: 'paper', palette: 'sakura', bg2: 'f7d6e0', title: '桜の季節に読みたい、やさしい日本語の本 10 選', ...FULL } },
   { name: 'minimal-watermark', q: { template: 'minimal', title: NUMERIC_TITLES[5] }, watermark: true },
 ];
 
