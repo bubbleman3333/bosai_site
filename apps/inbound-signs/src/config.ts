@@ -24,7 +24,7 @@ export const PLANS: Plan[] = [
 ];
 
 /** 事前登録の受付フォーム（外部）。空なら「受付フォームは準備中」と表示する。 */
-export const PREREGISTER_URL = '';
+export const PREREGISTER_URL: string = '';
 
 /** 共有 URL の文字数の閾値（7 章）。 */
 export const URL_OK_MAX = 1200;

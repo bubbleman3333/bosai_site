@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { SignMaker } from './SignMaker';
+import { MenuEditor } from './MenuEditor';
+import { PreRegister, Pricing } from './PreRegister';
+import { AllergenDisclaimer, MACHINE_NOTE_JA, SourceNote } from './Disclaimer';
+import { emptyMenu, normalizeMenu, type Menu } from '../lib/menu';
+import { KEYS, load, save } from '../lib/storage';
+import type { Plan } from '../config';
+
+export function App({ tab }: { tab: 'signs' | 'menu' }) {
+  const [menu, setMenu] = useState<Menu>(() => load(KEYS.menu, emptyMenu(), normalizeMenu));
+  const [plan, setPlan] = useState<Plan['id'] | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    document.documentElement.lang = 'ja';
+    document.title = '多言語掲示物メーカー（試作版）';
+  }, []);
+
+  // 入力は 300ms デバウンスで保存
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => save(KEYS.menu, menu), 300);
+    return () => window.clearTimeout(timer.current);
+  }, [menu]);
+
+  return (
+    <div class="app">
+      <header class="app-header no-print">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">🈂️</span>
+          <div>
+            <h1>多言語掲示物メーカー</h1>
+            <p class="brand-sub">日本語・English・简体中文・繁體中文・한국어 ／ 試作版</p>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="作成するもの">
+          <a href="#/signs" class={tab === 'signs' ? 'active' : ''} aria-current={tab === 'signs' ? 'page' : undefined}>
+            掲示物
+          </a>
+          <a href="#/menu" class={tab === 'menu' ? 'active' : ''} aria-current={tab === 'menu' ? 'page' : undefined}>
+            メニュー・アレルゲン
+          </a>
+        </nav>
+        <button type="button" class="btn btn-accent" onClick={() => setPlan('light')}>
+          有料プランに事前登録
+        </button>
+      </header>
+
+      <main class="app-main">
+        {tab === 'signs' ? <SignMaker /> : <MenuEditor menu={menu} setMenu={setMenu} />}
+      </main>
+
+      <section class="no-print">
+        <Pricing onSelect={setPlan} />
+      </section>
+
+      <footer class="app-footer no-print">
+        <AllergenDisclaimer />
+        <p class="machine-note">🌐 {MACHINE_NOTE_JA}公開前にネイティブスピーカーの確認をおすすめします。</p>
+        <SourceNote />
+        <p class="small">
+          入力内容はこのブラウザ内（localStorage）にだけ保存され、サーバーには送信されません。QR コードの URL にはメニュー内容が含まれます。
+        </p>
+      </footer>
+
+      {plan && plan !== 'free' && <PreRegister plan={plan} onClose={() => setPlan(null)} />}
+    </div>
+  );
+}
