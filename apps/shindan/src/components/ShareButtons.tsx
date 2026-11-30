@@ -5,11 +5,21 @@ import { track } from '../lib/analytics';
 import { BASE, SITE_URL } from '../lib/config';
 import { useQuiz } from './QuizContext';
 
-export function ShareButtons({ type, percents, suffix = '' }: { type: TypeDef; percents: Record<string, number> | null; suffix?: string }) {
+export function ShareButtons({
+  type,
+  percents,
+  suffix = '',
+  onShare,
+}: {
+  type: TypeDef;
+  percents: Record<string, number> | null;
+  suffix?: string;
+  onShare?: (to: string) => void;
+}) {
   const { def, ui } = useQuiz();
   const url = typeUrl(SITE_URL, BASE, type.id, def);
   const text = shareText(type, percents, def) + suffix;
-  return <ShareRow text={text} url={url} hashtag={def.hashtag} event="share_click" props={{ type: type.id }} ui={ui} />;
+  return <ShareRow text={text} url={url} hashtag={def.hashtag} event="share_click" props={{ type: type.id }} ui={ui} onShare={onShare} />;
 }
 
 /** X・LINE・リンクのコピー。相性ページやおさそいリンクでも使う */

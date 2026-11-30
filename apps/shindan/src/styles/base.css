@@ -116,6 +116,10 @@ ul.reset { padding: 0; margin: 0; }
 
 .aruaru li { list-style: none; position: relative; padding-left: 1.6em; margin: 6px 0; }
 .aruaru li::before { content: '✓'; position: absolute; left: 0; color: var(--c-pink); font-weight: 700; }
+.aruaru-check li { list-style: none; }
+.aruaru-check label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px; cursor: pointer; min-height: 44px; }
+.aruaru-check input { width: 22px; height: 22px; margin-top: 4px; accent-color: var(--c-purple-deep); flex: none; }
+.degree { margin: 10px 0 0; text-align: center; font-weight: 700; font-size: 20px; color: var(--c-purple-deep); background: var(--c-bg); border-radius: var(--radius-md); padding: 8px; }
 .kv { display: grid; gap: 12px; }
 .kv > div { background: var(--c-bg); border-radius: var(--radius-md); padding: 12px 14px; }
 .kv dt { font-weight: 700; font-size: 14px; color: var(--c-purple-deep); }
@@ -186,6 +190,12 @@ ul.reset { padding: 0; margin: 0; }
 /* 履歴 */
 .history-list li { list-style: none; display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--c-line); }
 .history-list .date { color: var(--c-ink-soft); font-size: 14px; min-width: 8em; }
+
+/* アフィリエイト（実リンク） */
+.aff-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; background: var(--c-surface); border-radius: 12px; padding: 6px 8px 6px 14px; border: 2px solid var(--c-line); font-weight: 700; }
+.aff-links { display: flex; gap: 6px; flex: none; }
+.aff-list .aff-links a { min-height: 40px; padding: 4px 12px; border-radius: 999px; background: var(--c-yellow); border: 0; font-size: 14px; }
+.aff-note { font-size: 12px; margin: 8px 0 0; }
 
 /* 広告・PR */
 .slot { margin-top: 20px; border: 2px dashed var(--c-line); border-radius: var(--radius-md); padding: 12px; position: relative; background: rgba(255,255,255,.6); }

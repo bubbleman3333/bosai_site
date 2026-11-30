@@ -1,4 +1,6 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { AruaruCheck, degreePercent } from './AruaruCheck';
+import { t } from '../lib/i18n';
 import type { TypeDef } from '../quizzes/types';
 import type { SavedResult } from '../lib/storage';
 import { track } from '../lib/analytics';
@@ -20,6 +22,16 @@ export function Result({ type, saved }: { type: TypeDef; saved: SavedResult }) {
   const { ui, storageKey, getType } = useQuiz();
   const withId = loadWith(storageKey('with'), (id) => !!getType(id));
   useEffect(() => track('view_type', { type: type.id, me: true }), [type.id]);
+  const [checked, setChecked] = useState<boolean[]>([]);
+  const count = checked.filter(Boolean).length;
+  const suffix = count > 0 ? t(ui.shareDegree, { name: type.name, pct: degreePercent(count) }) : '';
+  // あるあるチェックの計測は、変更のたびではなくシェア・ダウンロード時に 1 回
+  const aruaruTracked = useRef(false);
+  const trackAruaru = () => {
+    if (aruaruTracked.current) return;
+    aruaruTracked.current = true;
+    track('aruaru_check', { type: type.id, count });
+  };
   return (
     <div class="wrap">
       {withId && <WithCard me={type} withId={withId} />}
@@ -28,16 +40,16 @@ export function Result({ type, saved }: { type: TypeDef; saved: SavedResult }) {
         <h2 class="section-title">{ui.barsTitle}</h2>
         <ElementBars percents={saved.percents} />
       </section>
-      <TypeBody type={type} />
+      <TypeBody type={type} aruaru={<AruaruCheck type={type} checked={checked} onChange={setChecked} />} />
       <Matches type={type} />
       <PairInvite type={type} />
       <section class="panel">
         <h2 class="section-title">{ui.cardTitle}</h2>
-        <ResultCard type={type} percents={saved.percents} />
+        <ResultCard type={type} percents={saved.percents} onBeforeShare={trackAruaru} />
       </section>
       <section class="panel">
         <h2 class="section-title">{ui.shareTitle}</h2>
-        <ShareButtons type={type} percents={saved.percents} />
+        <ShareButtons type={type} percents={saved.percents} suffix={suffix} onShare={trackAruaru} />
       </section>
       <PremiumCta type={type} />
       <AffiliateSlot type={type} />
