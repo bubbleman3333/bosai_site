@@ -88,6 +88,8 @@ export interface UiStrings {
   shareVisitor: string;
   percentItem: string;
   percentJoin: string;
+  /** 文中の列挙の区切り */
+  listSep: string;
 
   // 収益化枠
   premiumBadge: string;
@@ -229,6 +231,7 @@ export const UI_JA: UiStrings = {
   shareVisitor: '【{name}】ってこんな人。あなたはどのいきもの？',
   percentItem: '{name}{pct}%',
   percentJoin: '・',
+  listSep: '、',
 
   premiumBadge: '準備中',
   premiumTitle: '推し活トリセツ完全版（準備中）',

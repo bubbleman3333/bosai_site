@@ -13,6 +13,8 @@ import { Result } from './components/Result';
 import { TypeDetail } from './components/TypeDetail';
 import { NotFound } from './components/NotFound';
 import { Footer } from './components/Footer';
+import { Zukan } from './components/Zukan';
+import { addHistory, percentsOf, type HistoryEntry } from './lib/history';
 import { NavContext } from './components/Link';
 import { QuizContext } from './components/QuizContext';
 import { randFromSearch } from './lib/seed';
@@ -59,12 +61,22 @@ export function App() {
   const onComplete = useCallback(
     (answers: string[]) => {
       const r = scoreWith(env.elementKeys, answers, env.def.questions.length);
-      saveLast({ ...(r as SavedResult), answers: answers as SavedResult['answers'], at: Date.now() }, env.storageKey('last'));
+      const at = Date.now();
+      saveLast({ ...(r as SavedResult), answers: answers as SavedResult['answers'], at }, env.storageKey('last'));
+      addHistory(env.storageKey('history'), { typeId: r.typeId, counts: r.counts, at });
       track('quiz_complete', { type: r.typeId });
       navigate(`${env.path.type(r.typeId)}?me=1`);
     },
     [navigate, env],
   );
+
+  /** 前回の結果を本人表示で開く（履歴の点数から結果を組み立て直す） */
+  const viewLast = (h: HistoryEntry) => {
+    const [main, sub] = h.typeId.split('-');
+    const percents = percentsOf(h.counts, env.elementKeys);
+    saveLast({ typeId: h.typeId, main, sub, counts: h.counts, percents, answers: [], at: h.at } as unknown as SavedResult, env.storageKey('last'));
+    navigate(`${env.path.type(h.typeId)}?me=1`);
+  };
 
   let page;
   let title = t(ui.metaTitleTop, { site: env.def.title, tagline: env.def.tagline });
@@ -75,13 +87,16 @@ export function App() {
     page = quiz ? (
       <Quiz onComplete={onComplete} onExit={() => setQuiz(false)} rand={randFromSearch(location.search)} />
     ) : (
-      <Top onStart={startQuiz} />
+      <Top onStart={startQuiz} onViewLast={viewLast} />
     );
   } else if (route.name === 'type' && env.getType(route.id)) {
     const type = env.getType(route.id)!;
     const saved = me ? loadLast(env.storageKey('last')) : null;
     title = t(ui.metaTitleType, { name: type.name, site: env.def.title });
     page = saved && saved.typeId === type.id ? <Result type={type} saved={saved} /> : <TypeDetail type={type} />;
+  } else if (route.name === 'types') {
+    title = t(ui.metaTitleZukan, { site: env.def.title });
+    page = <Zukan />;
   } else {
     title = t(ui.metaTitleNotFound, { site: env.def.title });
     page = <NotFound />;

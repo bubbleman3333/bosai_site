@@ -103,6 +103,15 @@ export function topMeta(root: string, def: QuizDefinition = OSHIKATSU_JA): PageM
   };
 }
 
+export function zukanMeta(root: string, def: QuizDefinition = OSHIKATSU_JA): PageMeta {
+  return {
+    ...topMeta(root, def),
+    title: t(def.ui.metaTitleZukan, { site: def.title }),
+    description: def.ui.metaDescZukan,
+    url: `${root}${quizPrefix(def)}types/`,
+  };
+}
+
 export function renderTypeHtml(template: string, type: TypeDef, siteUrl: string, def: QuizDefinition = OSHIKATSU_JA): string {
   return renderHtml(template, typeMeta(type, siteUrl, def));
 }

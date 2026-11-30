@@ -100,6 +100,27 @@ export function Matches({ type }: { type: TypeDef }) {
   );
 }
 
+/** ほかのいきものを見る（相棒・刺激の 2 タイプ＋図鑑） */
+export function OtherTypes({ type }: { type: TypeDef }) {
+  const { ui, typeMap, path } = useQuiz();
+  return (
+    <nav class="panel" aria-labelledby="other-title">
+      <h2 class="section-title" id="other-title">{ui.otherTypesTitle}</h2>
+      <div class="chips">
+        {[typeMap[type.best], typeMap[type.spark]].map((tp) => (
+          <Link key={tp.id} href={path.type(tp.id)} class="chip chip-link">
+            <Animal type={tp} decorative />
+            {tp.name}
+          </Link>
+        ))}
+      </div>
+      <p style={{ margin: '12px 0 0' }}>
+        <Link href={path.types()} class="text-link">{ui.zukanLink} →</Link>
+      </p>
+    </nav>
+  );
+}
+
 export function DiagnoseCta({ text }: { text: string }) {
   const { startQuiz } = useNav();
   const { ui } = useQuiz();
@@ -129,6 +150,7 @@ export function TypeDetail({ type }: { type: TypeDef }) {
       </section>
       <AffiliateSlot type={type} />
       <AdSlot slot="result" />
+      <OtherTypes type={type} />
       <DiagnoseCta text={ui.ctaBottom} />
     </div>
   );

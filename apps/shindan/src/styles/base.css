@@ -140,6 +140,31 @@ ul.reset { padding: 0; margin: 0; }
 .cta { text-align: center; background: var(--c-purple-deep); background-image: radial-gradient(circle at 10% 20%, rgba(255,126,182,.35) 0 40px, transparent 41px), radial-gradient(circle at 92% 85%, rgba(94,230,197,.3) 0 30px, transparent 31px); color: #fff; border-radius: var(--radius-lg); padding: 20px 16px; margin-top: 20px; }
 .cta p { margin: 0 0 12px; font-weight: 700; }
 
+/* チップ・リンク */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; line-height: 1.4; }
+.chip:hover { border-color: var(--c-pink); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--c-purple-deep); border-color: var(--c-purple-deep); color: #fff; }
+.chip img { width: 28px; height: 28px; }
+.text-link { font-weight: 700; color: var(--c-purple-deep); }
+.last-result { margin: 16px 0 0; background: var(--c-surface); border-radius: var(--radius-md); padding: 10px 16px; border: 2px solid var(--c-line); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+
+/* 図鑑 */
+.zukan-list { display: grid; gap: 10px; margin-top: 16px; }
+.zukan-list li { list-style: none; }
+.zukan-list a { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; text-decoration: none; color: var(--c-ink); background: var(--c-surface); border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-pop); border: 2px solid transparent; }
+.zukan-list a:hover { border-color: var(--c-pink); }
+.zukan-list img { width: 64px; height: 64px; background: var(--c-bg); border-radius: 50%; padding: 10px; }
+.zukan-list .name { display: block; font-weight: 700; font-size: 18px; line-height: 1.4; }
+.zukan-list .catch-line { display: block; font-size: 14px; color: var(--c-ink-soft); line-height: 1.6; }
+.zukan-list .meta-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--c-ink-soft); white-space: nowrap; }
+.mini-dots { display: inline-flex; gap: 2px; }
+.mini-dots .dot { width: 9px; height: 9px; }
+
+/* 履歴 */
+.history-list li { list-style: none; display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--c-line); }
+.history-list .date { color: var(--c-ink-soft); font-size: 14px; min-width: 8em; }
+
 /* 広告・PR */
 .slot { margin-top: 20px; border: 2px dashed var(--c-line); border-radius: var(--radius-md); padding: 12px; position: relative; background: rgba(255,255,255,.6); }
 .slot-label { position: absolute; top: -12px; left: 12px; background: var(--c-surface); border: 2px solid var(--c-line); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 10px; color: var(--c-ink-soft); line-height: 1.6; }

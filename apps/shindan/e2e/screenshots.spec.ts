@@ -39,3 +39,9 @@ test('タイプページ', async ({ page }) => {
   await settle(page);
   await expect(page).toHaveScreenshot('type.png', opts);
 });
+
+test('図鑑', async ({ page }) => {
+  await page.goto('/types/');
+  await settle(page);
+  await expect(page).toHaveScreenshot('zukan.png', opts);
+});

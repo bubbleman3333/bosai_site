@@ -3,7 +3,8 @@ import type { TypeDef } from '../quizzes/types';
 import type { SavedResult } from '../lib/storage';
 import { track } from '../lib/analytics';
 import { ElementBars } from './ElementBars';
-import { TypeBody, TypeHero, Matches } from './TypeDetail';
+import { TypeBody, TypeHero, Matches, OtherTypes } from './TypeDetail';
+import { History } from './History';
 import { ResultCard } from './ResultCard';
 import { ShareButtons } from './ShareButtons';
 import { PremiumCta } from './PremiumCta';
@@ -37,6 +38,8 @@ export function Result({ type, saved }: { type: TypeDef; saved: SavedResult }) {
       <PremiumCta type={type} />
       <AffiliateSlot type={type} />
       <AdSlot slot="result" />
+      <History />
+      <OtherTypes type={type} />
       <div style={{ marginTop: '24px' }}>
         <button
           type="button"

@@ -1,6 +1,6 @@
 import type { QuizDefinition } from '../quizzes/types.ts';
 import { QUIZZES } from '../quizzes/index.ts';
-import { renderTopHtml, renderTypeHtml } from './ogp.ts';
+import { renderHtml, renderTopHtml, renderTypeHtml, zukanMeta } from './ogp.ts';
 import { quizPrefix } from '../quizzes/index.ts';
 
 /**
@@ -19,6 +19,7 @@ export function buildStaticPages(
     const prefix = quizPrefix(def);
     for (const type of def.types) files[`${prefix}t/${type.id}/index.html`] = renderTypeHtml(template, type, root, def);
     files[`${prefix}index.html`] = renderTopHtml(template, root, def);
+    files[`${prefix}types/index.html`] = renderHtml(template, zukanMeta(root, def));
   }
   return { files, warnings };
 }

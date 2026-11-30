@@ -28,6 +28,11 @@ test.describe('アクセシビリティ（axe: wcag2a・wcag2aa）', () => {
     await axe(page);
   });
 
+  test('図鑑', async ({ page }) => {
+    await page.goto('/types/');
+    await axe(page);
+  });
+
   test('タイプページ', async ({ page }) => {
     await page.goto('/t/go-say/');
     await axe(page);

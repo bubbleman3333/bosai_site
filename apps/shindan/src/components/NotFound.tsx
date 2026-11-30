@@ -12,6 +12,9 @@ export function NotFound() {
         <Link href={path.top()} class="btn btn-primary">
           {ui.backToTopButton}
         </Link>
+        <p style={{ margin: '16px 0 0' }}>
+          <Link href={path.types()} class="text-link">{ui.zukanLink} →</Link>
+        </p>
       </section>
     </div>
   );
