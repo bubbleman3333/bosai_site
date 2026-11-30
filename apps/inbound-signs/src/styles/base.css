@@ -146,6 +146,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--color-primary)
 .sign-sheet.kind-caution { --kind: var(--sign-caution); }
 .sign-sheet.kind-info { --kind: var(--sign-info); }
 .sign-sheet.kind-ok { --kind: var(--sign-ok); }
+.sign-sheet.kind-multi { --kind: var(--color-ink-soft); }
 .sign-icon { display: flex; justify-content: center; align-items: center; flex: none; }
 .sign-icon-circle {
   position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
@@ -346,7 +347,7 @@ select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radi
 .sign-block.kind-caution { --kind: var(--sign-caution); }
 .sign-block.kind-ok { --kind: var(--sign-ok); }
 .sign-block.is-row { flex-direction: row; align-items: center; gap: 3mm; }
-.sign-multi .sign-block + .sign-block { border-top: 0.5mm solid var(--color-line); padding-top: 2mm; margin-top: 2mm; }
+.sign-multi .sign-block + .sign-block { border-top: 0.5mm solid var(--color-line); padding-top: 1.5mm; }
 .sign-block.is-row .sign-icon { height: auto; align-self: center; }
 .sign-content { flex: 1; display: flex; flex-direction: row; align-items: center; gap: 3mm; min-height: 0; min-width: 0; height: 100%; }
 .sign-content .sign-lines { flex: 1; min-width: 0; height: 100%; }
@@ -357,3 +358,16 @@ select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radi
 .from-profile { color: var(--sign-ok); font-size: 0.78rem; }
 .shop-summary p { margin: 0; }
 .shop-tab { max-width: 900px; }
+.presets > summary { cursor: pointer; color: var(--color-accent); font-weight: 600; margin-bottom: 0.4rem; }
+.block-list { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.3rem; }
+.block-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0.3rem; align-items: center; }
+.block-select {
+  text-align: left; padding: 0.4em 0.6em; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); color: var(--color-ink);
+  cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit;
+}
+.block-item.selected .block-select { border-color: var(--color-primary); background: var(--color-primary-soft); font-weight: 700; }
+.block-no { display: inline-block; min-width: 1.4em; height: 1.4em; line-height: 1.4em; text-align: center; border-radius: 50%; background: var(--color-primary); color: var(--color-primary-ink); font-size: 0.8rem; margin-right: 0.3em; }
+.block-heading { font-size: 1rem; margin: 1rem 0 0.25rem; }
+.custom-editor { display: grid; gap: 0.4rem; }
+.custom-editor label { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--color-ink-soft); }
+.custom-editor em { font-style: normal; color: var(--color-danger); font-size: 0.75rem; margin-left: 0.3em; }

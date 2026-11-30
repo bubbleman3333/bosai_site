@@ -123,7 +123,8 @@ export function SignSheet({ doc, profile, showReviewMarks }: SignSheetProps) {
   const gap = n > 1 ? pad * 0.5 : 0;
   const blockH = (h - pad * 2 - footH - gap * (n - 1)) / n;
   const multi = n > 1;
-  const mainKind = views[0]?.kind ?? 'info';
+  // 複数ブロックは種別が混ざるので、外枠は中立の色にする
+  const mainKind = multi ? 'multi' : (views[0]?.kind ?? 'info');
 
   return (
     <div
@@ -137,13 +138,18 @@ export function SignSheet({ doc, profile, showReviewMarks }: SignSheetProps) {
         const iconSize = multi ? Math.min(blockH * 0.55, innerW * 0.16) : Math.min(blockH * (v.lines.length > 3 ? 0.18 : 0.24), innerW * 0.3);
         const qrSize = v.wifi ? Math.min((multi ? blockH : blockH - iconSize) * 0.62, innerW * 0.3) : 0;
         const textW = innerW - (multi ? iconSize + pad * 0.5 : 0) - (qrSize ? qrSize + pad * 0.5 : 0);
-        const textH = multi ? blockH : blockH - iconSize - pad * 0.6;
+        const textH = multi ? blockH - 2 : blockH - iconSize - pad * 0.6; // 複数ブロックは区切り線と上余白（約 2mm）を引く
         const weights = v.lines.map((l) => (l.lang === 'ja' ? 2 : 1));
         const total = weights.reduce((a, b) => a + b, 0);
         const maxJa = multi ? 28 : 40;
         const maxOther = multi ? 16 : 24;
         return (
-          <section key={bi} class={`sign-block kind-${v.kind} ${multi ? 'is-row' : ''}`} style={{ height: `${blockH}mm` }} data-block={v.id}>
+          <section
+            key={bi}
+            class={`sign-block kind-${v.kind} ${multi ? 'is-row' : ''}`}
+            style={{ height: `${blockH}mm`, marginTop: bi > 0 ? `${gap}mm` : undefined }}
+            data-block={v.id}
+          >
             <div class="sign-icon" style={{ [multi ? 'width' : 'height']: `${iconSize}mm`, fontSize: `${iconSize * 0.62}mm` }} aria-hidden="true">
               <span class="sign-icon-circle" style={{ width: `${iconSize}mm`, height: `${iconSize}mm` }}>
                 <span class="sign-emoji">{v.icon}</span>
@@ -152,7 +158,9 @@ export function SignSheet({ doc, profile, showReviewMarks }: SignSheetProps) {
             </div>
             <div class="sign-content" style={multi ? {} : { marginTop: `${pad * 0.6}mm` }}>
               <div class="sign-lines">
-                {v.lines.map((line, i) => {
+                {v.lines.map((l0, i) => {
+                  // 複数ブロックでは補足文（body）を出さない（小さくなりすぎて読めないため）
+                  const line = multi ? { ...l0, body: '' } : l0;
                   const share = (textH * weights[i]) / total;
                   const titleH = line.body ? share * 0.72 : share * 0.94;
                   const bodyH = share * 0.24;
@@ -162,7 +170,7 @@ export function SignSheet({ doc, profile, showReviewMarks }: SignSheetProps) {
                     <div key={line.lang} class={`sign-line sign-line--${line.lang}`} lang={line.lang} style={{ height: `${share}mm` }}>
                       <p class="sign-title" data-size={titleSize} style={{ fontSize: `${titleSize}mm` }}>
                         {line.title}
-                        {showReviewMarks && line.lang !== 'ja' && (
+                        {showReviewMarks && !multi && line.lang !== 'ja' && (
                           <span class="review-mark no-print" lang="ja" title="訳文はネイティブスピーカーの確認前です">
                             {v.id === 'custom' ? '自由記入' : '要ネイティブ確認'}
                           </span>
