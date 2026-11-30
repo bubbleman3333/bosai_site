@@ -1,0 +1,38 @@
+# 推し活いきもの診断の CI（雛形）。
+# 使い方: 自分のリポジトリの .github/workflows/ にコピーする（このリポジトリの .github/ には置いていない）。
+name: shindan-ci
+
+on:
+  push:
+    paths:
+      - 'apps/shindan/**'
+  pull_request:
+    paths:
+      - 'apps/shindan/**'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/shindan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/shindan/.node-version
+          cache: npm
+          cache-dependency-path: apps/shindan/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+        env:
+          CI: 'true'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/shindan/playwright-report
+            apps/shindan/test-results
+          retention-days: 7
