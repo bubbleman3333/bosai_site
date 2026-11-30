@@ -175,6 +175,16 @@ ul.reset { padding: 0; margin: 0; }
 .pair-percent { margin: 6px 0 4px; font-size: 18px; }
 .pair-percent b { font-size: 48px; color: var(--c-purple-deep); }
 
+/* みんなの結果 */
+.stats-mine { margin: 0 0 10px; padding: 8px 12px; background: #FFF9DB; border-radius: var(--radius-md); }
+.stats-list li { list-style: none; display: grid; grid-template-columns: 8.5em 1fr 3.4em; gap: 8px; align-items: center; font-size: 13px; padding: 3px 0; }
+.stats-list .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-list .bar-track { height: 10px; }
+.stats-list .bar-fill { background: var(--c-purple); }
+.stats-list .pct { text-align: right; }
+.stats-list li.is-me { font-weight: 700; }
+.stats-list li.is-me .bar-fill { background: var(--c-pink); }
+
 /* 図鑑 */
 .zukan-list { display: grid; gap: 10px; margin-top: 16px; }
 .zukan-list li { list-style: none; }

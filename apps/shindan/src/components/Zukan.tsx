@@ -6,6 +6,7 @@ import { Link } from './Link';
 import { AdSlot } from './AdSlot';
 import { DiagnoseCta } from './TypeDetail';
 import { useQuiz } from './QuizContext';
+import { StatsBlock } from './StatsBlock';
 
 /** いきもの図鑑（メイン成分で絞りこみ） */
 export function Zukan() {
@@ -55,6 +56,7 @@ export function Zukan() {
           </li>
         ))}
       </ul>
+      <StatsBlock />
       <AdSlot slot="result" />
       <DiagnoseCta text={ui.ctaBottom} />
     </div>

@@ -7,6 +7,7 @@ import { track } from '../lib/analytics';
 import { ElementBars } from './ElementBars';
 import { TypeBody, TypeHero, Matches, OtherTypes } from './TypeDetail';
 import { History } from './History';
+import { StatsBlock } from './StatsBlock';
 import { PairInvite, WithCard, loadWith } from './PairInvite';
 import { ResultCard } from './ResultCard';
 import { ShareButtons } from './ShareButtons';
@@ -42,6 +43,7 @@ export function Result({ type, saved }: { type: TypeDef; saved: SavedResult }) {
       </section>
       <TypeBody type={type} aruaru={<AruaruCheck type={type} checked={checked} onChange={setChecked} />} />
       <Matches type={type} />
+      <StatsBlock me={type.id} />
       <PairInvite type={type} />
       <section class="panel">
         <h2 class="section-title">{ui.cardTitle}</h2>

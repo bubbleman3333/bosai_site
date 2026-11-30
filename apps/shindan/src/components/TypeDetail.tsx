@@ -9,6 +9,7 @@ import { AffiliateSlot } from './AffiliateSlot';
 import { AdSlot } from './AdSlot';
 import { useQuiz } from './QuizContext';
 import { AruaruList } from './AruaruCheck';
+import { StatsBlock } from './StatsBlock';
 
 export function TypeHero({ type, me }: { type: TypeDef; me: boolean }) {
   const { ui, elements } = useQuiz();
@@ -145,6 +146,7 @@ export function TypeDetail({ type }: { type: TypeDef }) {
       <TypeHero type={type} me={false} />
       <TypeBody type={type} aruaru={<AruaruList type={type} />} />
       <Matches type={type} />
+      <StatsBlock me={type.id} />
       <section class="panel">
         <h2 class="section-title">{ui.shareTitle}</h2>
         <ShareButtons type={type} percents={null} />
