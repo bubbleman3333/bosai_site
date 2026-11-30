@@ -1,3 +1,4 @@
+import { saveWithKey } from '../core/keys';
 import type { KVStore } from '../core/store/kv';
 import type { KeyRecord } from '../core/store/plans';
 
@@ -9,5 +10,5 @@ export const SEED_KEYS: Array<{ key: string } & KeyRecord> = [
 ];
 
 export async function seedKeys(kv: KVStore): Promise<void> {
-  for (const { key, ...rec } of SEED_KEYS) await kv.put(`key:${key}`, JSON.stringify(rec));
+  for (const { key, ...rec } of SEED_KEYS) await saveWithKey(kv, key, { requireSignature: false, allowedOrigins: [], createdAt: '2026-11-30T00:00:00.000Z', ...rec });
 }

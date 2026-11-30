@@ -12,6 +12,7 @@ export type ErrorCode =
   | 'not_found'
   | 'uri_too_long'
   | 'method_not_allowed'
+  | 'key_exists'
   | 'rate_limited'
   | 'quota_exceeded'
   | 'render_failed';
@@ -30,6 +31,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   not_found: 404,
   uri_too_long: 414,
   method_not_allowed: 405,
+  key_exists: 409,
   rate_limited: 429,
   quota_exceeded: 429,
   render_failed: 500,

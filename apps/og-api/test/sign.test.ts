@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { canonicalFromParams, canonicalQuery, safeEqual, signCanonical, signParams } from '../src/core/sign';
 // @ts-expect-error JS の例（型定義なし）
 import { sign as nodeSign } from '../examples/sign.mjs';
-import { FREE_KEY, HOBBY_KEY, PRO_KEY, makeApp, q } from './helpers';
+import { FREE_KEY, HOBBY_KEY, PRO_KEY, makeApp, patchKey, q } from './helpers';
 
 const FREE_SECRET = 'og_sec_freedemo000000000000000000000000';
 const PRO_SECRET = 'og_sec_prodemo0000000000000000000000000';
@@ -85,8 +85,7 @@ describe('署名: API', () => {
 
   it('署名必須のキー: sig 無しは 401、署名付きは 200', async () => {
     const { get, kv } = await makeApp();
-    const raw = JSON.parse((await kv.get(`key:${PRO_KEY}`))!);
-    await kv.put(`key:${PRO_KEY}`, JSON.stringify({ ...raw, requireSignature: true }));
+    await patchKey(kv, PRO_KEY, { requireSignature: true });
     const r = await get(`/api/og?${q({ key: PRO_KEY, title: 'must' })}`);
     expect(r.status).toBe(401);
     expect((await r.json()).error.code).toBe('signature_required');
@@ -95,8 +94,7 @@ describe('署名: API', () => {
 
   it('許可ドメイン: 一致は 200、不一致は 403、Referer 無しは通す、ワイルドカード', async () => {
     const { get, kv } = await makeApp();
-    const raw = JSON.parse((await kv.get(`key:${PRO_KEY}`))!);
-    await kv.put(`key:${PRO_KEY}`, JSON.stringify({ ...raw, allowedOrigins: ['example.com', '*.blog.example'] }));
+    await patchKey(kv, PRO_KEY, { allowedOrigins: ['example.com', '*.blog.example'] });
     const url = `/api/og?${q({ key: PRO_KEY, title: 'origin' })}`;
     expect((await get(url, { headers: { Referer: 'https://example.com/post/1' } })).status).toBe(200);
     expect((await get(url, { headers: { Referer: 'https://a.blog.example/x' } })).status).toBe(200);
@@ -108,8 +106,7 @@ describe('署名: API', () => {
 
   it('許可ドメイン・署名必須は Pro 以上でのみ効く（Hobby に設定されていても無視）', async () => {
     const { get, kv } = await makeApp();
-    const raw = JSON.parse((await kv.get(`key:${HOBBY_KEY}`))!);
-    await kv.put(`key:${HOBBY_KEY}`, JSON.stringify({ ...raw, requireSignature: true, allowedOrigins: ['example.com'] }));
+    await patchKey(kv, HOBBY_KEY, { requireSignature: true, allowedOrigins: ['example.com'] });
     expect((await get(`/api/og?${q({ key: HOBBY_KEY, title: 'h' })}`, { headers: { Referer: 'https://other.test/' } })).status).toBe(200);
   });
 

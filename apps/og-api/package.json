@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "e2e": "npm run build --silent && playwright test --trace off",
     "check": "npm run typecheck && npm test && npm run build && playwright test --trace off",
-    "gallery": "tsx scripts/gallery.mjs"
+    "gallery": "tsx scripts/gallery.mjs",
+    "keys": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx scripts/keys.mjs"
   },
   "engines": {
     "node": ">=22"

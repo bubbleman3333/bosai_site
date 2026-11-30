@@ -1,9 +1,6 @@
 import { Hono } from 'hono';
-import { ApiError } from '../core/errors';
 import { PARAM_SPEC, SIZES } from '../core/params';
 import { TEMPLATES } from '../core/templates';
-import { extractKey, lookupKey } from '../middleware/auth';
-import { quotaFor } from '../middleware/limits';
 import { plansJson } from '../core/store/plans';
 import type { AppEnv } from '../types';
 
@@ -31,16 +28,3 @@ meta.get('/api/templates', (c) =>
 );
 
 meta.get('/api/plans', (c) => c.json(plansJson(c.get('deps').plans), 200, { 'Cache-Control': 'public, max-age=300' }));
-
-meta.get('/api/usage', async (c) => {
-  const key = extractKey(c);
-  if (!key) throw new ApiError('invalid_key', 'key を指定してください。', 'key');
-  const rec = await lookupKey(c, key);
-  const plan = c.get('deps').plans[rec.plan];
-  const q = await quotaFor(c, plan, rec.id, 'n/a');
-  return c.json(
-    { plan: plan.id, limit: q.limit, used: q.used, remaining: q.remaining, resetAt: new Date(q.reset * 1000).toISOString() },
-    200,
-    { 'Cache-Control': 'no-store' },
-  );
-});

@@ -1,11 +1,11 @@
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import { ApiError } from '../core/errors';
 import { hasFeature } from '../core/store/plans';
 import { cacheKey, checkRawQuery, parseParams } from '../core/params';
 import { layout, renderPng, type RenderResult } from '../core/render';
 import { getTemplate, templateIds } from '../core/templates';
 import { auth } from '../middleware/auth';
-import { consume, quotaFor, rateHeaders, rateLimit } from '../middleware/limits';
+import { consume, quotaFor, rateHeaders, rateLimit, recordUsage } from '../middleware/limits';
 import { checkSignature } from '../middleware/signature';
 import type { AppEnv } from '../types';
 
@@ -27,7 +27,13 @@ function layoutHeaders(lines: string[]): Record<string, string> {
   return { 'X-OG-Lines': String(lines.length), 'X-OG-Layout': encodeURIComponent(JSON.stringify(lines)) };
 }
 
-og.get('/api/og', auth(), async (c) => {
+/** キーごとのエラー件数（ダッシュボード用） */
+const countErrors = (): MiddlewareHandler<AppEnv> => async (c, next) => {
+  await next();
+  if (c.res.status >= 400) await recordUsage(c, 'error');
+};
+
+og.get('/api/og', auth(), countErrors(), async (c) => {
   const deps = c.get('deps');
   const plan = c.get('plan');
   const keyId = c.get('keyId');
@@ -72,11 +78,13 @@ og.get('/api/og', auth(), async (c) => {
 
   const inm = c.req.header('if-none-match');
   if (inm && inm.split(',').some((t) => t.trim().replace(/^W\//, '') === etag)) {
+    await recordUsage(c, 'hit');
     return c.body(null, 304, { ...base, ...rateHeaders(quota) });
   }
 
   const hit = deps.lru.get(key);
   if (hit) {
+    await recordUsage(c, 'hit');
     return c.body(hit.png as Uint8Array<ArrayBuffer>, 200, {
       ...base,
       ...rateHeaders(quota),
@@ -115,6 +123,7 @@ og.get('/api/og', auth(), async (c) => {
   }
   deps.lru.set(key, { png: r.png, fontSize: r.fontSize, ms: r.ms, lines: r.lines });
   quota = await consume(c, quota);
+  await recordUsage(c, 'render', p.template);
 
   return c.body(r.png as Uint8Array<ArrayBuffer>, 200, {
     ...base,

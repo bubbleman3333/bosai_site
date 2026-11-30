@@ -1,5 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { ApiError } from '../core/errors';
+import { findByKey } from '../core/keys';
 import type { KeyRecord } from '../core/store/plans';
 import type { AppEnv } from '../types';
 
@@ -28,8 +29,7 @@ export function clientIp(c: Context<AppEnv>): string {
 }
 
 export async function lookupKey(c: Context<AppEnv>, key: string): Promise<KeyRecord> {
-  const raw = await c.get('deps').kv.get(`key:${key}`);
-  const rec = raw ? (JSON.parse(raw) as KeyRecord) : null;
+  const rec = await findByKey(c.get('deps').kv, key);
   if (!rec || !rec.active) throw new ApiError('invalid_key', 'API キーが無効です。', 'key');
   return rec;
 }

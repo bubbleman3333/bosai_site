@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { ApiError } from './core/errors';
 import { LRU } from './core/store/lru';
 import { DEFAULT_PLANS } from './core/store/plans';
+import { keys } from './routes/keys';
 import { meta } from './routes/meta';
 import { og } from './routes/og';
 import { waitlist } from './routes/waitlist';
@@ -35,6 +36,7 @@ export function createApp(deps: AppDeps) {
   });
 
   app.route('/', meta);
+  app.route('/', keys);
   app.route('/', og);
   app.route('/', waitlist);
 
@@ -46,6 +48,7 @@ export function createApp(deps: AppDeps) {
   };
   app.get('/', (c) => serve('index.html')());
   app.get('/docs', (c) => serve('docs.html')());
+  app.get('/dashboard', (c) => serve('dashboard.html')());
   app.get('/assets/*', (c) => serve(c.req.path.slice(1), 'public, max-age=3600')());
 
   app.notFound(() => errorResponse(new ApiError('not_found', '指定されたパスはありません。')));

@@ -1041,6 +1041,165 @@ dialog p {
   right: 8px;
 }
 
+/* ダッシュボード */
+.dash {
+  padding-top: 40px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dash h1 {
+  font-size: 32px;
+  margin: 0;
+}
+
+.dash .lead {
+  margin: 0;
+}
+
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dash-card h2 {
+  margin: 0;
+  font-size: 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.dash-card h2 .num {
+  margin: 0;
+}
+
+.dash-card h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.inline-form .field {
+  flex: 1 1 260px;
+}
+
+.stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.warn {
+  color: var(--amber);
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.issued {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.stats div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg-inset);
+}
+
+.stats dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart figcaption {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-inset);
+}
+
+.chart svg text {
+  fill: var(--text-muted);
+  font: 10px var(--font-mono);
+}
+
+.chart .axis {
+  stroke: var(--line-strong);
+}
+
+.b-render,
+.lg-render::before {
+  fill: var(--accent);
+  background: var(--accent);
+}
+
+.b-hit,
+.lg-hit::before {
+  fill: var(--cyan);
+  background: var(--cyan);
+}
+
+.b-error,
+.lg-error::before {
+  fill: var(--danger);
+  background: var(--danger);
+}
+
+.lg::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 8px;
+  border-radius: 2px;
+}
+
+.tpl-counts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+
 /* レスポンシブ */
 @media (max-width: 960px) {
   .demo {

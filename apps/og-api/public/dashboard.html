@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ダッシュボード — Kumihan OG</title>
+  <meta name="description" content="Kumihan OG の API キー発行・使用量・署名ツール・キーの設定。">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/fonts/noto-sans-jp/400.css">
+  <link rel="stylesheet" href="/assets/fonts/noto-sans-jp/700.css">
+  <link rel="stylesheet" href="/assets/fonts/jetbrains-mono/400.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Kumihan OG トップ">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="">
+        <span>kumihan-og <small>// dashboard</small></span>
+      </a>
+      <nav class="nav" aria-label="メイン">
+        <a href="/#demo">デモ</a>
+        <a href="/#pricing">料金</a>
+        <a href="/docs">ドキュメント</a>
+        <a href="/dashboard" aria-current="page">ダッシュボード</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap dash">
+    <h1>ダッシュボード</h1>
+    <p class="lead">API キーの発行、使用量の確認、署名付き URL の作成、キーの設定ができます。</p>
+
+    <section class="panel dash-card" aria-labelledby="issue-title">
+      <h2 id="issue-title"><span class="num">01</span>Free キーを発行</h2>
+      <p class="note-faint">メールアドレスは公開のお知らせとキーの再発行の連絡にだけ使います（<a href="/legal/privacy">プライバシーポリシー</a>）。このローカル版ではメール確認なしで即時発行します。</p>
+      <form id="issue-form" class="inline-form" novalidate>
+        <div class="field">
+          <label for="issue-email">メールアドレス</label>
+          <input type="email" id="issue-email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        </div>
+        <button type="submit" class="btn btn-primary">Free キーを発行</button>
+      </form>
+      <div class="error" id="issue-error" role="alert"></div>
+      <div id="issued" class="issued" hidden>
+        <p class="warn">キーと secret は<strong>この画面でしか表示されません</strong>。今すぐ控えてください。secret はサーバ側だけに保存し、HTML やブラウザに出さないでください。</p>
+        <div class="code-box">
+          <div class="code-head"><span>API キー</span><button type="button" class="btn btn-small" data-copy="issued-key">コピー</button></div>
+          <pre id="issued-key"></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-head"><span>secret（署名用）</span><button type="button" class="btn btn-small" data-copy="issued-secret">コピー</button></div>
+          <pre id="issued-secret"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dash-card" aria-labelledby="usage-title">
+      <h2 id="usage-title"><span class="num">02</span>使用量</h2>
+      <form id="usage-form" class="inline-form">
+        <div class="field">
+          <label for="usage-key">API キー</label>
+          <input type="text" id="usage-key" name="key" required autocomplete="off" spellcheck="false" placeholder="og_live_...">
+        </div>
+        <button type="submit" class="btn">表示</button>
+      </form>
+      <label class="check"><input type="checkbox" id="usage-remember"> このブラウザにキーを保存する（localStorage）</label>
+      <div class="error" id="usage-error" role="alert"></div>
+      <div id="usage" hidden>
+        <dl class="stats">
+          <div><dt>プラン</dt><dd id="u-plan"></dd></div>
+          <div><dt>今月の使用</dt><dd id="u-used"></dd></div>
+          <div><dt>残り</dt><dd id="u-remaining"></dd></div>
+          <div><dt>リセット</dt><dd id="u-reset"></dd></div>
+          <div><dt>キャッシュヒット（30 日）</dt><dd id="u-cache"></dd></div>
+        </dl>
+        <figure class="chart">
+          <figcaption>直近 30 日の日別件数（<span class="lg lg-render">新規レンダリング</span> <span class="lg lg-hit">キャッシュヒット</span> <span class="lg lg-error">エラー</span>）</figcaption>
+          <div id="u-chart"></div>
+        </figure>
+        <h3>テンプレート別（今月）</h3>
+        <ul id="u-templates" class="tpl-counts"></ul>
+      </div>
+    </section>
+
+    <section class="panel dash-card" aria-labelledby="sign-title">
+      <h2 id="sign-title"><span class="num">03</span>署名ツール</h2>
+      <p class="note-faint">secret はこのブラウザの中だけで使い、サーバには送りません。</p>
+      <form id="sign-form" class="stack-form">
+        <div class="field">
+          <label for="sign-url">画像 URL（key を含めて入力）</label>
+          <textarea id="sign-url" name="url" rows="3" required spellcheck="false" placeholder="https://.../api/og?title=...&amp;key=og_live_..."></textarea>
+        </div>
+        <div class="field">
+          <label for="sign-secret">secret</label>
+          <input type="password" id="sign-secret" name="secret" required autocomplete="off" placeholder="og_sec_...">
+        </div>
+        <div class="field">
+          <label for="sign-exp">有効期限（任意・日数）</label>
+          <input type="text" id="sign-exp" name="exp" inputmode="numeric" placeholder="例: 30（空欄なら無期限）">
+        </div>
+        <button type="submit" class="btn btn-primary">署名する</button>
+      </form>
+      <div class="error" id="sign-error" role="alert"></div>
+      <div class="code-box" id="sign-out-box" hidden>
+        <div class="code-head"><span>署名付き URL</span><button type="button" class="btn btn-small" data-copy="sign-out">コピー</button></div>
+        <pre id="sign-out"></pre>
+      </div>
+      <p id="sign-check" class="note-faint" aria-live="polite"></p>
+    </section>
+
+    <section class="panel dash-card" aria-labelledby="settings-title">
+      <h2 id="settings-title"><span class="num">04</span>キーの設定</h2>
+      <form id="settings-load" class="inline-form">
+        <div class="field">
+          <label for="settings-key">API キー</label>
+          <input type="text" id="settings-key" name="key" required autocomplete="off" spellcheck="false" placeholder="og_live_...">
+        </div>
+        <button type="submit" class="btn">読み込む</button>
+      </form>
+      <div class="error" id="settings-error" role="alert"></div>
+      <form id="settings-form" class="stack-form" hidden>
+        <p id="settings-plan-note" class="note"></p>
+        <label class="check"><input type="checkbox" id="set-require" name="requireSignature"> 署名付き URL（sig）を必須にする</label>
+        <div class="field">
+          <label for="set-origins">許可ドメイン（1 行に 1 つ。<code>*.example.com</code> 可。空なら制限なし）</label>
+          <textarea id="set-origins" name="allowedOrigins" rows="3" spellcheck="false"></textarea>
+        </div>
+        <div class="cta-row">
+          <button type="submit" class="btn btn-primary" id="settings-save">保存</button>
+          <button type="button" class="btn" id="rotate-secret">secret を再発行</button>
+        </div>
+        <p id="settings-done" class="success" hidden></p>
+        <div class="code-box" id="rotated-box" hidden>
+          <div class="code-head"><span>新しい secret（旧 secret はすぐ無効になります）</span><button type="button" class="btn btn-small" data-copy="rotated-secret">コピー</button></div>
+          <pre id="rotated-secret"></pre>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© Kumihan OG（仮称）— MVP</span>
+      <span><a href="/legal/terms">利用規約</a> · <a href="/legal/privacy">プライバシー</a> · <a href="/legal/tokushoho">特商法表記</a></span>
+    </div>
+  </footer>
+  <script src="/assets/dashboard.js" defer></script>
+</body>
+</html>

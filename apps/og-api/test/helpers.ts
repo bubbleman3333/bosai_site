@@ -112,3 +112,11 @@ export function breaksInsideNoBreakSpan(lines: string[], text: string): string[]
   }
   return bad;
 }
+
+/** テスト用: 平文キーのレコードを書き換える */
+export async function patchKey(kv: import('../src/core/store/kv').KVStore, key: string, patch: Record<string, unknown>) {
+  const { findByKey, saveWithKey } = await import('../src/core/keys');
+  const rec = await findByKey(kv, key);
+  if (!rec) throw new Error('no such key');
+  await saveWithKey(kv, key, { ...rec, ...patch });
+}

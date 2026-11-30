@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_STATUS, type ErrorCode } from '../src/core/errors';
 import { signParams } from '../src/core/sign';
-import { FREE_KEY, PRO_KEY, makeApp, q } from './helpers';
+import { FREE_KEY, PRO_KEY, makeApp, patchKey, q } from './helpers';
 
 const FREE_SECRET = 'og_sec_freedemo000000000000000000000000';
 
@@ -20,8 +20,7 @@ type Case = {
 };
 
 const PRO_LOCKED = async (kv: import('../src/core/store/kv').KVStore) => {
-  const raw = JSON.parse((await kv.get(`key:${PRO_KEY}`))!);
-  await kv.put(`key:${PRO_KEY}`, JSON.stringify({ ...raw, requireSignature: true, allowedOrigins: ['example.com'] }));
+  await patchKey(kv, PRO_KEY, { requireSignature: true, allowedOrigins: ['example.com'] });
 };
 
 const CASES: Case[] = [
@@ -63,8 +62,7 @@ const CASES: Case[] = [
     code: 'origin_not_allowed',
     url: `/api/og?${q({ title: 'a', key: PRO_KEY })}`,
     setup: async (kv) => {
-      const raw = JSON.parse((await kv.get(`key:${PRO_KEY}`))!);
-      await kv.put(`key:${PRO_KEY}`, JSON.stringify({ ...raw, allowedOrigins: ['example.com'] }));
+      await patchKey(kv, PRO_KEY, { allowedOrigins: ['example.com'] });
     },
     init: { headers: { Referer: 'https://evil.test/' } },
   },
@@ -73,6 +71,18 @@ const CASES: Case[] = [
   { name: 'POST /api/og', code: 'method_not_allowed', url: '/api/og', init: { method: 'POST' } },
   { name: 'PUT /api/og', code: 'method_not_allowed', url: '/api/og?title=a', init: { method: 'PUT' } },
   { name: 'DELETE /api/og', code: 'method_not_allowed', url: '/api/og?title=a', init: { method: 'DELETE' } },
+  {
+    name: '同じメールでキー発行',
+    code: 'key_exists',
+    param: 'email',
+    url: '/api/keys',
+    init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'dup@example.com' }) },
+    before: [],
+    setup: async (kv) => {
+      const { createKey } = await import('../src/core/keys');
+      await createKey(kv, { plan: 'free', email: 'dup@example.com', now: 0 });
+    },
+  },
   { name: 'GET /api/waitlist', code: 'method_not_allowed', url: '/api/waitlist' },
   { name: '8KB 超のクエリ', code: 'uri_too_long', url: `/api/og?title=a&pad=${'x'.repeat(9000)}` },
   {
