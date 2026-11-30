@@ -12,7 +12,9 @@
     "gen:og": "node scripts/gen-og.mjs",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
-    "serve:dist": "node scripts/serve-dist.mjs"
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "verify": "npm run typecheck && npm run test && npm run build && npm run check:dist && npm run e2e"
   },
   "dependencies": {
     "@fontsource/zen-maru-gothic": "^5.3.1",
