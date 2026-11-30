@@ -8,6 +8,9 @@ import { CUSTOM_MAX, MAX_BLOCKS, MAX_SIGN_LANGS, templateBlock, type CustomBlock
 import type { StateProps } from '../lib/appTypes';
 import { profileValue } from '../lib/signVars';
 import { SignSheet } from './SignSheet';
+import { SavedSigns } from './SavedSigns';
+import { BatchSheet, type BatchJob } from './BatchSheet';
+import { cellLayout } from '../lib/imposition';
 
 const KINDS: SignKind[] = ['prohibit', 'caution', 'info', 'ok'];
 const OPTIONAL_LANGS: Lang[] = LANGS.filter((l) => l !== 'ja');
@@ -97,10 +100,15 @@ export function SignMaker({ state, setState }: StateProps) {
   const draft = state.draft;
   const [sel, setSel] = useState(0);
   const [query, setQuery] = useState('');
+  const [job, setJob] = useState<BatchJob | null>(null);
   const index = Math.min(sel, draft.blocks.length - 1);
   const current = draft.blocks[index];
 
-  useLayoutEffect(() => setPageSize(draft.paper, draft.orientation), [draft.paper, draft.orientation]);
+  // 用紙サイズは、一括印刷のプレビュー中はその設定、それ以外は編集中の掲示物に合わせる
+  const batchFirst = job ? state.signDocs.find((d) => d.id === job.ids[0]) : undefined;
+  const pagePaper = job && job.perSheet !== 1 ? 'A4' : (batchFirst?.paper ?? draft.paper);
+  const pageOrient = job && job.perSheet !== 1 ? cellLayout(job.perSheet).pageOrientation : (batchFirst?.orientation ?? draft.orientation);
+  useLayoutEffect(() => setPageSize(pagePaper, pageOrient), [pagePaper, pageOrient]);
 
   const filtered = useMemo(() => {
     const q = query.trim();
@@ -309,14 +317,24 @@ export function SignMaker({ state, setState }: StateProps) {
           </p>
         </div>
 
+        <SavedSigns state={state} setState={setState} onPreview={setJob} job={job} />
+
         <div class="preview-wrap">
           <p class="preview-label no-print">
-            印刷プレビュー（{draft.paper}・{draft.orientation === 'portrait' ? '縦' : '横'}）
+            {job
+              ? `一括印刷のプレビュー（${job.perSheet === 1 ? `${pagePaper}・${pageOrient === 'portrait' ? '縦' : '横'}` : `A4 に ${job.perSheet} 面`}）`
+              : `印刷プレビュー（${draft.paper}・${draft.orientation === 'portrait' ? '縦' : '横'}）`}
           </p>
-          <div class="preview-zoom" style={{ zoom }}>
-            <div class="print-target print-draft">
-              <SignSheet doc={draft} profile={state.profile} showReviewMarks />
-            </div>
+          <div class="preview-zoom" style={{ zoom: job ? 0.45 : zoom }}>
+            {job ? (
+              <div class="print-target print-batch">
+                <BatchSheet job={job} docs={state.signDocs} profile={state.profile} />
+              </div>
+            ) : (
+              <div class="print-target print-draft">
+                <SignSheet doc={draft} profile={state.profile} showReviewMarks />
+              </div>
+            )}
           </div>
         </div>
       </section>

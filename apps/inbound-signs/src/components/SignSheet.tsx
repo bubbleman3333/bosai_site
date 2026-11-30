@@ -104,17 +104,19 @@ export interface SignSheetProps {
   doc: SignDoc;
   profile: ShopProfile;
   showReviewMarks: boolean;
+  /** 面付けなどで用紙と違う大きさに描くとき（mm） */
+  size?: { w: number; h: number };
 }
 
-export function SignSheet({ doc, profile, showReviewMarks }: SignSheetProps) {
+export function SignSheet({ doc, profile, showReviewMarks, size }: SignSheetProps) {
   const ref = useRef<HTMLDivElement>(null);
   const views = doc.blocks.map((b) => resolveBlock(b, doc.langs, profile));
-  const key = JSON.stringify([views, doc.paper, doc.orientation, doc.showShopName, profile.name, profile.nameEn]);
+  const key = JSON.stringify([views, doc.paper, doc.orientation, doc.showShopName, profile.name, profile.nameEn, size]);
   useLayoutEffect(() => {
     if (ref.current) shrinkToFit(ref.current);
   }, [key]);
 
-  const { w, h } = printableArea(doc.paper, doc.orientation);
+  const { w, h } = size ?? printableArea(doc.paper, doc.orientation);
   const pad = Math.min(w, h) * 0.06;
   const innerW = w - pad * 2;
   const shopLine = doc.showShopName && (profile.name || profile.nameEn) ? [profile.name, profile.nameEn].filter(Boolean).join(' / ') : '';

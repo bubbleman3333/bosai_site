@@ -371,3 +371,16 @@ select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radi
 .custom-editor { display: grid; gap: 0.4rem; }
 .custom-editor label { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--color-ink-soft); }
 .custom-editor em { font-style: normal; color: var(--color-danger); font-size: 0.75rem; margin-left: 0.3em; }
+
+/* ---------- 第2弾 F4: 保存・一括印刷・面付け ---------- */
+.grow { flex: 1; min-width: 12rem; }
+.saved-list { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.3rem; }
+.saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0.3rem; align-items: center; padding: 0.3rem 0.4rem; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); }
+.saved-list li.editing { border-color: var(--color-primary); }
+.saved-pick { display: flex; gap: 0.4rem; align-items: center; min-width: 0; }
+.saved-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-settings .seg { flex-wrap: wrap; }
+.batch { display: flex; flex-direction: column; gap: 6mm; background: var(--color-bg); }
+.batch-page { background: var(--color-surface); }
+.impose-page { display: grid; gap: 8mm; }
+.impose-cell { outline: 0.3mm dashed var(--color-ink-soft); outline-offset: 4mm; }

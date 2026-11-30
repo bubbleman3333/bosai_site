@@ -9,6 +9,10 @@
   .preview-zoom { zoom: 1 !important; box-shadow: none !important; display: block !important; }
   .print-target { display: block; }
   .sign-sheet { break-inside: avoid; page-break-inside: avoid; break-after: avoid; }
+  .batch { display: block !important; gap: 0 !important; background: none !important; }
+  .batch-page { break-after: page; page-break-after: always; break-inside: avoid; }
+  .batch-page:last-child { break-after: auto; page-break-after: auto; }
+  .impose-cell { outline: 0.3mm dashed var(--color-ink-soft) !important; outline-offset: 4mm; }
   .menu-sheet { padding: 0 !important; width: auto !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   a[href]::after { content: none !important; }

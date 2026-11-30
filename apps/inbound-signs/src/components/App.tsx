@@ -19,6 +19,15 @@ export function App({ tab }: { tab: EditorTab }) {
     document.title = '多言語掲示物メーカー（試作版）';
   }, []);
 
+  // ページを離れる瞬間は、デバウンスを待たずに保存する（保存直後に閉じても失われないように）
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => {
+    const flush = () => save(STATE_KEY, latest.current);
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+
   // 入力は 300ms デバウンスで保存（キーは 1 つ。第1弾のキーは消さない）
   useEffect(() => {
     window.clearTimeout(timer.current);

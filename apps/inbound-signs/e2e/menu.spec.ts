@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gotoFresh, makeSampleMenu, openAndSettle, seedState } from './helpers';
+import { gotoFresh, makeSampleMenu, seedState, seedStorage } from './helpers';
 
 test.describe('メニュー', () => {
   test('3 品入力 → QR → 閲覧ページで同じ内容', async ({ page, context }) => {
@@ -55,16 +55,8 @@ test.describe('メニュー', () => {
   });
 
   test('第1弾（v1）の保存データが移行される', async ({ page }) => {
-    await openAndSettle(page);
-    await page.evaluate(() => {
-      localStorage.clear();
-      localStorage.setItem(
-        'inbound-signs:menu:v1',
-        JSON.stringify({ shop: '旧データの店', shopEn: 'Old Shop', items: [{ ja: '枝豆', romaji: 'Edamame', en: 'Edamame', price: 400, allergens: ['soybean'], pictograms: [] }] }),
-      );
-    });
-    await page.goto('/#/menu');
-    await page.reload();
+    const v1 = { shop: '旧データの店', shopEn: 'Old Shop', items: [{ ja: '枝豆', romaji: 'Edamame', en: 'Edamame', price: 400, allergens: ['soybean'], pictograms: [] }] };
+    await seedStorage(page, '#/menu', { 'inbound-signs:menu:v1': JSON.stringify(v1) });
     await expect(page.getByTestId('menu-shop-name')).toHaveText('旧データの店');
     await expect(page.locator('.item-row input[name=ja]')).toHaveValue('枝豆');
     expect(await page.evaluate(() => localStorage.getItem('inbound-signs:menu:v1'))).not.toBeNull();

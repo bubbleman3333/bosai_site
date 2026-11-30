@@ -5,18 +5,24 @@ export function pdfPageCount(buf: Buffer): number {
   return (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 }
 
-/** localStorage を空にしてから開く */
-export async function gotoFresh(page: Page, hash: string): Promise<void> {
-  await openAndSettle(page);
-  await page.evaluate(() => localStorage.clear());
+/**
+ * アプリの起動前に localStorage を用意してから開く。
+ * アプリはページを離れるとき（pagehide）に状態を保存するので、起動後に書き換えて再読み込みすると上書きされる。
+ * そのため addInitScript で、そのタブで最初の 1 回だけ準備する（以後の再読み込みでは準備し直さない）。
+ */
+export async function seedStorage(page: Page, hash: string, entries: Record<string, string> = {}): Promise<void> {
+  await page.addInitScript((data) => {
+    if (sessionStorage.getItem('__e2e_seeded')) return;
+    localStorage.clear();
+    for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
+    sessionStorage.setItem('__e2e_seeded', '1');
+  }, entries);
   await page.goto('/' + hash);
-  await page.reload();
 }
 
-/** 自オリジンを開き、起動直後のデバウンス保存（300ms）が終わるまで待つ。以後の localStorage 操作と競合させないため */
-export async function openAndSettle(page: Page): Promise<void> {
-  await page.goto('/');
-  await page.waitForTimeout(450);
+/** localStorage を空にしてから開く */
+export async function gotoFresh(page: Page, hash: string): Promise<void> {
+  await seedStorage(page, hash);
 }
 
 export interface DishInput {
@@ -91,7 +97,7 @@ export function collectExternal(page: Page): string[] {
   return out;
 }
 
-/** v2 の保存状態を直接入れて開き直す（profile と menu だけ指定） */
+/** v2 の保存状態を直接入れて開く（profile と menu だけ指定） */
 export async function seedState(
   page: Page,
   hash: string,
@@ -99,27 +105,16 @@ export async function seedState(
   menu: Record<string, unknown>,
   extra: Record<string, unknown> = {},
 ): Promise<void> {
-  await openAndSettle(page);
-  await page.evaluate(
-    ([p, m, x]) => {
-      localStorage.clear();
-      localStorage.setItem(
-        'inbound-signs:state:v2',
-        JSON.stringify({
-          schema: 2,
-          profile: p,
-          menu: { categories: [], fx: null, ...m },
-          signDocs: [],
-          draft: { blocks: [{ type: 'template', templateId: 'no-shoes', vars: {} }] },
-          prefs: { singleQr: false },
-          ...x,
-        }),
-      );
-    },
-    [profile, menu, extra] as const,
-  );
-  await page.goto('/' + hash);
-  await page.reload();
+  const state = {
+    schema: 2,
+    profile,
+    menu: { categories: [], fx: null, ...menu },
+    signDocs: [],
+    draft: { blocks: [{ type: 'template', templateId: 'no-shoes', vars: {} }] },
+    prefs: { singleQr: false },
+    ...extra,
+  };
+  await seedStorage(page, hash, { 'inbound-signs:state:v2': JSON.stringify(state) });
 }
 
 /** 画面上の要素（QR）をスクリーンショットし、jsQR で読む */
