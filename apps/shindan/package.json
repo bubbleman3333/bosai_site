@@ -15,7 +15,8 @@
     "serve:dist": "node scripts/serve-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "verify": "npm run typecheck && npm run test && npm run build && npm run check:dist && npm run e2e",
-    "gen:font": "node scripts/gen-font.mjs"
+    "gen:font": "node scripts/gen-font.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "preact": "^11.2.0"
@@ -28,6 +29,8 @@
     "@twemoji/svg": "^15.0.0",
     "@types/node": "^26.6.11",
     "jsdom": "^31.0.1",
+    "lighthouse": "^13.6.0",
+    "puppeteer-core": "^25.19.0",
     "subset-font": "^2.9.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
