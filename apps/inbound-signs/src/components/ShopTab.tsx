@@ -1,11 +1,44 @@
 import { LIMITS } from '../lib/menu';
 import { PROFILE_LIMITS, type ShopProfile } from '../lib/profile';
 import type { StateProps } from '../lib/appTypes';
+import { useState } from 'preact/hooks';
+import { backupFileName, exportState, importState, IMPORT_ERROR, MAX_BACKUP_BYTES } from '../lib/backup';
 
 /** 店舗情報。掲示物の差し込み値とメニューの店名に使う */
 export function ShopTab({ state, setState }: StateProps) {
   const p = state.profile;
   const set = (patch: Partial<ShopProfile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const download = () => {
+    const now = new Date();
+    const blob = new Blob([exportState(state, now)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = backupFileName(now);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMsg({ kind: 'ok', text: `バックアップを保存しました（${a.download}）。` });
+  };
+
+  const restore = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      setMsg({ kind: 'error', text: IMPORT_ERROR['too-large'] });
+      return;
+    }
+    const r = importState(await file.text());
+    if (!r.ok) {
+      setMsg({ kind: 'error', text: IMPORT_ERROR[r.reason] });
+      return;
+    }
+    if (!window.confirm('現在のデータ（店舗情報・メニュー・保存した掲示物）は、バックアップの内容で置き換えられます。よろしいですか？')) return;
+    setState(() => r.state);
+    setMsg({ kind: 'ok', text: 'バックアップから復元しました。' });
+  };
 
   return (
     <div class="shop-tab">
@@ -89,6 +122,41 @@ export function ShopTab({ state, setState }: StateProps) {
         <p class="small">
           Wi-Fi のパスワードは、掲示物に印刷して客に見せる前提の情報として扱います。このブラウザの中に保存され、バックアップファイルにも含まれます。
         </p>
+      </div>
+
+      <div class="panel backup">
+        <h2>バックアップ</h2>
+        <p class="small">
+          入力した内容（店舗情報・メニュー・保存した掲示物）は、このブラウザの中にだけ保存されています。別の端末に移すときや、念のための控えに、ファイルとして保存できます。
+        </p>
+        {p.wifiPassword && (
+          <p class="notice" role="note" data-testid="backup-wifi-note">
+            このファイルには Wi-Fi のパスワードが含まれます。取り扱いに注意してください。
+          </p>
+        )}
+        <div class="row">
+          <button type="button" class="btn btn-primary" onClick={download} data-testid="backup-save">
+            バックアップを保存
+          </button>
+          <label class="btn file-btn">
+            バックアップから復元
+            <input
+              type="file"
+              accept="application/json,.json"
+              class="visually-hidden"
+              data-testid="backup-file"
+              onChange={(e) => {
+                const input = e.currentTarget;
+                void restore(input.files?.[0]).finally(() => (input.value = ''));
+              }}
+            />
+          </label>
+        </div>
+        {msg && (
+          <p class={msg.kind === 'error' ? 'notice notice-error' : 'notice'} role={msg.kind === 'error' ? 'alert' : 'status'} data-testid="backup-msg">
+            {msg.text}
+          </p>
+        )}
       </div>
     </div>
   );
