@@ -1,0 +1,296 @@
+import { ELEMENT_KEYS, ELEMENTS, type ElementKey } from '../data/elements';
+import { TYPE_MAP, type ShindanType } from '../data/types';
+import { SITE_CATCH, SITE_NAME } from './ogp';
+import { HASHTAG } from './share';
+import { wrapText } from './wrapText';
+
+export const FONT_FAMILY = "'Zen Maru Gothic', sans-serif";
+const INK = '#2B1B4A';
+const INK_SOFT = '#6B5A8E';
+const LINE = '#F3D6EC';
+const PURPLE_DEEP = '#6D3FE0';
+
+export const CARD_SIZE = {
+  download: { width: 1080, height: 1350 },
+  og: { width: 1200, height: 630 },
+} as const;
+
+export interface CardOptions {
+  variant: 'download' | 'og';
+  /** 成分 %（download のみ使用） */
+  percents?: Record<ElementKey, number>;
+  /** 読み込み済みのいきもの画像。無ければ成分色の丸＋頭文字で代替 */
+  image?: CanvasImageSource | null;
+  /** カード下部に出す URL 表記 */
+  urlLabel?: string;
+  fontFamily?: string;
+}
+
+type Ctx = CanvasRenderingContext2D;
+
+function font(ctx: Ctx, weight: number, size: number, family: string) {
+  ctx.font = `${weight} ${size}px ${family}`;
+}
+
+function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function background(ctx: Ctx, w: number, h: number, from: string, to: string) {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, from);
+  g.addColorStop(1, to);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  // 星・丸のちりばめ（決まった位置）
+  const dots: [number, number, number][] = [
+    [0.08, 0.06, 10], [0.9, 0.05, 14], [0.95, 0.4, 8], [0.04, 0.55, 12],
+    [0.92, 0.78, 16], [0.07, 0.93, 9], [0.5, 0.97, 7], [0.75, 0.02, 6],
+  ];
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [px, py, r] of dots) {
+    ctx.beginPath();
+    ctx.arc(px * w, py * h, r * (w / 1080), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function pill(ctx: Ctx, text: string, cx: number, cy: number, size: number, family: string, fg = INK) {
+  font(ctx, 700, size, family);
+  const tw = ctx.measureText(text).width;
+  const padX = size * 0.8;
+  const h = size * 1.8;
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, cx - tw / 2 - padX, cy - h / 2, tw + padX * 2, h, h / 2);
+  ctx.fill();
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, cx, cy + size * 0.04);
+}
+
+function drawAnimal(ctx: Ctx, type: ShindanType, image: CanvasImageSource | null | undefined, x: number, y: number, size: number, family: string) {
+  // 背景の丸
+  ctx.fillStyle = '#FFF5FB';
+  ctx.beginPath();
+  ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+  ctx.fill();
+  if (image) {
+    const pad = size * 0.14;
+    ctx.drawImage(image, x + pad, y + pad, size - pad * 2, size - pad * 2);
+  } else {
+    // 代替: 成分色の丸＋頭文字
+    ctx.fillStyle = ELEMENTS[type.main].color;
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+    font(ctx, 700, size * 0.36, family);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(Array.from(type.name).slice(-1)[0] ?? '', x + size / 2, y + size / 2);
+  }
+}
+
+function fillLines(ctx: Ctx, lines: string[], x: number, y: number, lineHeight: number) {
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+}
+
+/** 結果カード（download: 1080×1350）/ OGP 画像（og: 1200×630）を描く */
+export function drawCard(ctx: Ctx, type: ShindanType, opts: CardOptions): void {
+  const family = opts.fontFamily ?? FONT_FAMILY;
+  const from = ELEMENTS[type.main].color;
+  const to = ELEMENTS[type.sub].color;
+  const measure = (s: string) => ctx.measureText(s).width;
+
+  if (opts.variant === 'og') {
+    const { width: W, height: H } = CARD_SIZE.og;
+    background(ctx, W, H, from, to);
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, 40, 40, W - 80, H - 80, 40);
+    ctx.fill();
+    drawAnimal(ctx, type, opts.image, 90, 125, 380, family);
+
+    const x = 520;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    font(ctx, 700, 34, family);
+    ctx.fillStyle = PURPLE_DEEP;
+    ctx.fillText(SITE_NAME, x, 140);
+
+    font(ctx, 700, 80, family);
+    ctx.fillStyle = INK;
+    const nameLines = wrapText(measure, type.name, W - x - 90);
+    fillLines(ctx, nameLines, x, 245, 92);
+    const afterName = 245 + (nameLines.length - 1) * 92;
+
+    font(ctx, 500, 38, family);
+    ctx.fillStyle = INK_SOFT;
+    fillLines(ctx, wrapText(measure, type.catch, W - x - 90).slice(0, 2), x, afterName + 75, 56);
+
+    // 成分の色見本
+    ELEMENT_KEYS.forEach((k, i) => {
+      const isKey = k === type.main || k === type.sub;
+      ctx.fillStyle = ELEMENTS[k].color;
+      ctx.globalAlpha = isKey ? 1 : 0.25;
+      roundRect(ctx, x + i * 70, 450, 56, 20, 10);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    font(ctx, 700, 32, family);
+    ctx.fillStyle = PURPLE_DEEP;
+    ctx.fillText(`#${HASHTAG}`, x, 535);
+    return;
+  }
+
+  const { width: W, height: H } = CARD_SIZE.download;
+  background(ctx, W, H, from, to);
+  pill(ctx, SITE_NAME, W / 2, 82, 36, family);
+
+  const px = 60;
+  const py = 150;
+  const pw = W - 120;
+  const ph = 1060;
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, px, py, pw, ph, 48);
+  ctx.fill();
+
+  drawAnimal(ctx, type, opts.image, W / 2 - 150, py + 40, 300, family);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  font(ctx, 700, 34, family);
+  ctx.fillStyle = INK_SOFT;
+  ctx.fillText('わたしの推し活タイプは', W / 2, py + 400);
+
+  font(ctx, 700, 86, family);
+  ctx.fillStyle = INK;
+  const nameLines = wrapText(measure, type.name, pw - 80);
+  fillLines(ctx, nameLines, W / 2, py + 500, 96);
+  let y = py + 500 + (nameLines.length - 1) * 96;
+
+  font(ctx, 500, 40, family);
+  ctx.fillStyle = PURPLE_DEEP;
+  const catchLines = wrapText(measure, type.catch, pw - 120);
+  fillLines(ctx, catchLines, W / 2, y + 70, 54);
+  y += 70 + (catchLines.length - 1) * 54;
+
+  // 成分バー
+  const percents = opts.percents;
+  const barX = px + 200;
+  const barW = pw - 200 - 170;
+  let by = y + 60;
+  for (const k of ELEMENT_KEYS) {
+    const el = ELEMENTS[k];
+    font(ctx, 700, 36, family);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = INK;
+    ctx.fillText(el.name, px + 70, by + 30);
+    ctx.fillStyle = LINE;
+    roundRect(ctx, barX, by, barW, 40, 20);
+    ctx.fill();
+    const p = percents ? percents[k] : 0;
+    if (p > 0) {
+      ctx.fillStyle = el.color;
+      roundRect(ctx, barX, by, Math.max(40, (barW * p) / 100), 40, 20);
+      ctx.fill();
+    }
+    ctx.textAlign = 'right';
+    ctx.fillStyle = INK;
+    ctx.fillText(percents ? `${p}%` : '-', px + pw - 60, by + 32);
+    by += 66;
+  }
+
+  // 相棒
+  const best = TYPE_MAP[type.best];
+  ctx.textAlign = 'center';
+  font(ctx, 700, 34, family);
+  ctx.fillStyle = INK_SOFT;
+  ctx.fillText(`最高の相棒は ${best ? best.name : ''}`, W / 2, py + ph - 50);
+
+  pill(ctx, `#${HASHTAG}`, W / 2, 1262, 34, family, PURPLE_DEEP);
+  if (opts.urlLabel) {
+    font(ctx, 700, 26, family);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(43,27,74,0.75)';
+    ctx.fillText(opts.urlLabel, W / 2, 1330);
+  }
+}
+
+/** トップ用の既定 OGP 画像（1200×630） */
+export function drawDefaultOg(
+  ctx: Ctx,
+  images: { type: ShindanType; image: CanvasImageSource | null }[],
+  fontFamily: string = FONT_FAMILY,
+): void {
+  const { width: W, height: H } = CARD_SIZE.og;
+  background(ctx, W, H, '#FF7EB6', '#7C5CFF');
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, 40, 40, W - 80, H - 80, 40);
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  font(ctx, 700, 40, fontFamily);
+  ctx.fillStyle = PURPLE_DEEP;
+  ctx.fillText(SITE_CATCH, W / 2, 140);
+  font(ctx, 700, 96, fontFamily);
+  ctx.fillStyle = INK;
+  ctx.fillText(SITE_NAME, W / 2, 250);
+  // 12 いきもの
+  const size = 120;
+  const gap = 20;
+  const perRow = 6;
+  const rowW = perRow * size + (perRow - 1) * gap;
+  images.forEach(({ type, image }, i) => {
+    const r = Math.floor(i / perRow);
+    const c = i % perRow;
+    drawAnimal(ctx, type, image, (W - rowW) / 2 + c * (size + gap), 290 + r * (size + 10), size, fontFamily);
+  });
+  ctx.textAlign = 'center';
+  font(ctx, 700, 26, fontFamily);
+  ctx.fillStyle = INK_SOFT;
+  ctx.fillText(`12 問・約 1 分・全 12 タイプ　#${HASHTAG}`, W / 2, 565);
+}
+
+/** 画像を読み込む。失敗時は null（代替描画に切り替える） */
+export function loadImage(url: string | undefined): Promise<HTMLImageElement | null> {
+  if (!url) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+/** 描画前にフォントを読み込む（unicode-range 分割に対応するため描く文字を渡す）。失敗しても続行 */
+export async function ensureFonts(text: string): Promise<void> {
+  try {
+    if (!('fonts' in document)) return;
+    await Promise.all([
+      document.fonts.load(`500 40px 'Zen Maru Gothic'`, text),
+      document.fonts.load(`700 40px 'Zen Maru Gothic'`, text),
+    ]);
+  } catch {
+    /* sans-serif で描く */
+  }
+}
+
+/** カードに描く文字列（フォント事前読み込み用） */
+export function cardText(type: ShindanType): string {
+  const best = TYPE_MAP[type.best];
+  return [
+    SITE_NAME, SITE_CATCH, type.name, type.catch, 'わたしの推し活タイプは', '最高の相棒は',
+    best?.name ?? '', HASHTAG, '#%0123456789-./:', '12 問・約 1 分・全 12 タイプ',
+    ...ELEMENT_KEYS.map((k) => ELEMENTS[k].name),
+  ].join('');
+}
