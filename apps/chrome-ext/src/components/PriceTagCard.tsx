@@ -17,7 +17,7 @@ export function PriceTagCard({ platform, price, cost, otherCost, result }: Props
   const profitClass = r ? (r.isLoss ? 'profit-neg' : 'profit-pos') : '';
   return (
     <div class="tag-wrap">
-      <span class="tag-string" aria-hidden="true" />
+      <div class="price-tag-edge">
       <section class="price-tag" aria-label="計算結果" aria-live="polite">
         <div class="tag-head">
           <span class="tag-label">手取り</span>
@@ -52,6 +52,11 @@ export function PriceTagCard({ platform, price, cost, otherCost, result }: Props
           </div>
         )}
       </section>
+      </div>
+      {/* パンチ穴から出るオレンジの紐 */}
+      <svg class="tag-string" width="60" height="40" aria-hidden="true">
+        <path d="M22 32 C 12 18, 6 6, 26 3 S 52 6, 58 1" fill="none" stroke="#FF8A3D" stroke-width="2.5" stroke-linecap="round" />
+      </svg>
     </div>
   );
 }

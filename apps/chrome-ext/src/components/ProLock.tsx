@@ -12,8 +12,8 @@ interface Props {
 
 export function ProLock({ source, title, description, preview }: Props) {
   return (
-    <div class="lock-wrap" data-testid={`lock-${source}`} aria-disabled="true">
-      <div class="lock-blur" aria-hidden="true" inert>
+    <div class="lock-wrap" data-testid={`lock-${source}`}>
+      <div class="lock-blur" aria-hidden="true" aria-disabled="true" inert>
         {preview}
       </div>
       <div class="lock-overlay">

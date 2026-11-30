@@ -176,7 +176,10 @@ export function App() {
                   class="select"
                   value={p.rounding}
                   data-testid={`rounding-${p.id}`}
-                  onChange={(e) => void setPlatform(p.id, { rounding: (e.currentTarget as HTMLSelectElement).value as Rounding })}
+                  onChange={(e) => {
+                    const v = (e.currentTarget as HTMLSelectElement).value as Rounding;
+                    void setPlatform(p.id, { rounding: v });
+                  }}
                 >
                   {(Object.keys(ROUNDING_LABEL) as Rounding[]).map((r) => (
                     <option key={r} value={r}>
@@ -292,7 +295,10 @@ export function App() {
         <div class="row-2">
           <label class="field">
             <span class="label">ポップアップを開いたときの出品先</span>
-            <select class="select" value={settings.defaultPlatform} data-testid="default-platform" onChange={(e) => void update((s) => ({ ...s, defaultPlatform: (e.currentTarget as HTMLSelectElement).value as PlatformId }))}>
+            <select class="select" value={settings.defaultPlatform} data-testid="default-platform" onChange={(e) => {
+              const v = (e.currentTarget as HTMLSelectElement).value as PlatformId;
+              void update((s) => ({ ...s, defaultPlatform: v }));
+            }}>
               {settings.platforms.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -302,7 +308,10 @@ export function App() {
           </label>
           <label class="field">
             <span class="label">送料の負担</span>
-            <select class="select" value={settings.sellerPaysShipping ? 'seller' : 'buyer'} onChange={(e) => void update((s) => ({ ...s, sellerPaysShipping: (e.currentTarget as HTMLSelectElement).value === 'seller' }))}>
+            <select class="select" value={settings.sellerPaysShipping ? 'seller' : 'buyer'} onChange={(e) => {
+              const v = (e.currentTarget as HTMLSelectElement).value === 'seller';
+              void update((s) => ({ ...s, sellerPaysShipping: v }));
+            }}>
               <option value="seller">出品者（送料込み）</option>
               <option value="buyer">購入者（着払い）</option>
             </select>
@@ -375,7 +384,10 @@ export function App() {
           </button>
         </div>
         <label class="dev-toggle">
-          <input type="checkbox" checked={pro} data-testid="dev-pro" onChange={(e) => void update((s) => ({ ...s, plan: (e.currentTarget as HTMLInputElement).checked ? 'pro' : 'free' }), (e.currentTarget as HTMLInputElement).checked ? 'Pro を有効にしました（開発者向け）' : '無料版に戻しました')} />
+          <input type="checkbox" checked={pro} data-testid="dev-pro" onChange={(e) => {
+            const on = (e.currentTarget as HTMLInputElement).checked;
+            void update((s) => ({ ...s, plan: on ? 'pro' : 'free' }), on ? 'Pro を有効にしました（開発者向け）' : '無料版に戻しました');
+          }} />
           開発者向け: Pro を試す（公開版では削除します）
         </label>
         <p class="muted small">
