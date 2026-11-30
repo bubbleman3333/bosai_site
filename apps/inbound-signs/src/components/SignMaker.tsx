@@ -137,17 +137,17 @@ export function SignMaker() {
               <legend>用紙</legend>
               {(['A4', 'A5'] as Paper[]).map((p) => (
                 <label key={p}>
-                  <input type="radio" name="paper" checked={s.paper === p} onChange={() => update({ paper: p })} /> {p}
+                  <input type="radio" name="paper" value={p} checked={s.paper === p} onChange={() => update({ paper: p })} /> {p}
                 </label>
               ))}
             </fieldset>
             <fieldset class="seg">
               <legend>向き</legend>
               <label>
-                <input type="radio" name="orient" checked={s.orient === 'portrait'} onChange={() => update({ orient: 'portrait' })} /> 縦
+                <input type="radio" name="orient" value="portrait" checked={s.orient === 'portrait'} onChange={() => update({ orient: 'portrait' })} /> 縦
               </label>
               <label>
-                <input type="radio" name="orient" checked={s.orient === 'landscape'} onChange={() => update({ orient: 'landscape' })} /> 横
+                <input type="radio" name="orient" value="landscape" checked={s.orient === 'landscape'} onChange={() => update({ orient: 'landscape' })} /> 横
               </label>
             </fieldset>
             <button type="button" class="btn btn-primary print-btn" onClick={() => window.print()}>

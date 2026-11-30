@@ -2,3 +2,8 @@ node_modules/
 dist/
 screenshots/*
 !screenshots/.gitkeep
+test-results/
+playwright-report/
+coverage/
+.env
+.env.local
