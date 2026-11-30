@@ -22,7 +22,8 @@ export default defineConfig({
     { name: 'mobile', use: { browserName: 'chromium', viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: process.env.E2E_SERVER_CMD ?? 'npm start',
+    // 本番ビルド（dist/server.js）を起動する。npm run e2e / check が先に build する
+    command: process.env.E2E_SERVER_CMD ?? 'npm run start:prod',
     url: `http://localhost:${PORT}/healthz`,
     reuseExistingServer: false,
     timeout: 60_000,

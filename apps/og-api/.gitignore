@@ -5,3 +5,4 @@ fonts/
 test/__diff__/
 test-results/
 playwright-report/
+dist/

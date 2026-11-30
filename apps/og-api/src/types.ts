@@ -3,6 +3,7 @@ import type { Rasterizer } from './core/rasterizer';
 import type { KVStore } from './core/store/kv';
 import type { LRU } from './core/store/lru';
 import type { Plan, Plans } from './core/store/plans';
+import type { TrustProxy } from './config';
 
 /** 静的ファイルの読み込み（Node では public/ と fontsource、Workers では Assets/R2 に差し替え） */
 export type AssetLoader = (path: string) => Promise<{ body: Uint8Array | string; type: string } | null>;
@@ -16,6 +17,8 @@ export interface AppDeps {
   plans?: Plans;
   assets?: AssetLoader;
   lru?: LRU;
+  /** 転送ヘッダの信用（既定 none: ソケットのアドレスだけを使う） */
+  trustProxy?: TrustProxy;
 }
 
 export interface ResolvedDeps extends Required<Omit<AppDeps, 'assets'>> {

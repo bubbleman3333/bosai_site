@@ -1,11 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, extname, join, normalize } from 'node:path';
 import type { AssetLoader } from '../types';
 
 const require = createRequire(import.meta.url);
-const PUBLIC = resolve(dirname(fileURLToPath(import.meta.url)), '../../public');
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -26,7 +24,8 @@ function safeJoin(root: string, rel: string): string | null {
   return p.startsWith(root + '/') || p === root ? p : null;
 }
 
-export const nodeAssets: AssetLoader = async (path) => {
+/** public/ と fontsource を配信するローダ。publicDir はアプリのルートの public */
+export const createNodeAssets = (publicDir: string): AssetLoader => async (path) => {
   let file: string | null;
   const m = path.match(/^assets\/fonts\/([a-z0-9-]+)\/(.+)$/);
   if (m) {
@@ -34,7 +33,7 @@ export const nodeAssets: AssetLoader = async (path) => {
     const root = dirname(require.resolve(`@fontsource/${m[1]}/package.json`));
     file = safeJoin(root, m[2]);
   } else {
-    file = safeJoin(PUBLIC, path);
+    file = safeJoin(publicDir, path);
   }
   if (!file) return null;
   try {

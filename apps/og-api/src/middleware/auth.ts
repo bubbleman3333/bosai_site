@@ -13,8 +13,15 @@ export function extractKey(c: Context<AppEnv>): string | null {
 }
 
 export function clientIp(c: Context<AppEnv>): string {
-  const xff = c.req.header('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim();
+  // 転送ヘッダは設定で明示したときだけ信用する（偽装でレート制限を回避されないように）
+  const trust = c.get('deps').trustProxy;
+  if (trust === 'cloudflare') {
+    const cf = c.req.header('cf-connecting-ip');
+    if (cf) return cf.trim();
+  } else if (trust === 'xff') {
+    const xff = c.req.header('x-forwarded-for');
+    if (xff) return xff.split(',')[0].trim();
+  }
   // @hono/node-server は c.env.incoming に IncomingMessage を入れる
   const env = c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined;
   return env?.incoming?.socket?.remoteAddress ?? 'local';

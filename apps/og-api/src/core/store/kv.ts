@@ -5,6 +5,11 @@ export interface KVStore {
   delete(key: string): Promise<void>;
   /** prefix で列挙（テスト・管理用） */
   list(prefix: string): Promise<string[]>;
+  /**
+   * カウンタを +1 して新しい値を返す（原子的）。キーが無い・期限切れなら 1 から始め、ttlSeconds を設定する。
+   * 既存のキーの期限は延ばさない（固定ウィンドウのため）。
+   */
+  incr(key: string, ttlSeconds?: number): Promise<number>;
 }
 
 export class MemoryKV implements KVStore {
@@ -26,18 +31,28 @@ export class MemoryKV implements KVStore {
   async delete(key: string) {
     this.m.delete(key);
   }
+  async incr(key: string, ttlSeconds?: number) {
+    // await を挟まずに読み書きする（並行実行でも取りこぼさない）
+    const now = this.now();
+    const e = this.m.get(key);
+    if (!e || (e.exp !== null && e.exp <= now)) {
+      this.m.set(key, { v: '1', exp: ttlSeconds ? now + ttlSeconds * 1000 : null });
+      return 1;
+    }
+    const n = Number(e.v) + 1;
+    e.v = String(n);
+    return n;
+  }
   async list(prefix: string) {
     const out: string[] = [];
     for (const k of this.m.keys()) if (k.startsWith(prefix) && (await this.get(k)) !== null) out.push(k);
-    return out;
+    return out.sort();
   }
 }
 
-/** カウンタを +1 して新しい値を返す（MemoryKV では十分。本番は原子的な実装に差し替える） */
-export async function incr(kv: KVStore, key: string, ttlSeconds?: number): Promise<number> {
-  const n = Number((await kv.get(key)) ?? '0') + 1;
-  await kv.put(key, String(n), { ttlSeconds });
-  return n;
+/** カウンタを +1 して新しい値を返す */
+export function incr(kv: KVStore, key: string, ttlSeconds?: number): Promise<number> {
+  return kv.incr(key, ttlSeconds);
 }
 
 export async function getCount(kv: KVStore, key: string): Promise<number> {

@@ -6,7 +6,8 @@ import { withOverrides, type Plan, type PlanId } from '../src/core/store/plans';
 import { seedKeys, SEED_KEYS } from '../src/data/seed-keys';
 import { loadFonts } from '../src/node/fonts';
 import { resvgRasterizer } from '../src/node/rasterizer';
-import { nodeAssets } from '../src/node/static';
+import { createNodeAssets } from '../src/node/static';
+import { appRoot } from '../src/node/paths';
 import { kinsoku } from '../src/core/typeset';
 
 export const fonts = loadFonts();
@@ -32,7 +33,7 @@ export async function makeApp(
     business: UNLIMITED,
     ...opts.plans,
   });
-  const app = createApp({ kv, fonts, rasterizer: opts.rasterizer ?? resvgRasterizer, assets: nodeAssets, now, plans, lru: new LRU() });
+  const app = createApp({ kv, fonts, rasterizer: opts.rasterizer ?? resvgRasterizer, assets: createNodeAssets(appRoot() + '/public'), now, plans, lru: new LRU(), trustProxy: 'xff' });
   return {
     app,
     kv,

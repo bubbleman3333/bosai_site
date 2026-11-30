@@ -24,6 +24,7 @@ export function createApp(deps: AppDeps) {
     plans: deps.plans ?? DEFAULT_PLANS,
     lru: deps.lru ?? new LRU(),
     assets: deps.assets,
+    trustProxy: deps.trustProxy ?? 'none',
     inflight: new Map(),
   };
 
