@@ -1,68 +1,155 @@
 {
-  "_meta": {
+  "meta": {
     "lang": "zh-Hant",
-    "source": false,
-    "reviewStatus": "needs_native_review",
-    "reviewNote": "要ネイティブ確認：機械翻訳ではなく手作業の定型文だが、ネイティブ話者による確認前",
-    "reviewedKeys": []
-  },
-  "categories": {
-    "common": "通用",
-    "restaurant": "餐廳",
-    "lodging": "住宿",
-    "retail": "零售店"
+    "name": "繁體中文",
+    "reviewed": false
   },
   "signs": {
-    "no_photo": "禁止拍照",
-    "no_smoking": "禁止吸菸",
-    "smoking_area": "請在指定區域吸菸",
-    "cash_only": "僅限現金付款",
-    "cards_accepted": "可使用信用卡",
-    "cashless_only": "僅限無現金支付（不收現金）",
-    "tax_included": "標價均已含稅",
-    "staff_only": "非工作人員禁止進入",
-    "restroom": "洗手間",
-    "restroom_customers_only": "洗手間僅供顧客使用",
-    "no_outside_food": "請勿攜帶外食及飲料",
-    "quiet_please": "請保持安靜",
-    "free_wifi": "提供免費Wi-Fi",
-    "closed_today": "本日公休",
-    "open_hours": "營業時間：{time}",
-    "no_pets": "禁止攜帶寵物",
-    "watch_step": "小心腳下",
-    "out_of_order": "故障停用",
-    "please_wait_here": "請在此等候",
-    "shoes_off": "請脫鞋入內",
-    "last_order": "最後點餐時間：{time}",
-    "ticket_machine": "請先在售票機購買餐券",
-    "one_order_per_person": "每位客人請至少點一份餐點",
-    "seat_charge": "本店收取座位費（附小菜）",
-    "time_limit": "用餐時間限{minutes}分鐘",
-    "reservation_only": "僅限預約客人",
-    "full_house": "已客滿",
-    "wait_to_be_seated": "請稍候，服務人員將為您帶位",
-    "self_service_water": "飲用水請自助",
-    "return_tray": "請將餐具送回回收處",
-    "pay_at_register": "請至收銀台結帳",
-    "no_tipping": "無需支付小費",
-    "allergy_ask_staff": "如有食物過敏，請告知工作人員",
-    "checkin_time": "入住時間：{time}起",
-    "checkout_time": "退房時間：{time}前",
-    "bath_wash_first": "入浴前請先清洗身體",
-    "bath_no_towel": "請勿將毛巾放入浴池",
-    "bath_tattoo": "有刺青的客人請洽詢工作人員",
-    "quiet_hours": "{time}以後請保持安靜",
-    "slippers": "請在此換穿拖鞋",
-    "sort_garbage": "請分類丟棄垃圾",
-    "tax_free": "可辦理免稅（請出示護照）",
-    "no_touch": "請勿觸摸商品",
-    "one_per_customer": "每人限購一件",
-    "no_returns": "恕不退換",
-    "bag_charge": "購物袋需付費",
-    "no_eating_in_store": "店內禁止飲食"
+    "no-shoes": {
+      "title": "請脫鞋",
+      "body": "請在此處脫鞋後進入。"
+    },
+    "use-slippers": {
+      "title": "請換穿拖鞋"
+    },
+    "no-smoking": {
+      "title": "店內禁止吸菸"
+    },
+    "smoking-area": {
+      "title": "吸菸區在這邊"
+    },
+    "no-photo": {
+      "title": "禁止拍照"
+    },
+    "no-video": {
+      "title": "請勿錄影或進行直播"
+    },
+    "no-outside-food": {
+      "title": "請勿攜帶外食及飲料"
+    },
+    "no-pets": {
+      "title": "請勿攜帶寵物入內"
+    },
+    "cash-only": {
+      "title": "僅收現金"
+    },
+    "cards-ok": {
+      "title": "可刷卡"
+    },
+    "emoney-ok": {
+      "title": "可使用電子票證及QR碼支付"
+    },
+    "pay-at-register": {
+      "title": "請至櫃檯結帳"
+    },
+    "pay-at-table": {
+      "title": "請在座位上結帳"
+    },
+    "no-tipping": {
+      "title": "無需支付小費"
+    },
+    "tax-free-no": {
+      "title": "本店不提供免稅服務"
+    },
+    "table-charge": {
+      "title": "每位酌收座位費（小菜費）{amount}日圓",
+      "body": "入座後會自動送上一道小菜。"
+    },
+    "last-order": {
+      "title": "最後點餐時間：{time}"
+    },
+    "open-hours": {
+      "title": "營業時間 {open}–{close}"
+    },
+    "closed-today": {
+      "title": "本日公休"
+    },
+    "preparing": {
+      "title": "準備中"
+    },
+    "full": {
+      "title": "目前客滿"
+    },
+    "reservation-only": {
+      "title": "僅限預約"
+    },
+    "one-order-each": {
+      "title": "每位請至少點一份餐點"
+    },
+    "ticket-first": {
+      "title": "請先購買餐券"
+    },
+    "queue-here": {
+      "title": "請在此排隊等候"
+    },
+    "write-name": {
+      "title": "請寫下姓名後稍候"
+    },
+    "time-limit": {
+      "title": "用餐時間限{minutes}分鐘"
+    },
+    "self-water": {
+      "title": "飲用水請自取"
+    },
+    "toilet": {
+      "title": "洗手間"
+    },
+    "flush-paper": {
+      "title": "衛生紙請直接丟入馬桶沖掉",
+      "body": "請勿丟進垃圾桶。"
+    },
+    "flush-paper-only": {
+      "title": "除衛生紙外請勿沖入任何物品"
+    },
+    "staff-only": {
+      "title": "非工作人員請勿進入"
+    },
+    "wifi": {
+      "title": "免費Wi-Fi 網路名稱：{ssid} 密碼：{password}"
+    },
+    "mind-step": {
+      "title": "小心階梯"
+    },
+    "mind-head": {
+      "title": "小心碰頭"
+    },
+    "check-in-out": {
+      "title": "入住 {in}／退房 {out}"
+    },
+    "quiet-hours": {
+      "title": "{time}以後請保持安靜"
+    },
+    "wash-before-bath": {
+      "title": "入浴前請先清洗身體"
+    },
+    "no-towel-in-bath": {
+      "title": "請勿將毛巾放入浴池"
+    },
+    "no-tattoo": {
+      "title": "有刺青的客人恕不接待入浴"
+    },
+    "sort-trash": {
+      "title": "垃圾請分類丟棄"
+    },
+    "no-open-before-pay": {
+      "title": "結帳前請勿拆開商品"
+    },
+    "ask-fitting": {
+      "title": "試穿時請告知店員"
+    },
+    "no-returns": {
+      "title": "恕不退換"
+    },
+    "do-not-touch": {
+      "title": "請勿觸摸商品"
+    },
+    "no-bargaining": {
+      "title": "恕不議價"
+    }
   },
   "allergens": {
     "shrimp": "蝦",
+    "cashew": "腰果",
     "crab": "蟹",
     "walnut": "核桃",
     "wheat": "小麥",
@@ -73,9 +160,8 @@
     "almond": "杏仁果",
     "abalone": "鮑魚",
     "squid": "魷魚",
-    "salmon_roe": "鮭魚卵",
+    "salmon-roe": "鮭魚卵",
     "orange": "柳橙",
-    "cashew": "腰果",
     "kiwi": "奇異果",
     "beef": "牛肉",
     "sesame": "芝麻",
@@ -84,6 +170,7 @@
     "soybean": "大豆",
     "chicken": "雞肉",
     "banana": "香蕉",
+    "pistachio": "開心果",
     "pork": "豬肉",
     "macadamia": "夏威夷豆",
     "peach": "桃子",
@@ -91,27 +178,29 @@
     "apple": "蘋果",
     "gelatin": "明膠"
   },
-  "tags": {
+  "pictograms": {
+    "pork": "含豬肉",
+    "beef": "含牛肉",
     "alcohol": "含酒精",
-    "raw": "生食",
-    "spicy": "辣"
+    "seafood-stock": "使用魚貝類高湯",
+    "raw": "含生食",
+    "spicy": "辣",
+    "vegetarian": "未使用肉類及魚類",
+    "vegan": "未使用動物性食材"
   },
-  "ui": {
+  "viewer": {
     "menuTitle": "菜單",
     "language": "語言",
-    "allergens": "過敏原",
-    "otherInfo": "其他標示",
-    "noAllergens": "未登記過敏原",
+    "allergensLabel": "過敏原",
+    "pictogramsLabel": "食材與烹調說明",
+    "noAllergens": "店家未替此餐點標示任何列出的過敏原",
     "disclaimerTitle": "關於過敏原資訊",
-    "disclaimer": "本過敏原資訊由店家填寫，最終確認由店家負責。由於共用廚具，可能含有微量過敏原。如有嚴重過敏，請於點餐前務必詢問工作人員。",
-    "translationNote": "外語內容來自固定詞句詞典，尚未經母語人士審核。",
-    "invalidLink": "無法載入菜單。請重新掃描QR碼或詢問工作人員。",
-    "legendMandatory": "特定原材料（強制標示）",
-    "legendRecommended": "準特定原材料（建議標示）",
-    "filterTitle": "選擇要避免的食材",
-    "containsSelected": "含有所選食材",
-    "clearFilter": "清除",
-    "taxIncluded": "含稅",
-    "askStaff": "如有疑問，請詢問工作人員。"
+    "disclaimer": "過敏原資訊由店家填寫，最終確認由店家負責。如有食物過敏，請於點餐前務必告知工作人員。由於同一廚房處理其他食材，可能混入微量過敏原。",
+    "askStaff": "如有食物過敏，請於點餐前告知工作人員。",
+    "machineNote": "譯文為預先準備的固定用語，尚未經過母語人士審核。",
+    "invalidData": "此菜單連結已損毀或不完整。請詢問工作人員。",
+    "price": "價格",
+    "yen": "{price}日圓",
+    "taxIncluded": "含稅"
   }
 }

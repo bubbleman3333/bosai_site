@@ -1,68 +1,155 @@
 {
-  "_meta": {
+  "meta": {
     "lang": "ko",
-    "source": false,
-    "reviewStatus": "needs_native_review",
-    "reviewNote": "要ネイティブ確認：機械翻訳ではなく手作業の定型文だが、ネイティブ話者による確認前",
-    "reviewedKeys": []
-  },
-  "categories": {
-    "common": "공통",
-    "restaurant": "음식점",
-    "lodging": "숙박시설",
-    "retail": "소매점"
+    "name": "한국어",
+    "reviewed": false
   },
   "signs": {
-    "no_photo": "사진 촬영 금지",
-    "no_smoking": "금연",
-    "smoking_area": "흡연은 지정된 장소에서만 가능합니다",
-    "cash_only": "현금만 가능",
-    "cards_accepted": "신용카드 사용 가능",
-    "cashless_only": "캐시리스 결제만 가능 (현금 불가)",
-    "tax_included": "표시 가격은 세금 포함입니다",
-    "staff_only": "관계자 외 출입 금지",
-    "restroom": "화장실",
-    "restroom_customers_only": "화장실은 고객 전용입니다",
-    "no_outside_food": "외부 음식물 반입 금지",
-    "quiet_please": "조용히 해 주십시오",
-    "free_wifi": "무료 Wi-Fi 이용 가능",
-    "closed_today": "오늘 휴무",
-    "open_hours": "영업시간 {time}",
-    "no_pets": "반려동물 동반 불가",
-    "watch_step": "발밑을 조심하십시오",
-    "out_of_order": "고장",
-    "please_wait_here": "여기에서 기다려 주십시오",
-    "shoes_off": "신발을 벗고 들어와 주십시오",
-    "last_order": "라스트 오더 {time}",
-    "ticket_machine": "먼저 발권기에서 식권을 구입해 주십시오",
-    "one_order_per_person": "1인 1메뉴 이상 주문 부탁드립니다",
-    "seat_charge": "자릿세(기본 안주 포함)가 부과됩니다",
-    "time_limit": "이용 시간은 {minutes}분입니다",
-    "reservation_only": "예약 손님 전용",
-    "full_house": "만석입니다",
-    "wait_to_be_seated": "직원이 자리를 안내해 드립니다",
-    "self_service_water": "물은 셀프서비스입니다",
-    "return_tray": "식기는 반납구에 놓아 주십시오",
-    "pay_at_register": "계산은 카운터에서 해 주십시오",
-    "no_tipping": "팁은 필요 없습니다",
-    "allergy_ask_staff": "음식 알레르기가 있으신 분은 직원에게 말씀해 주십시오",
-    "checkin_time": "체크인은 {time}부터입니다",
-    "checkout_time": "체크아웃은 {time}까지입니다",
-    "bath_wash_first": "탕에 들어가기 전에 몸을 씻어 주십시오",
-    "bath_no_towel": "수건을 탕에 넣지 마십시오",
-    "bath_tattoo": "문신이 있으신 분은 직원과 상담해 주십시오",
-    "quiet_hours": "{time} 이후에는 조용히 해 주십시오",
-    "slippers": "여기에서 슬리퍼로 갈아 신어 주십시오",
-    "sort_garbage": "쓰레기는 분리해서 버려 주십시오",
-    "tax_free": "면세 가능 (여권을 제시해 주십시오)",
-    "no_touch": "상품을 만지지 마십시오",
-    "one_per_customer": "1인 1개 한정",
-    "no_returns": "반품·교환 불가",
-    "bag_charge": "비닐봉투는 유료입니다",
-    "no_eating_in_store": "매장 내 취식 금지"
+    "no-shoes": {
+      "title": "신발을 벗어 주세요",
+      "body": "여기부터는 신발을 벗고 들어가 주세요."
+    },
+    "use-slippers": {
+      "title": "슬리퍼로 갈아 신어 주세요"
+    },
+    "no-smoking": {
+      "title": "실내 금연"
+    },
+    "smoking-area": {
+      "title": "흡연 구역은 이쪽입니다"
+    },
+    "no-photo": {
+      "title": "사진 촬영 금지"
+    },
+    "no-video": {
+      "title": "동영상 촬영 및 라이브 방송은 삼가 주세요"
+    },
+    "no-outside-food": {
+      "title": "외부 음식물 반입은 삼가 주세요"
+    },
+    "no-pets": {
+      "title": "반려동물 동반은 삼가 주세요"
+    },
+    "cash-only": {
+      "title": "현금 결제만 가능합니다"
+    },
+    "cards-ok": {
+      "title": "신용카드 결제 가능합니다"
+    },
+    "emoney-ok": {
+      "title": "전자화폐·QR코드 결제 가능합니다"
+    },
+    "pay-at-register": {
+      "title": "계산은 카운터에서 해 주세요"
+    },
+    "pay-at-table": {
+      "title": "계산은 테이블에서 해 주세요"
+    },
+    "no-tipping": {
+      "title": "팁은 필요 없습니다"
+    },
+    "tax-free-no": {
+      "title": "면세 판매는 하지 않습니다"
+    },
+    "table-charge": {
+      "title": "1인당 자릿세(기본 안주) {amount}엔이 부과됩니다",
+      "body": "자리에 앉으시면 기본 안주(오토시)가 자동으로 제공됩니다."
+    },
+    "last-order": {
+      "title": "라스트 오더는 {time}입니다"
+    },
+    "open-hours": {
+      "title": "영업시간 {open}~{close}"
+    },
+    "closed-today": {
+      "title": "오늘은 휴무입니다"
+    },
+    "preparing": {
+      "title": "준비 중입니다"
+    },
+    "full": {
+      "title": "지금은 만석입니다"
+    },
+    "reservation-only": {
+      "title": "예약제로만 운영합니다"
+    },
+    "one-order-each": {
+      "title": "1인 1메뉴 이상 주문해 주세요"
+    },
+    "ticket-first": {
+      "title": "먼저 식권을 구입해 주세요"
+    },
+    "queue-here": {
+      "title": "여기에 줄을 서서 기다려 주세요"
+    },
+    "write-name": {
+      "title": "이름을 적고 기다려 주세요"
+    },
+    "time-limit": {
+      "title": "좌석 이용은 {minutes}분까지입니다"
+    },
+    "self-water": {
+      "title": "물은 셀프서비스입니다"
+    },
+    "toilet": {
+      "title": "화장실"
+    },
+    "flush-paper": {
+      "title": "화장지는 변기에 버려 주세요",
+      "body": "휴지통에 버리지 마세요."
+    },
+    "flush-paper-only": {
+      "title": "화장지 외에는 변기에 버리지 마세요"
+    },
+    "staff-only": {
+      "title": "관계자 외 출입 금지"
+    },
+    "wifi": {
+      "title": "무료 Wi-Fi 네트워크 이름: {ssid} 비밀번호: {password}"
+    },
+    "mind-step": {
+      "title": "단차에 주의하세요"
+    },
+    "mind-head": {
+      "title": "머리 조심하세요"
+    },
+    "check-in-out": {
+      "title": "체크인 {in} / 체크아웃 {out}"
+    },
+    "quiet-hours": {
+      "title": "{time} 이후에는 조용히 해 주세요"
+    },
+    "wash-before-bath": {
+      "title": "탕에 들어가기 전에 몸을 씻어 주세요"
+    },
+    "no-towel-in-bath": {
+      "title": "수건을 탕에 넣지 마세요"
+    },
+    "no-tattoo": {
+      "title": "문신이 있는 분은 입욕을 삼가 주세요"
+    },
+    "sort-trash": {
+      "title": "쓰레기는 분리해서 버려 주세요"
+    },
+    "no-open-before-pay": {
+      "title": "계산 전에 상품을 개봉하지 마세요"
+    },
+    "ask-fitting": {
+      "title": "입어 보실 때는 직원에게 말씀해 주세요"
+    },
+    "no-returns": {
+      "title": "반품·교환은 불가합니다"
+    },
+    "do-not-touch": {
+      "title": "상품을 만지지 마세요"
+    },
+    "no-bargaining": {
+      "title": "가격 흥정은 받지 않습니다"
+    }
   },
   "allergens": {
     "shrimp": "새우",
+    "cashew": "캐슈너트",
     "crab": "게",
     "walnut": "호두",
     "wheat": "밀",
@@ -73,9 +160,8 @@
     "almond": "아몬드",
     "abalone": "전복",
     "squid": "오징어",
-    "salmon_roe": "연어알",
+    "salmon-roe": "연어알",
     "orange": "오렌지",
-    "cashew": "캐슈너트",
     "kiwi": "키위",
     "beef": "소고기",
     "sesame": "참깨",
@@ -84,6 +170,7 @@
     "soybean": "대두",
     "chicken": "닭고기",
     "banana": "바나나",
+    "pistachio": "피스타치오",
     "pork": "돼지고기",
     "macadamia": "마카다미아",
     "peach": "복숭아",
@@ -91,27 +178,29 @@
     "apple": "사과",
     "gelatin": "젤라틴"
   },
-  "tags": {
+  "pictograms": {
+    "pork": "돼지고기 사용",
+    "beef": "소고기 사용",
     "alcohol": "알코올 사용",
-    "raw": "날음식",
-    "spicy": "매운 음식"
+    "seafood-stock": "해산물 육수 사용",
+    "raw": "날것 포함",
+    "spicy": "매움",
+    "vegetarian": "고기·생선을 사용하지 않았습니다",
+    "vegan": "동물성 식재료를 사용하지 않았습니다"
   },
-  "ui": {
+  "viewer": {
     "menuTitle": "메뉴",
     "language": "언어",
-    "allergens": "알레르기 유발 물질",
-    "otherInfo": "기타 표시",
-    "noAllergens": "등록된 알레르기 유발 물질 없음",
-    "disclaimerTitle": "알레르기 정보에 관한 안내",
-    "disclaimer": "이 알레르기 정보는 매장에서 입력한 것이며, 최종 확인은 매장의 책임입니다. 조리 기구를 함께 사용하므로 미량이 섞일 수 있습니다. 심한 알레르기가 있으신 분은 주문 전에 반드시 직원에게 문의해 주십시오.",
-    "translationNote": "외국어 표시는 정형문 사전에 따른 것으로, 아직 원어민 검수를 거치지 않았습니다.",
-    "invalidLink": "메뉴를 불러올 수 없습니다. QR 코드를 다시 스캔하거나 직원에게 문의해 주십시오.",
-    "legendMandatory": "특정 원재료(표시 의무)",
-    "legendRecommended": "특정 원재료에 준하는 것(표시 권장)",
-    "filterTitle": "피하고 싶은 식재료 선택",
-    "containsSelected": "선택한 식재료 포함",
-    "clearFilter": "선택 해제",
-    "taxIncluded": "세금 포함",
-    "askStaff": "궁금한 점은 직원에게 문의해 주십시오."
+    "allergensLabel": "알레르기 유발 물질",
+    "pictogramsLabel": "식재료·조리 표시",
+    "noAllergens": "매장에서 이 메뉴에 표시한 알레르기 유발 물질이 없습니다",
+    "disclaimerTitle": "알레르기 정보 안내",
+    "disclaimer": "알레르기 정보는 매장에서 입력한 것이며, 최종 확인은 매장의 책임입니다. 음식 알레르기가 있으신 분은 주문 전에 반드시 직원에게 알려 주세요. 같은 주방에서 다른 식재료를 다루므로 미량이 섞일 수 있습니다.",
+    "askStaff": "음식 알레르기가 있으시면 주문 전에 직원에게 알려 주세요.",
+    "machineNote": "번역은 미리 준비한 정형문이며, 아직 원어민 검수를 거치지 않았습니다.",
+    "invalidData": "이 메뉴 링크가 손상되었거나 불완전합니다. 직원에게 문의해 주세요.",
+    "price": "가격",
+    "yen": "{price}엔",
+    "taxIncluded": "세금 포함"
   }
 }

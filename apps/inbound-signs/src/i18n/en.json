@@ -1,81 +1,167 @@
 {
-  "_meta": {
+  "meta": {
     "lang": "en",
-    "source": false,
-    "reviewStatus": "needs_native_review",
-    "reviewNote": "要ネイティブ確認：機械翻訳ではなく手作業の定型文だが、ネイティブ話者による確認前",
-    "reviewedKeys": []
-  },
-  "categories": {
-    "common": "General",
-    "restaurant": "Restaurant",
-    "lodging": "Accommodation",
-    "retail": "Shop"
+    "name": "English",
+    "reviewed": false
   },
   "signs": {
-    "no_photo": "No Photography",
-    "no_smoking": "No Smoking",
-    "smoking_area": "Smoking is permitted in designated areas only",
-    "cash_only": "Cash Only",
-    "cards_accepted": "Credit Cards Accepted",
-    "cashless_only": "Cashless Payment Only (No Cash)",
-    "tax_included": "All prices include tax",
-    "staff_only": "Staff Only",
-    "restroom": "Restroom",
-    "restroom_customers_only": "Restroom for customers only",
-    "no_outside_food": "No outside food or drinks",
-    "quiet_please": "Please keep quiet",
-    "free_wifi": "Free Wi-Fi available",
-    "closed_today": "Closed Today",
-    "open_hours": "Business Hours: {time}",
-    "no_pets": "No pets allowed",
-    "watch_step": "Watch your step",
-    "out_of_order": "Out of Order",
-    "please_wait_here": "Please wait here",
-    "shoes_off": "Please remove your shoes",
-    "last_order": "Last Order: {time}",
-    "ticket_machine": "Please buy a meal ticket from the machine first",
-    "one_order_per_person": "Please order at least one item per person",
-    "seat_charge": "A table charge (with a small appetizer) applies",
-    "time_limit": "Time limit: {minutes} minutes",
-    "reservation_only": "Reservations Only",
-    "full_house": "Fully Booked",
-    "wait_to_be_seated": "Please wait to be seated",
-    "self_service_water": "Water is self-service",
-    "return_tray": "Please return your tray and dishes here",
-    "pay_at_register": "Please pay at the register",
-    "no_tipping": "No tipping necessary",
-    "allergy_ask_staff": "If you have food allergies, please tell our staff",
-    "checkin_time": "Check-in from {time}",
-    "checkout_time": "Check-out by {time}",
-    "bath_wash_first": "Please wash your body before entering the bath",
-    "bath_no_towel": "Do not put towels in the bath",
-    "bath_tattoo": "Guests with tattoos, please consult our staff",
-    "quiet_hours": "Please keep quiet after {time}",
-    "slippers": "Please change into slippers here",
-    "sort_garbage": "Please separate your garbage",
-    "tax_free": "Tax-free shopping available (passport required)",
-    "no_touch": "Please do not touch the merchandise",
-    "one_per_customer": "Limit one per customer",
-    "no_returns": "No returns or exchanges",
-    "bag_charge": "Shopping bags are not free",
-    "no_eating_in_store": "No eating or drinking in the store"
+    "no-shoes": {
+      "title": "Please remove your shoes",
+      "body": "No shoes beyond this point."
+    },
+    "use-slippers": {
+      "title": "Please change into slippers"
+    },
+    "no-smoking": {
+      "title": "No smoking inside"
+    },
+    "smoking-area": {
+      "title": "Smoking area this way"
+    },
+    "no-photo": {
+      "title": "No photography"
+    },
+    "no-video": {
+      "title": "Please do not record videos or livestream"
+    },
+    "no-outside-food": {
+      "title": "Please do not bring outside food or drinks"
+    },
+    "no-pets": {
+      "title": "No pets allowed"
+    },
+    "cash-only": {
+      "title": "Cash only"
+    },
+    "cards-ok": {
+      "title": "Credit cards accepted"
+    },
+    "emoney-ok": {
+      "title": "E-money and QR code payments accepted"
+    },
+    "pay-at-register": {
+      "title": "Please pay at the register"
+    },
+    "pay-at-table": {
+      "title": "Please pay at your table"
+    },
+    "no-tipping": {
+      "title": "No tipping necessary"
+    },
+    "tax-free-no": {
+      "title": "Tax-free shopping is not available"
+    },
+    "table-charge": {
+      "title": "Table charge: {amount} yen per person",
+      "body": "A small appetizer (otoshi) is served automatically after you are seated."
+    },
+    "last-order": {
+      "title": "Last order: {time}"
+    },
+    "open-hours": {
+      "title": "Open {open}–{close}"
+    },
+    "closed-today": {
+      "title": "Closed today"
+    },
+    "preparing": {
+      "title": "Not open yet"
+    },
+    "full": {
+      "title": "We are full at the moment"
+    },
+    "reservation-only": {
+      "title": "Reservations only"
+    },
+    "one-order-each": {
+      "title": "Please order at least one item per person"
+    },
+    "ticket-first": {
+      "title": "Please buy a meal ticket first"
+    },
+    "queue-here": {
+      "title": "Please line up here"
+    },
+    "write-name": {
+      "title": "Please write your name and wait"
+    },
+    "time-limit": {
+      "title": "Seating is limited to {minutes} minutes"
+    },
+    "self-water": {
+      "title": "Water is self-service"
+    },
+    "toilet": {
+      "title": "Restroom"
+    },
+    "flush-paper": {
+      "title": "Please flush toilet paper down the toilet",
+      "body": "Do not put it in the trash bin."
+    },
+    "flush-paper-only": {
+      "title": "Do not flush anything other than toilet paper"
+    },
+    "staff-only": {
+      "title": "Staff only"
+    },
+    "wifi": {
+      "title": "Free Wi-Fi — Network: {ssid} / Password: {password}"
+    },
+    "mind-step": {
+      "title": "Watch your step"
+    },
+    "mind-head": {
+      "title": "Watch your head"
+    },
+    "check-in-out": {
+      "title": "Check-in {in} / Check-out {out}"
+    },
+    "quiet-hours": {
+      "title": "Please keep quiet after {time}"
+    },
+    "wash-before-bath": {
+      "title": "Please wash your body before entering the bath"
+    },
+    "no-towel-in-bath": {
+      "title": "Please do not put towels in the bath"
+    },
+    "no-tattoo": {
+      "title": "Guests with tattoos may not use the bath"
+    },
+    "sort-trash": {
+      "title": "Please sort your trash"
+    },
+    "no-open-before-pay": {
+      "title": "Please do not open items before paying"
+    },
+    "ask-fitting": {
+      "title": "Please ask our staff before trying items on"
+    },
+    "no-returns": {
+      "title": "No returns or exchanges"
+    },
+    "do-not-touch": {
+      "title": "Please do not touch the items"
+    },
+    "no-bargaining": {
+      "title": "No bargaining, please"
+    }
   },
   "allergens": {
     "shrimp": "Shrimp",
+    "cashew": "Cashew nut",
     "crab": "Crab",
     "walnut": "Walnut",
     "wheat": "Wheat",
     "buckwheat": "Buckwheat (soba)",
     "egg": "Egg",
-    "milk": "Milk (dairy)",
+    "milk": "Milk",
     "peanut": "Peanut",
     "almond": "Almond",
     "abalone": "Abalone",
     "squid": "Squid",
-    "salmon_roe": "Salmon roe (ikura)",
+    "salmon-roe": "Salmon roe",
     "orange": "Orange",
-    "cashew": "Cashew nut",
     "kiwi": "Kiwi fruit",
     "beef": "Beef",
     "sesame": "Sesame",
@@ -84,6 +170,7 @@
     "soybean": "Soybean",
     "chicken": "Chicken",
     "banana": "Banana",
+    "pistachio": "Pistachio",
     "pork": "Pork",
     "macadamia": "Macadamia nut",
     "peach": "Peach",
@@ -91,27 +178,29 @@
     "apple": "Apple",
     "gelatin": "Gelatin"
   },
-  "tags": {
+  "pictograms": {
+    "pork": "Contains pork",
+    "beef": "Contains beef",
     "alcohol": "Contains alcohol",
-    "raw": "Raw food",
-    "spicy": "Spicy"
+    "seafood-stock": "Made with fish or seafood stock",
+    "raw": "Contains raw food",
+    "spicy": "Spicy",
+    "vegetarian": "No meat or fish used",
+    "vegan": "No animal products used"
   },
-  "ui": {
+  "viewer": {
     "menuTitle": "Menu",
     "language": "Language",
-    "allergens": "Allergens",
-    "otherInfo": "Other notes",
-    "noAllergens": "No allergens registered",
+    "allergensLabel": "Allergens",
+    "pictogramsLabel": "Ingredients & preparation",
+    "noAllergens": "The restaurant has not marked any listed allergens for this dish",
     "disclaimerTitle": "About allergen information",
-    "disclaimer": "This allergen information was entered by the restaurant, which is responsible for its final verification. Trace amounts may be present because kitchen equipment is shared. If you have a severe allergy, please ask our staff before ordering.",
-    "translationNote": "Translations come from a fixed phrase dictionary and have not yet been checked by native speakers.",
-    "invalidLink": "We couldn't load this menu. Please scan the QR code again or ask our staff.",
-    "legendMandatory": "Mandatory allergens in Japan",
-    "legendRecommended": "Recommended allergens in Japan",
-    "filterTitle": "Select ingredients to avoid",
-    "containsSelected": "Contains selected ingredients",
-    "clearFilter": "Clear",
-    "taxIncluded": "tax incl.",
-    "askStaff": "Please ask our staff if you have any questions."
+    "disclaimer": "Allergen information is entered by the restaurant, which is responsible for its final verification. If you have a food allergy, please tell our staff before ordering. Other ingredients are handled in the same kitchen, so trace amounts may be present.",
+    "askStaff": "If you have a food allergy, please tell our staff before ordering.",
+    "machineNote": "Translations are prepared fixed phrases and have not yet been reviewed by native speakers.",
+    "invalidData": "This menu link is broken or incomplete. Please ask our staff.",
+    "price": "Price",
+    "yen": "¥{price}",
+    "taxIncluded": "tax incl."
   }
 }
