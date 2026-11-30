@@ -66,8 +66,8 @@ export const DEFAULT_PLANS: Plans = {
 export const FEATURES: Record<FeatureKey, { label: string; implemented: boolean }> = {
   scale2: { label: '2 倍解像度（scale=2）', implemented: true },
   images: { label: 'ロゴ・背景画像の URL 指定', implemented: false },
-  signedUrls: { label: '署名付き URL', implemented: false },
-  signedOnly: { label: '署名の必須化・許可ドメイン制限', implemented: false },
+  signedUrls: { label: '署名付き URL', implemented: true },
+  signedOnly: { label: '署名の必須化・許可ドメイン制限', implemented: true },
   customTemplates: { label: 'カスタムテンプレ（JSON 定義）', implemented: false },
 };
 
@@ -114,6 +114,14 @@ export interface KeyRecord {
   id: string;
   plan: PlanId;
   active: boolean;
+  /** 署名用の秘密値（og_sec_ + 32 桁）。発行時のみ利用者に表示 */
+  secret?: string;
+  /** true なら sig の無いリクエストを 401 にする（Pro 以上） */
+  requireSignature?: boolean;
+  /** Referer / Origin のホスト名がこの一覧に無ければ 403（空なら制限なし。Pro 以上）。`*.example.com` 可 */
+  allowedOrigins?: string[];
+  email?: string;
+  createdAt?: string;
 }
 
 export const KEY_RE = /^og_live_[A-Za-z0-9_]{16,40}$/;

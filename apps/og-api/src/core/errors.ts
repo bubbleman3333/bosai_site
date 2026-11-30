@@ -4,6 +4,10 @@ export type ErrorCode =
   | 'invalid_param'
   | 'unknown_template'
   | 'invalid_key'
+  | 'invalid_signature'
+  | 'signature_required'
+  | 'expired'
+  | 'origin_not_allowed'
   | 'plan_required'
   | 'not_found'
   | 'uri_too_long'
@@ -18,6 +22,10 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   invalid_param: 400,
   unknown_template: 400,
   invalid_key: 401,
+  invalid_signature: 400,
+  signature_required: 401,
+  expired: 403,
+  origin_not_allowed: 403,
   plan_required: 403,
   not_found: 404,
   uri_too_long: 414,

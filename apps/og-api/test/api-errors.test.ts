@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_STATUS, type ErrorCode } from '../src/core/errors';
-import { FREE_KEY, makeApp, q } from './helpers';
+import { signParams } from '../src/core/sign';
+import { FREE_KEY, PRO_KEY, makeApp, q } from './helpers';
+
+const FREE_SECRET = 'og_sec_freedemo000000000000000000000000';
 
 type Case = {
   name: string;
@@ -9,9 +12,16 @@ type Case = {
   url: string;
   init?: RequestInit;
   app?: Parameters<typeof makeApp>[0];
+  /** KV を事前に書き換える */
+  setup?: (kv: import('../src/core/store/kv').KVStore) => Promise<void>;
   /** 事前に送るリクエスト（上限を使い切るなど） */
   before?: string[];
   headers?: Record<string, RegExp>;
+};
+
+const PRO_LOCKED = async (kv: import('../src/core/store/kv').KVStore) => {
+  const raw = JSON.parse((await kv.get(`key:${PRO_KEY}`))!);
+  await kv.put(`key:${PRO_KEY}`, JSON.stringify({ ...raw, requireSignature: true, allowedOrigins: ['example.com'] }));
 };
 
 const CASES: Case[] = [
@@ -36,8 +46,28 @@ const CASES: Case[] = [
   { name: '未知のテンプレ', code: 'unknown_template', param: 'template', url: `/api/og?${q({ title: 'a', template: 'nope' })}` },
   { name: '存在しないキー', code: 'invalid_key', param: 'key', url: `/api/og?${q({ title: 'a', key: 'og_live_nope00000000000000000' })}` },
   { name: '存在しない Bearer', code: 'invalid_key', param: 'key', url: `/api/og?${q({ title: 'a' })}`, init: { headers: { Authorization: 'Bearer og_live_x' } } },
+  { name: 'sig 不一致', code: 'invalid_signature', param: 'sig', url: `/api/og?${q({ title: 'a', key: FREE_KEY, sig: 'x'.repeat(32) })}` },
+  { name: 'exp 形式不正', code: 'invalid_signature', param: 'exp', url: `/api/og?${q({ title: 'a', key: FREE_KEY, exp: 'x', sig: 'x'.repeat(32) })}` },
   { name: '/api/usage にキー無し', code: 'invalid_key', param: 'key', url: '/api/usage' },
   { name: 'free で scale=2', code: 'plan_required', param: 'scale', url: `/api/og?${q({ title: 'a', scale: '2', key: FREE_KEY })}` },
+  { name: '署名必須キーで sig 無し', code: 'signature_required', param: 'sig', url: `/api/og?${q({ title: 'a', key: PRO_KEY })}`, setup: PRO_LOCKED },
+  {
+    name: '期限切れ',
+    code: 'expired',
+    param: 'exp',
+    url: '',
+    setup: async () => {},
+  },
+  {
+    name: '許可ドメイン外',
+    code: 'origin_not_allowed',
+    url: `/api/og?${q({ title: 'a', key: PRO_KEY })}`,
+    setup: async (kv) => {
+      const raw = JSON.parse((await kv.get(`key:${PRO_KEY}`))!);
+      await kv.put(`key:${PRO_KEY}`, JSON.stringify({ ...raw, allowedOrigins: ['example.com'] }));
+    },
+    init: { headers: { Referer: 'https://evil.test/' } },
+  },
   { name: '未定義パス', code: 'not_found', url: '/api/nope' },
   { name: '未定義パス（ルート外）', code: 'not_found', url: '/nope.html' },
   { name: 'POST /api/og', code: 'method_not_allowed', url: '/api/og', init: { method: 'POST' } },
@@ -78,9 +108,11 @@ const CASES: Case[] = [
 describe('エラー系（表駆動）', () => {
   for (const c of CASES) {
     it(`${c.code}: ${c.name}`, async () => {
-      const { get } = await makeApp(c.app);
+      const { get, kv } = await makeApp(c.app);
+      await c.setup?.(kv);
       for (const b of c.before ?? []) expect((await get(b)).status).toBe(200);
-      const res = await get(c.url, c.init);
+      const url = c.code === 'expired' ? `/api/og?${await signParams(FREE_SECRET, { key: FREE_KEY, title: 'a', exp: '1000' })}` : c.url;
+      const res = await get(url, c.init);
       expect(res.status).toBe(ERROR_STATUS[c.code]);
       expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
       expect(res.headers.get('cache-control')).toBe('no-store');

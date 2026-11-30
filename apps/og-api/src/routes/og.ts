@@ -6,12 +6,21 @@ import { layout, renderPng, type RenderResult } from '../core/render';
 import { getTemplate, templateIds } from '../core/templates';
 import { auth } from '../middleware/auth';
 import { consume, quotaFor, rateHeaders, rateLimit } from '../middleware/limits';
+import { checkSignature } from '../middleware/signature';
 import type { AppEnv } from '../types';
 
 export const LONG_CACHE = 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800';
 export const DEMO_CACHE = 'public, max-age=3600';
 
 export const og = new Hono<AppEnv>();
+
+/** exp 付きは残り秒数より長くキャッシュさせない */
+export function cacheControl(watermark: boolean, exp: number | null, nowMs: number): string {
+  if (exp === null) return watermark ? DEMO_CACHE : LONG_CACHE;
+  const left = Math.max(0, Math.floor(exp - nowMs / 1000));
+  const max = Math.min(watermark ? 3600 : 86400, left);
+  return `public, max-age=${max}, s-maxage=${max}`;
+}
 
 /** 組版結果をヘッダで返す（X-OG-Lines: 行数、X-OG-Layout: 行の配列を JSON にして % エンコード） */
 function layoutHeaders(lines: string[]): Record<string, string> {
@@ -23,8 +32,9 @@ og.get('/api/og', auth(), async (c) => {
   const plan = c.get('plan');
   const keyId = c.get('keyId');
   const ip = c.get('ip');
-  // 分間レートは「新規レンダリング」と debug に掛ける（キャッシュヒット・304 は安価なので対象外）
-  const limitRate = () => rateLimit(c, keyId ?? `ip:${ip}`, plan.perMinute);
+  const sig = await checkSignature(c);
+  // 分間レートは「新規レンダリング」と debug に掛ける（キャッシュヒット・304 は安価なので対象外）。署名済みは 2 倍
+  const limitRate = () => rateLimit(c, keyId ?? `ip:${ip}`, plan.perMinute * (sig.signed ? 2 : 1));
 
   checkRawQuery(c.req.url);
   const p = parseParams(c.req.query(), templateIds());
@@ -57,7 +67,7 @@ og.get('/api/og', auth(), async (c) => {
   let quota = await quotaFor(c, plan, keyId, ip);
   const base: Record<string, string> = {
     ETag: etag,
-    'Cache-Control': plan.watermark ? DEMO_CACHE : LONG_CACHE,
+    'Cache-Control': cacheControl(plan.watermark, sig.exp, deps.now()),
   };
 
   const inm = c.req.header('if-none-match');

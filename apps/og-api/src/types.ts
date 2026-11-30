@@ -2,7 +2,7 @@ import type { FontRegistry } from './core/fonts';
 import type { Rasterizer } from './core/rasterizer';
 import type { KVStore } from './core/store/kv';
 import type { LRU } from './core/store/lru';
-import type { Plan, Plans } from './core/store/plans';
+import type { KeyRecord, Plan, Plans } from './core/store/plans';
 import type { TrustProxy } from './config';
 
 /** 静的ファイルの読み込み（Node では public/ と fontsource、Workers では Assets/R2 に差し替え） */
@@ -31,6 +31,7 @@ export type AppEnv = {
     deps: ResolvedDeps;
     plan: Plan;
     keyId: string | null;
+    keyRecord: KeyRecord | null;
     ip: string;
   };
 };

@@ -30,6 +30,7 @@
     <nav aria-label="目次">
       <a href="#quickstart">クイックスタート</a>
       <a href="#keys">API キー</a>
+      <a href="#signing">署名付き URL</a>
       <a href="#plans">プラン</a>
       <a href="#params">パラメータ</a>
       <a href="#templates">テンプレート</a>
@@ -82,7 +83,47 @@ curl -G -o og.png 'http://localhost:8787/api/og' \
           <tr><td>Pro</td><td><code>og_live_pro_demo0000000000000</code></td></tr>
         </tbody>
       </table></div>
-      <p>使用量は <code>GET /api/usage?key=...</code> で確認できます。各プランの上限と機能は<a href="#plans">プラン</a>を参照してください。</p>
+      <p>使用量は <code>GET /api/usage?key=...</code> で確認できます。各プランの上限と機能は<a href="#signing">署名付き URL</a>
+      <a href="#plans">プラン</a>を参照してください。</p>
+
+      <h2 id="signing">署名付き URL</h2>
+      <p>OGP の URL は公開されるため、キーも第三者に見えます。署名付き URL にすると、文言を書き換えた URL は <code>400 invalid_signature</code> になり、他人に枚数を消費されません。Free 以上で使えます。Pro 以上では、キーごとに「署名を必須にする」「許可ドメイン（Referer / Origin）を限定する」設定ができます。</p>
+      <ol>
+        <li>キーと一緒に発行される <code>secret</code>（<code>og_sec_</code> で始まる 39 文字）を、サーバ側だけに保存します（HTML やブラウザに出さない）。</li>
+        <li><code>sig</code> 以外の全パラメータ（<code>key</code>・<code>exp</code> を含む）を<strong>名前順</strong>に並べ、<code>encodeURIComponent(名前)=encodeURIComponent(値)</code> を <code>&amp;</code> でつなぎます（これが署名対象の「正規形」）。</li>
+        <li><code>sig</code> = HMAC-SHA256(secret, 正規形) を base64url にした<strong>先頭 32 文字</strong>。</li>
+        <li><code>正規形 + "&amp;sig=" + sig</code> をクエリにします。<code>exp</code>（UNIX 秒）を付けると、その時刻を過ぎた URL は <code>403 expired</code> になります。</li>
+      </ol>
+      <h3>Node.js</h3>
+      <pre><code>import { createHmac } from 'node:crypto';
+
+export function signOgUrl(base, params, secret) {
+  const canonical = Object.keys(params).filter((k) =&gt; k !== 'sig').sort()
+    .map((k) =&gt; `${encodeURIComponent(k)}=${encodeURIComponent(String(params[k]))}`).join('&amp;');
+  const sig = createHmac('sha256', secret).update(canonical).digest('base64url').slice(0, 32);
+  return `${base}/api/og?${canonical}&amp;sig=${sig}`;
+}</code></pre>
+      <h3>PHP（WordPress など）</h3>
+      <pre><code>function kumihan_og_sign(string $secret, array $params): string {
+    unset($params['sig']);
+    ksort($params, SORT_STRING);
+    $enc = fn($s) =&gt; strtr(rawurlencode($s), ['%21'=&gt;'!', '%27'=&gt;"'", '%28'=&gt;'(', '%29'=&gt;')', '%2A'=&gt;'*']);
+    $parts = [];
+    foreach ($params as $k =&gt; $v) $parts[] = $enc((string) $k) . '=' . $enc((string) $v);
+    $c = implode('&amp;', $parts);
+    $sig = substr(rtrim(strtr(base64_encode(hash_hmac('sha256', $c, $secret, true)), '+/', '-_'), '='), 0, 32);
+    return $c . '&amp;sig=' . $sig;
+}</code></pre>
+      <h3>テストベクタ</h3>
+      <p>実装が正しいかは次の値で確認できます（リポジトリの <code>examples/sign.mjs</code>・<code>examples/sign.php</code> も同じ結果になることをテストしています）。</p>
+      <pre><code>secret    = og_sec_0123456789abcdefABCDEF0123456789
+params    = key=og_live_example000000000000, title=月収10万円を目指す！ (2026年版), template=blog, exp=1893456000
+canonical = exp=1893456000&amp;key=og_live_example000000000000&amp;template=blog&amp;title=%E6%9C%88%E5%8F%8E10%E4%B8%87%E5%86%86%E3%82%92%E7%9B%AE%E6%8C%87%E3%81%99%EF%BC%81%20(2026%E5%B9%B4%E7%89%88)
+sig       = gx2K4x1jZP5ACQKwpXPT2zof1FttdAhq</code></pre>
+      <ul>
+        <li>署名済みのリクエストは分間レートが 2 倍になります。</li>
+        <li>開発用のシードキーの secret: Free <code>og_sec_freedemo000000000000000000000000</code> / Hobby <code>og_sec_hobbydemo00000000000000000000000</code> / Pro <code>og_sec_prodemo0000000000000000000000000</code>。</li>
+      </ul>
 
       <h2 id="plans">プラン</h2>
       <p>この表は <code>GET /api/plans</code> から描画しています。「近日」は未実装の機能です。</p>
@@ -128,7 +169,12 @@ curl -G -o og.png 'http://localhost:8787/api/og' \
           <tr><td>400</td><td><code>param_too_long</code></td><td>文字数の上限を超えた（<code>param</code> に名前）</td></tr>
           <tr><td>400</td><td><code>invalid_param</code></td><td>色・選択肢・size などの形式が不正</td></tr>
           <tr><td>400</td><td><code>unknown_template</code></td><td>template が未定義（<code>message</code> に候補一覧）</td></tr>
+          <tr><td>400</td><td><code>invalid_signature</code></td><td><code>sig</code> 不一致・<code>exp</code> 形式不正・key 無しの sig</td></tr>
           <tr><td>401</td><td><code>invalid_key</code></td><td>キーが存在しない／無効</td></tr>
+          <tr><td>401</td><td><code>signature_required</code></td><td>署名必須のキーで <code>sig</code> 無し</td></tr>
+          <tr><td>403</td><td><code>expired</code></td><td><code>exp</code> を過ぎた</td></tr>
+          <tr><td>403</td><td><code>origin_not_allowed</code></td><td>許可ドメイン外の Referer / Origin</td></tr>
+          <tr><td>414</td><td><code>uri_too_long</code></td><td>クエリが 8KB を超えた</td></tr>
           <tr><td>403</td><td><code>plan_required</code></td><td>そのプランで使えない機能（<code>scale=2</code> など）</td></tr>
           <tr><td>404</td><td><code>not_found</code></td><td>未定義のパス</td></tr>
           <tr><td>405</td><td><code>method_not_allowed</code></td><td><code>/api/og</code> への POST など</td></tr>
@@ -172,7 +218,7 @@ X-RateLimit-Reset: 1796083200 # リセット時刻（epoch 秒）</code></pre>
       <ul>
         <li><strong>絵文字</strong>は現在グリフを同梱していないため取り除いて描画します（豆腐は出しません）。フォントに無い文字（「髙」などの一部の異体字）も同様です。</li>
         <li>ロゴ・アバターなどの<strong>外部画像</strong>は未対応です。</li>
-        <li>OGP の URL は公開されるため、<strong>キーも公開情報</strong>になります。現在は公開キーとして扱い、分間レートで保護しています。Pro 以上で署名付き URL を提供予定です。</li>
+        <li>OGP の URL は公開されるため、<strong>キーも公開情報</strong>になります。<a href="#signing">署名付き URL</a>（Free 以上）を使うと、文言を書き換えた URL は拒否されます。Pro 以上では署名の必須化と許可ドメインの設定もできます。</li>
         <li>フォント: Noto Sans JP / Noto Serif JP / M PLUS Rounded 1c / JetBrains Mono（いずれも SIL Open Font License 1.1）。</li>
       </ul>
     </article>

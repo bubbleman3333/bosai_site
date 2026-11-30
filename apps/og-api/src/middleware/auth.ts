@@ -42,10 +42,12 @@ export const auth = (): MiddlewareHandler<AppEnv> => async (c, next) => {
   if (!key) {
     c.set('plan', deps.plans.demo);
     c.set('keyId', null);
+    c.set('keyRecord', null);
   } else {
     const rec = await lookupKey(c, key);
     c.set('plan', deps.plans[rec.plan]);
     c.set('keyId', rec.id);
+    c.set('keyRecord', rec);
   }
   await next();
 };

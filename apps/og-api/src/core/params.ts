@@ -51,6 +51,8 @@ export const PARAM_SPEC = [
   { name: 'scale', required: false, default: '1', values: ['1', '2'], desc: '2 で 2 倍解像度（Hobby 以上）' },
   { name: 'key', required: false, desc: 'API キー（Authorization: Bearer でも可）。無しはデモ扱い' },
   { name: 'debug', required: false, values: ['1'], desc: '1 で PNG の代わりに組版結果 JSON を返す（カウント対象外）' },
+  { name: 'exp', required: false, desc: '有効期限（UNIX 秒）。署名付き URL のときだけ有効' },
+  { name: 'sig', required: false, desc: '署名（HMAC-SHA256 の base64url 先頭 32 文字）。docs の「署名付き URL」を参照' },
 ] as const;
 
 const LIMITS: Record<string, number> = { title: 200, subtitle: 120, site: 40, author: 40, date: 30 };
