@@ -1,18 +1,25 @@
 import { useEffect } from 'preact/hooks';
 import { track } from '../lib/analytics';
+import { t } from '../lib/i18n';
 import { Animal } from './Animal';
 import { AdSlot } from './AdSlot';
 import { Link } from './Link';
 import { useQuiz } from './QuizContext';
 import { loadHistory, type HistoryEntry } from '../lib/history';
 
-export function Top({ onStart, onViewLast }: { onStart: () => void; onViewLast?: (h: HistoryEntry) => void }) {
+export function Top({ onStart, onViewLast, withId }: { onStart: () => void; onViewLast?: (h: HistoryEntry) => void; withId?: string | null }) {
   const { def, ui, path, storageKey, typeMap } = useQuiz();
   const last = loadHistory(storageKey('history')).at(-1);
   const lastType = last ? typeMap[last.typeId] : undefined;
   useEffect(() => track('view_top'), []);
   return (
     <>
+      {withId && typeMap[withId] && (
+        <div class="invite-banner" role="status" data-testid="invite-banner">
+          <Animal type={typeMap[withId]} decorative />
+          <span>{t(ui.inviteBanner, { name: typeMap[withId].name })}</span>
+        </div>
+      )}
       <section class="hero">
         <span class="kicker">{def.meta}</span>
         <h1>{def.title}</h1>

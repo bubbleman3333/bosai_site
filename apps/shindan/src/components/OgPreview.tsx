@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { animalUrl } from '../data/animals';
-import { CARD_SIZE, cardText, drawCard, drawDefaultOg, ensureFonts, loadImage } from '../lib/card';
+import { CARD_SIZE, cardText, drawCard, drawDefaultOg, drawPairOg, ensureFonts, loadImage } from '../lib/card';
 import type { QuizDefinition } from '../quizzes/types';
 
 declare global {
@@ -18,10 +18,12 @@ export function OgPreview({ id, def }: { id: string; def: QuizDefinition }) {
     (async () => {
       const ctx = ref.current?.getContext('2d');
       if (!ctx) return;
-      if (id === 'default') {
+      if (id === 'default' || id === 'pair') {
         const imgs = await Promise.all(def.types.map((t) => loadImage(animalUrl(t.twemoji))));
         await ensureFonts(def.types.map((t) => cardText(t, def)).join(''));
-        drawDefaultOg(ctx, def.types.map((type, i) => ({ type, image: imgs[i] })), undefined, def);
+        const list = def.types.map((type, i) => ({ type, image: imgs[i] }));
+        if (id === 'default') drawDefaultOg(ctx, list, undefined, def);
+        else drawPairOg(ctx, list, undefined, def);
       } else {
         const type = def.types.find((t) => t.id === id);
         if (!type) {

@@ -113,6 +113,15 @@ function fitFont(ctx: Ctx, text: string, weight: number, size: number, min: numb
   return s;
 }
 
+function heart(ctx: Ctx, cx: number, cy: number, r: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r * 1.1);
+  ctx.bezierCurveTo(cx - r * 2, cy - r * 0.2, cx - r * 0.9, cy - r * 1.6, cx, cy - r * 0.5);
+  ctx.bezierCurveTo(cx + r * 0.9, cy - r * 1.6, cx + r * 2, cy - r * 0.2, cx, cy + r * 1.1);
+  ctx.fill();
+}
+
 function fillLines(ctx: Ctx, lines: string[], x: number, y: number, lineHeight: number) {
   lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
 }
@@ -311,7 +320,126 @@ export function cardText(type: ShindanType, def: QuizDefinition = OSHIKATSU_JA):
   const best = def.types.find((x) => x.id === type.best);
   return [
     def.title, def.tagline, type.name, type.catch, def.ui.cardYourType, def.ui.cardBest,
-    best?.name ?? '', def.hashtag, '#%0123456789-./:×', def.meta, def.ui.pairCardHeading,
+    best?.name ?? '', def.hashtag, '#%0123456789-./:×', def.meta, def.ui.pairCardHeading, def.ui.pairOgLead,
     ...def.elements.map((e) => e.name),
   ].join('');
+}
+
+export interface PairCardOptions {
+  imageA?: CanvasImageSource | null;
+  imageB?: CanvasImageSource | null;
+  urlLabel?: string;
+  fontFamily?: string;
+  quiz?: QuizDefinition;
+}
+
+/** 相性カード（1080×1350） */
+export function drawPairCard(
+  ctx: Ctx,
+  a: ShindanType,
+  b: ShindanType,
+  result: { label: string; percent: number; activity: string },
+  opts: PairCardOptions = {},
+): void {
+  const family = opts.fontFamily ?? FONT_FAMILY;
+  const def = opts.quiz ?? OSHIKATSU_JA;
+  const els = Object.fromEntries(def.elements.map((e) => [e.key, e]));
+  const measure = (s: string) => ctx.measureText(s).width;
+  const { width: W, height: H } = CARD_SIZE.download;
+  background(ctx, W, H, els[a.main].color, els[b.main].color);
+  pill(ctx, def.title, W / 2, 82, 36, family);
+
+  const px = 60;
+  const py = 150;
+  const pw = W - 120;
+  const ph = 1060;
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, px, py, pw, ph, 48);
+  ctx.fill();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  font(ctx, 700, 38, family);
+  ctx.fillStyle = PURPLE_DEEP;
+  ctx.fillText(def.ui.pairCardHeading, W / 2, py + 80);
+
+  const size = 250;
+  drawAnimal(ctx, a, opts.imageA, W / 2 - size - 60, py + 120, size, family, els[a.main].color);
+  drawAnimal(ctx, b, opts.imageB, W / 2 + 60, py + 120, size, family, els[b.main].color);
+  font(ctx, 700, 64, family);
+  ctx.fillStyle = INK_SOFT;
+  ctx.fillText('×', W / 2, py + 120 + size / 2 + 22);
+
+  // 名前
+  ctx.fillStyle = INK;
+  for (const [tp, cx] of [[a, W / 2 - size / 2 - 60], [b, W / 2 + size / 2 + 60]] as const) {
+    fitFont(ctx, tp.name, 700, 40, 26, 400, family);
+    ctx.fillText(tp.name, cx, py + 120 + size + 64);
+  }
+
+  // 相性 %
+  font(ctx, 700, 150, family);
+  ctx.fillStyle = INK;
+  ctx.fillText(`${result.percent}%`, W / 2, py + 640);
+  font(ctx, 700, 46, family);
+  ctx.fillStyle = PURPLE_DEEP;
+  fitFont(ctx, result.label, 700, 46, 30, pw - 100, family);
+  ctx.fillText(result.label, W / 2, py + 720);
+
+  font(ctx, 500, 36, family);
+  ctx.fillStyle = INK_SOFT;
+  const lines = wrapText(measure, result.activity, pw - 140).slice(0, 3);
+  fillLines(ctx, lines, W / 2, py + 820, 54);
+
+  pill(ctx, `#${def.hashtag}`, W / 2, 1262, 34, family, PURPLE_DEEP);
+  if (opts.urlLabel) {
+    font(ctx, 700, 26, family);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(43,27,74,0.75)';
+    ctx.fillText(opts.urlLabel, W / 2, 1330);
+  }
+  void H;
+}
+
+/** 相性ページ共通の OGP 画像（1200×630） */
+export function drawPairOg(
+  ctx: Ctx,
+  images: { type: ShindanType; image: CanvasImageSource | null }[],
+  fontFamily: string = FONT_FAMILY,
+  def: QuizDefinition = OSHIKATSU_JA,
+): void {
+  const { width: W, height: H } = CARD_SIZE.og;
+  const els = Object.fromEntries(def.elements.map((e) => [e.key, e]));
+  background(ctx, W, H, '#FF7EB6', '#7C5CFF');
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, 40, 40, W - 80, H - 80, 40);
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  font(ctx, 700, 36, fontFamily);
+  ctx.fillStyle = PURPLE_DEEP;
+  ctx.fillText(def.title, W / 2, 130);
+  font(ctx, 700, 92, fontFamily);
+  ctx.fillStyle = INK;
+  ctx.fillText(def.ui.pairCardHeading, W / 2, 240);
+  // 2 匹ずつ 3 組
+  const size = 120;
+  const pairs = [[0, 3], [4, 7], [11, 8]];
+  pairs.forEach(([i, j], k) => {
+    const cx = W / 2 + (k - 1) * 340;
+    const A = images[i];
+    const B = images[j];
+    if (!A || !B) return;
+    drawAnimal(ctx, A.type, A.image, cx - size - 10, 300, size, fontFamily, els[A.type.main]?.color);
+    drawAnimal(ctx, B.type, B.image, cx + 10, 300, size, fontFamily, els[B.type.main]?.color);
+    heart(ctx, cx, 362, 16, '#FF5FA2');
+  });
+  font(ctx, 700, 40, fontFamily);
+  ctx.fillStyle = INK;
+  ctx.fillText(def.ui.pairOgLead, W / 2, 485);
+  font(ctx, 700, 28, fontFamily);
+  ctx.fillStyle = INK_SOFT;
+  ctx.fillText(`#${def.hashtag}`, W / 2, 545);
+  void H;
 }

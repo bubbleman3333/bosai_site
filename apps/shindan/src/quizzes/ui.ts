@@ -122,6 +122,9 @@ export interface UiStrings {
   pairInviteLead: string;
   pairInviteText: string;
   pairPickLead: string;
+  inviteX: string;
+  inviteLine: string;
+  inviteCopy: string;
   pairWithCard: string;
   pairHeading: string;
   pairPercentLabel: string;
@@ -131,6 +134,7 @@ export interface UiStrings {
   pairNote: string;
   pairCardTitle: string;
   pairCardHeading: string;
+  pairOgLead: string;
 
   // みんなの結果
   statsTitle: string;
@@ -261,6 +265,9 @@ export const UI_JA: UiStrings = {
   pairInviteLead: 'おさそいリンクを送って、友だちにも診断してもらおう。',
   pairInviteText: 'わたしは【{name}】でした。あなたは何のいきもの？ 相性みてみよ！',
   pairPickLead: '友だちのタイプがわかっているなら、ここから選んでね。',
+  inviteX: 'X でさそう',
+  inviteLine: 'LINE でさそう',
+  inviteCopy: 'さそうリンクをコピー',
   pairWithCard: '{name}さんとの相性を見る →',
   pairHeading: '{a} × {b}の相性',
   pairPercentLabel: '相性',
@@ -270,6 +277,7 @@ export const UI_JA: UiStrings = {
   pairNote: '相性は娯楽としての目安です',
   pairCardTitle: '相性カード',
   pairCardHeading: '推し友相性',
+  pairOgLead: 'ふたりの推し方、相性は何%？',
 
   statsTitle: 'みんなの結果',
   statsRank: '全体の {pct}%・12 タイプ中 {rank} 番目に多い',

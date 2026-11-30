@@ -59,7 +59,7 @@ test.describe('診断の完走', () => {
   test('5. シェアリンク（X・LINE）が正しく、me=1 をふくまない', async ({ page }) => {
     await answerAll(page, plan('go', 'say'));
     const x = await page.getByRole('link', { name: 'X で共有' }).getAttribute('href');
-    const line = await page.getByRole('link', { name: 'LINE' }).getAttribute('href');
+    const line = await page.getByRole('link', { name: 'LINE', exact: true }).getAttribute('href');
     expect(x).not.toContain('me%3D1');
     expect(line).not.toContain('me%3D1');
     const xu = new URL(x!);

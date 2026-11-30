@@ -14,6 +14,10 @@ import { TypeDetail } from './components/TypeDetail';
 import { NotFound } from './components/NotFound';
 import { Footer } from './components/Footer';
 import { Zukan } from './components/Zukan';
+import { Pair } from './components/Pair';
+import { loadWith } from './components/PairInvite';
+import { canonicalPair } from './lib/pair';
+import { safe } from './lib/storage';
 import { addHistory, percentsOf, type HistoryEntry } from './lib/history';
 import { NavContext } from './components/Link';
 import { QuizContext } from './components/QuizContext';
@@ -43,6 +47,29 @@ export function App() {
   const def = getQuiz(route.quiz ?? DEFAULT_SLUG, route.lang ?? 'ja');
   const env = useMemo(() => makeEnv(def ?? getQuiz()!, BASE), [def]);
   const { ui } = env;
+
+  // おさそいリンク /?with=<id>: 正しい id なら sessionStorage に保存（不正な id は無視）。最初の描画より前に行う
+  const [inviteFrom] = useState(() => {
+    const w = new URLSearchParams(location.search).get('with');
+    if (w && env.getType(w)) {
+      safe(() => sessionStorage.setItem(env.storageKey('with'), w), undefined);
+      return w;
+    }
+    return null;
+  });
+  useEffect(() => {
+    if (inviteFrom) track('pair_invite_open', { from: inviteFrom });
+  }, []);
+
+  // 相性ページは正規形の URL に直す
+  useEffect(() => {
+    if (route.name !== 'pair' || !env.getType(route.a) || !env.getType(route.b)) return;
+    const [a, b] = canonicalPair(route.a, route.b, env.def);
+    if (a !== route.a) {
+      history.replaceState(null, '', env.path.pair(a, b) + location.search);
+      setLoc(current());
+    }
+  }, [route]);
 
   const navigate = useCallback((path: string, opts: { startQuiz?: boolean } = {}) => {
     history.pushState(null, '', path);
@@ -87,13 +114,17 @@ export function App() {
     page = quiz ? (
       <Quiz onComplete={onComplete} onExit={() => setQuiz(false)} rand={randFromSearch(location.search)} />
     ) : (
-      <Top onStart={startQuiz} onViewLast={viewLast} />
+      <Top onStart={startQuiz} onViewLast={viewLast} withId={loadWith(env.storageKey('with'), (id) => !!env.getType(id))} />
     );
   } else if (route.name === 'type' && env.getType(route.id)) {
     const type = env.getType(route.id)!;
     const saved = me ? loadLast(env.storageKey('last')) : null;
     title = t(ui.metaTitleType, { name: type.name, site: env.def.title });
     page = saved && saved.typeId === type.id ? <Result type={type} saved={saved} /> : <TypeDetail type={type} />;
+  } else if (route.name === 'pair' && env.getType(route.a) && env.getType(route.b)) {
+    const [a, b] = canonicalPair(route.a, route.b, env.def).map((id) => env.getType(id)!);
+    title = t(ui.metaTitlePair, { a: a.name, b: b.name, site: env.def.title });
+    page = <Pair a={a} b={b} />;
   } else if (route.name === 'types') {
     title = t(ui.metaTitleZukan, { site: env.def.title });
     page = <Zukan />;

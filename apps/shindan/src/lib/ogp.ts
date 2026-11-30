@@ -112,6 +112,25 @@ export function zukanMeta(root: string, def: QuizDefinition = OSHIKATSU_JA): Pag
   };
 }
 
+export function pairMeta(
+  a: TypeDef,
+  b: TypeDef,
+  pair: { label: string; percent: number },
+  root: string,
+  def: QuizDefinition = OSHIKATSU_JA,
+): PageMeta {
+  return {
+    ...topMeta(root, def),
+    title: t(def.ui.metaTitlePair, { a: a.name, b: b.name, site: def.title }),
+    description: t(def.ui.metaDescPair, { a: a.name, b: b.name, pct: pair.percent, label: pair.label }),
+    url: `${root}${quizPrefix(def)}pair/${a.id}_${b.id}/`,
+    image: `${root}${ogDir(def)}pair.png`,
+    type: 'article',
+    // 相性ページは内容が薄いので検索に出さない（sitemap にも入れない）
+    robots: 'noindex,follow',
+  };
+}
+
 export function renderTypeHtml(template: string, type: TypeDef, siteUrl: string, def: QuizDefinition = OSHIKATSU_JA): string {
   return renderHtml(template, typeMeta(type, siteUrl, def));
 }

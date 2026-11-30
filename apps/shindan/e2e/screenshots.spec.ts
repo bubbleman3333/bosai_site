@@ -45,3 +45,10 @@ test('図鑑', async ({ page }) => {
   await settle(page);
   await expect(page).toHaveScreenshot('zukan.png', opts);
 });
+
+test('相性ページ', async ({ page }) => {
+  await page.goto('/pair/go-say_buy-dig/');
+  await expect(page.getByRole('button', { name: '画像をダウンロード' })).toBeEnabled();
+  await settle(page);
+  await expect(page).toHaveScreenshot('pair.png', opts);
+});

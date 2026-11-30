@@ -33,6 +33,12 @@ test.describe('アクセシビリティ（axe: wcag2a・wcag2aa）', () => {
     await axe(page);
   });
 
+  test('相性', async ({ page }) => {
+    await page.goto('/pair/go-say_buy-dig/');
+    await expect(page.getByRole('button', { name: '画像をダウンロード' })).toBeEnabled();
+    await axe(page);
+  });
+
   test('タイプページ', async ({ page }) => {
     await page.goto('/t/go-say/');
     await axe(page);
