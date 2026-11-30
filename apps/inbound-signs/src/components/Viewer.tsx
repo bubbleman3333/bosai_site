@@ -149,13 +149,13 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
 
   if (!result.ok) {
     return (
-      <div class="viewer viewer-error" role="alert">
+      <main class="viewer viewer-error" role="alert">
         {LANGS.map((l) => (
           <p key={l} lang={HTML_LANG[l]}>
             {dict[l].viewer.invalidData}
           </p>
         ))}
-      </div>
+      </main>
     );
   }
 
@@ -171,7 +171,7 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
   const usedCats = menu.categories.length ? [...new Set(menu.items.map((it) => it.category))] : [];
 
   return (
-    <div class="viewer" lang={HTML_LANG[lang]}>
+    <main class="viewer" lang={HTML_LANG[lang]}>
       <header class="v-header">
         <h1>
           <span lang="ja">{menu.shop}</span>
@@ -291,6 +291,6 @@ export function Viewer({ payload, initialLang }: { payload: string; initialLang:
         </section>
         {!dict[lang].meta.reviewed && <p class="v-machine">🌐 {v.machineNote}</p>}
       </footer>
-    </div>
+    </main>
   );
 }

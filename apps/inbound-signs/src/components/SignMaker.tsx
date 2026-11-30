@@ -158,7 +158,10 @@ export function SignMaker({ state, setState }: StateProps) {
 
   return (
     <div class="sign-maker">
-      <aside class="sign-list no-print" aria-label="テンプレート一覧">
+      <aside class="sign-list no-print" aria-labelledby="sign-list-title">
+        <h2 id="sign-list-title" class="visually-hidden">
+          テンプレート一覧
+        </h2>
         <label class="search">
           <span class="visually-hidden">テンプレートを検索</span>
           <input type="search" placeholder="🔍 テンプレートを検索（例: 現金、Wi-Fi）" value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
