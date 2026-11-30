@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import QRCode from 'qrcode';
-import { MAX_PARTS, URL_OK_MAX, URL_WARN_MAX } from '../config';
+import { MAX_PARTS, PARTS_WARN_AT, URL_OK_MAX, URL_WARN_MAX } from '../config';
 import { planQr, type QrPart, type QrPlan } from '../lib/qrPlan';
 import type { Menu } from '../lib/menu';
 import { checkItem } from '../lib/consistency';
@@ -93,6 +93,16 @@ export function QrPanel({ menu, single, setSingle }: { menu: Menu; single: boole
         <input type="checkbox" checked={single} onChange={(e) => setSingle(e.currentTarget.checked)} data-testid="single-qr" /> 1 つの QR にまとめる（品数が多いと細かい QR
         になります）
       </label>
+      {plan.ok && !single && (
+        <p class="qr-count" data-testid="qr-count">
+          QR <strong>{plan.parts.length}</strong> 枚 ／ 最大 {MAX_PARTS} 枚
+        </p>
+      )}
+      {plan.ok && !single && plan.parts.length >= PARTS_WARN_AT && (
+        <p class="notice" role="status" data-testid="qr-count-warn">
+          QR が {plan.parts.length} 枚になり、上限（{MAX_PARTS} 枚）に近づいています。品目を増やす場合は、料理とドリンクなどでメニューを分けることを検討してください。
+        </p>
+      )}
       {plan.ok && plan.parts.length > 1 && (
         <p class="small" data-testid="split-note">
           品数が多いため QR を {plan.parts.length} 枚に分けました（1 枚あたり {URL_OK_MAX.toLocaleString()} 文字以内）。すべての QR を掲示してください。

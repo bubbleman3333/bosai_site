@@ -3,7 +3,7 @@ import { splitMenu } from '../lib/split';
 import { decodeMenu } from '../lib/codec';
 import { parseHash } from '../router';
 import { realisticMenu } from './support/sampleMenu';
-import { MAX_PARTS, URL_OK_MAX } from '../config';
+import { MAX_ITEMS, MAX_PARTS, URL_OK_MAX } from '../config';
 import type { Menu } from '../lib/menu';
 
 const BASE = 'https://inbound-signs.example.pages.dev/';
@@ -40,20 +40,17 @@ describe('splitMenu', () => {
     expect(joined).toEqual(menu.items);
   });
 
-  it('品数ごとのパート数（実測）。80 品は 6 枚に収まり、100 品以上は too-many-parts（実測で固定）', () => {
+  it('品数ごとのパート数（実測）。上限 MAX_ITEMS 品の現実的なメニューが MAX_PARTS 枚以内に収まる', () => {
     const counts: Record<number, number> = {};
-    for (const n of [20, 40, 60, 80, 100, 120]) {
+    for (const n of [20, 40, 60, MAX_ITEMS]) {
       const r = splitMenu(realisticMenu(n), BASE);
       counts[n] = r.ok ? r.parts.length : -1;
     }
     console.info('品数 → QR の枚数（現実的なメニュー、目標 1,200 字）', counts);
     expect(counts[20]).toBe(2);
-    expect(counts[80]).toBeLessThanOrEqual(MAX_PARTS);
-    expect(counts[80]).toBeGreaterThan(0);
-    const r = splitMenu(realisticMenu(120), BASE);
-    expect(r.ok).toBe(false);
-    if (!r.ok && r.reason === 'too-many-parts') expect(r.partCount).toBeGreaterThan(MAX_PARTS);
-    else throw new Error('120 品は too-many-parts のはず');
+    expect(MAX_ITEMS).toBe(80);
+    expect(counts[MAX_ITEMS]).toBeGreaterThan(0);
+    expect(counts[MAX_ITEMS]).toBeLessThanOrEqual(MAX_PARTS);
   });
 
   it('カテゴリの境目が後半にあるとき、境目で区切られる。前半なら区切らない', () => {
@@ -113,8 +110,10 @@ describe('planQr', () => {
     expect(!b.ok && b.reason === 'too-long' && b.length > URL_WARN_MAX).toBe(true);
   });
 
-  it('自動分割で枚数を超えたらエラーを返す', () => {
-    const r = planQr(realisticMenu(120), BASE, false);
+  it('料理名が長いと上限の品数未満でも枚数を超えうる。そのときはエラーを返す', () => {
+    const menu = realisticMenu(70);
+    menu.items = menu.items.map((it, i) => ({ ...it, en: `${it.en} with Seasonal Vegetables and House Special Sauce No.${i}` }));
+    const r = planQr(menu, BASE, false);
     expect(!r.ok && r.reason).toBe('too-many-parts');
   });
 });

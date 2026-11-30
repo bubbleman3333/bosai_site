@@ -44,11 +44,14 @@ export const PREREGISTER_URL: string = httpsUrl(import.meta.env?.VITE_PREREGISTE
 export const URL_OK_MAX = 1200;
 export const URL_WARN_MAX = 2000;
 
-/** 全体の品数上限。QR は自動で分割する（PLAN-phase2 1 章） */
-export const MAX_ITEMS = 120;
+/** 全体の品数上限。QR は自動で最大 MAX_PARTS 枚に分割する。実測で現実的な料理名 80 品が 6 枚に収まる上限（PLAN-phase2 1 章、レビューで 120 → 80） */
+export const MAX_ITEMS = 80;
 
 /** 自動分割したときの QR の最大枚数 */
 export const MAX_PARTS = 6;
+
+/** この枚数に達したら「QR が上限に近い」と注意を出す */
+export const PARTS_WARN_AT = 5;
 
 /** アレルゲン品目を一次情報で確認した日 */
 export const ALLERGEN_CHECKED_ON = '2026-11-30';

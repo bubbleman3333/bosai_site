@@ -39,6 +39,8 @@ test.describe('QR を実際にデコードする', () => {
     expect(count).toBeGreaterThan(1);
     await expect(imgs).toHaveCount(count);
     await expect(page.getByTestId('split-note')).toContainText(`${count} 枚`);
+    await expect(page.getByTestId('qr-count')).toHaveText(`QR ${count} 枚 ／ 最大 6 枚`);
+    await expect(page.getByTestId('qr-count-warn')).toHaveCount(0);
     const seen: string[] = [];
     for (let i = 0; i < count; i++) {
       await expect(imgs.nth(i)).toHaveAttribute('src', /^data:image\/svg/);
