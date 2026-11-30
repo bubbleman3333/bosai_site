@@ -33,5 +33,8 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }
