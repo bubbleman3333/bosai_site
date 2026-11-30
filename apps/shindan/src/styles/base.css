@@ -207,6 +207,20 @@ ul.reset { padding: 0; margin: 0; }
 .aff-list .aff-links a { min-height: 40px; padding: 4px 12px; border-radius: 999px; background: var(--c-yellow); border: 0; font-size: 14px; }
 .aff-note { font-size: 12px; margin: 8px 0 0; }
 
+/* 法務ページ */
+.legal h1 { font-size: 24px; margin-bottom: 12px; }
+.legal h2 { font-size: 17px; margin: 22px 0 6px; }
+.legal p, .legal li { font-size: 15px; }
+.legal ul { padding-left: 1.4em; }
+.legal-draft { margin: 20px 0 0; padding: 10px 14px; background: #FFF9DB; border: 2px dashed var(--c-yellow); border-radius: var(--radius-md); font-weight: 700; }
+.legal-date { color: var(--c-ink-soft); margin-top: 20px; }
+.legal-nav, .footer-links { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 16px 0 8px; }
+.legal-nav a, .footer-links a { font-weight: 700; color: var(--c-purple-deep); min-height: 32px; display: inline-flex; align-items: center; }
+.table-wrap { overflow-x: auto; }
+.legal table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.legal th, .legal td { border: 1px solid var(--c-line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.legal th { background: var(--c-bg); }
+
 /* 広告・PR */
 .slot { margin-top: 20px; border: 2px dashed var(--c-line); border-radius: var(--radius-md); padding: 12px; position: relative; background: rgba(255,255,255,.6); }
 .slot-label { position: absolute; top: -12px; left: 12px; background: var(--c-surface); border: 2px solid var(--c-line); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 10px; color: var(--c-ink-soft); line-height: 1.6; }

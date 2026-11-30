@@ -19,7 +19,7 @@ for (let i = 0; i < TYPE_IDS.length; i++) for (let j = i; j < TYPE_IDS.length; j
 const LANG_PREFIXES = ['', ...(existsSync(join(dist, 'en')) ? ['en/'] : [])];
 
 // 実装途中の機能（第 2 弾の作業中だけ使う。完成時は空）
-const PENDING = new Set(['404', 'robots', 'sitemap', 'headers', 'legal']);
+const PENDING = new Set(['404', 'robots', 'sitemap', 'headers']);
 const on = (k) => !PENDING.has(k);
 
 const required = ['index.html'];

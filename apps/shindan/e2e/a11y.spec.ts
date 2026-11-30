@@ -39,6 +39,18 @@ test.describe('アクセシビリティ（axe: wcag2a・wcag2aa）', () => {
     await axe(page);
   });
 
+  test('規約', async ({ page }) => {
+    await page.goto('/terms/');
+    await axe(page);
+  });
+
+  test('プライバシーポリシー・運営者情報', async ({ page }) => {
+    await page.goto('/privacy/');
+    await axe(page);
+    await page.goto('/about/');
+    await axe(page);
+  });
+
   test('タイプページ', async ({ page }) => {
     await page.goto('/t/go-say/');
     await axe(page);

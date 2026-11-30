@@ -15,6 +15,8 @@ import { NotFound } from './components/NotFound';
 import { Footer } from './components/Footer';
 import { Zukan } from './components/Zukan';
 import { Pair } from './components/Pair';
+import { Legal } from './components/Legal';
+import { LEGAL_PAGES } from './data/legal';
 import { loadWith } from './components/PairInvite';
 import { canonicalPair } from './lib/pair';
 import { safe } from './lib/storage';
@@ -125,6 +127,9 @@ export function App() {
     const [a, b] = canonicalPair(route.a, route.b, env.def).map((id) => env.getType(id)!);
     title = t(ui.metaTitlePair, { a: a.name, b: b.name, site: env.def.title });
     page = <Pair a={a} b={b} />;
+  } else if (route.name === 'legal') {
+    title = `${LEGAL_PAGES[route.page].title}｜${env.def.title}`;
+    page = <Legal page={route.page} />;
   } else if (route.name === 'types') {
     title = t(ui.metaTitleZukan, { site: env.def.title });
     page = <Zukan />;
