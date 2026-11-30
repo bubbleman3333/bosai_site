@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { encodeDecode, qrVersion } from './support/qrDecode';
+import { buildShareUrl } from '../lib/shareUrl';
+import { decodeMenu } from '../lib/codec';
+import { parseHash } from '../router';
+import type { Menu } from '../lib/menu';
+import { URL_OK_MAX, URL_WARN_MAX } from '../config';
+
+const BASE = 'https://inbound-signs.example.com/';
+const URL_SAFE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$';
+
+/** 指定の長さちょうどの、閲覧ページ風の URL（中身は疑似乱数の payload） */
+function urlOfLength(len: number, seed = 7): string {
+  const head = `${BASE}#m=`;
+  let s = seed;
+  let body = '';
+  while (head.length + body.length < len) {
+    s = (s * 1103515245 + 12345) % 2 ** 31;
+    body += URL_SAFE[s % URL_SAFE.length];
+  }
+  return head + body;
+}
+
+describe('QR を実際にデコードする', () => {
+  it('3 品のメニューの URL が完全一致で読め、元のメニューに戻る', () => {
+    const menu: Menu = {
+      shop: '居酒屋さくら',
+      shopEn: 'Izakaya Sakura',
+      items: [
+        { ja: '醤油ラーメン', romaji: 'Shoyu Ramen', en: 'Soy Sauce Ramen', price: 900, allergens: ['wheat', 'egg', 'soybean', 'pork'], pictograms: ['pork'] },
+        { ja: '海老天ぷら', romaji: 'Ebi Tempura', en: 'Shrimp Tempura', price: 1200, allergens: ['shrimp', 'wheat', 'egg'], pictograms: [] },
+        { ja: '日本酒', romaji: 'Nihonshu', en: 'Sake', price: 700, allergens: [], pictograms: ['alcohol'] },
+      ],
+    };
+    const url = buildShareUrl(menu, BASE);
+    const read = encodeDecode(url, 'M');
+    expect(read).toBe(url);
+    const route = parseHash(new URL(read!).hash);
+    expect(route.type === 'viewer' && decodeMenu(route.payload)).toEqual({ ok: true, menu });
+  });
+
+  it(`${URL_OK_MAX} 字ちょうど（レベル M）で読める`, () => {
+    const url = urlOfLength(URL_OK_MAX);
+    expect(url).toHaveLength(URL_OK_MAX);
+    expect(encodeDecode(url, 'M')).toBe(url);
+    console.info(`${URL_OK_MAX} 字・M のバージョン`, qrVersion(url, 'M'));
+  });
+
+  it(`${URL_WARN_MAX} 字ちょうど（レベル L）で読める`, () => {
+    const url = urlOfLength(URL_WARN_MAX, 11);
+    expect(url).toHaveLength(URL_WARN_MAX);
+    expect(encodeDecode(url, 'L')).toBe(url);
+    console.info(`${URL_WARN_MAX} 字・L のバージョン`, qrVersion(url, 'L'));
+  });
+});
