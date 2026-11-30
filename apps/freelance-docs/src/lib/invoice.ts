@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { TAX_RATES, type TaxRateKey } from '../config/rules'
 import type { Issue } from './issues'
 import { checkRegistrationNumber } from './registrationNumber'
+import { calcWithholding } from './withholding'
 import { isIsoDate, roundYen, type Rounding } from './text'
 
 export { roundYen, type Rounding }
@@ -37,6 +38,12 @@ export const invoiceSchema = z.object({
   rounding: z.enum(['floor', 'round', 'ceil']),
   items: z.array(invoiceItemSchema),
   notes: z.string(),
+  /** 見た目のテンプレート。記載事項はどちらでも同じ */
+  template: z.enum(['standard', 'simple']),
+  /** 源泉徴収税額を差し引くか */
+  withholding: z.enum(['none', 'on']),
+  showLogo: z.boolean(),
+  showSeal: z.boolean(),
 })
 
 export type InvoiceInput = z.infer<typeof invoiceSchema>
@@ -59,6 +66,10 @@ export const emptyInvoice = (): InvoiceInput => ({
   rounding: 'floor',
   items: [emptyItem()],
   notes: '',
+  template: 'standard',
+  withholding: 'none',
+  showLogo: true,
+  showSeal: true,
 })
 
 const toNum = (s: string) => {
@@ -86,13 +97,21 @@ export interface InvoiceTotals {
   byRate: RateSummary[]
   grandTotal: number
   totalTax: number
+  /** 税抜合計 */
+  totalExcluded: number
+  /** 源泉徴収税額（withholding が on のとき。対象は税抜合計） */
+  withholdingTax: number
+  /** 差引ご請求額 = 税込合計 − 源泉徴収税額 */
+  netPayable: number
 }
 
 /**
  * 税率ごとに合計し、消費税額等を計算する。
  * 適格請求書の端数処理は「一の適格請求書につき、税率ごとに1回」（品目ごとの端数処理の合計は不可）。
  */
-export function calcInvoiceTotals(inv: Pick<InvoiceInput, 'items' | 'priceMode' | 'rounding'>): InvoiceTotals {
+export function calcInvoiceTotals(
+  inv: Pick<InvoiceInput, 'items' | 'priceMode' | 'rounding'> & Partial<Pick<InvoiceInput, 'withholding'>>,
+): InvoiceTotals {
   const byRate: RateSummary[] = []
   for (const key of ['standard', 'reduced'] as TaxRateKey[]) {
     const lines = inv.items.filter((i) => i.rate === key)
@@ -113,10 +132,16 @@ export function calcInvoiceTotals(inv: Pick<InvoiceInput, 'items' | 'priceMode' 
     }
     byRate.push({ rate: key, percent: pct, subtotal, tax, totalIncluded, totalExcluded })
   }
+  const grandTotal = byRate.reduce((s, r) => s + r.totalIncluded, 0)
+  const totalExcluded = byRate.reduce((s, r) => s + r.totalExcluded, 0)
+  const withholdingTax = inv.withholding === 'on' ? calcWithholding(Math.max(0, totalExcluded)) : 0
   return {
     byRate,
-    grandTotal: byRate.reduce((s, r) => s + r.totalIncluded, 0),
+    grandTotal,
     totalTax: byRate.reduce((s, r) => s + r.tax, 0),
+    totalExcluded,
+    withholdingTax,
+    netPayable: grandTotal - withholdingTax,
   }
 }
 

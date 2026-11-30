@@ -58,7 +58,7 @@ export const TAX_RATES_META: RuleMeta = {
   checkedOn: '2026-11-30',
   verified: true,
   note:
-    'No.6625 に「令和9年4月1日から令和11年3月31日まで飲食料品の税率が引き下げられる」との注記がある。引下げ後の税率は未確認で、このツールは現行税率（10%・8%）のみ対応。',
+    'このツールは現行税率（10%・8%）のみ対応。飲食料品の税率引下げ（2027年4月〜、1%）は法案未成立のため未対応。',
 }
 
 /* ------------------------------------------------------------------ */
@@ -90,6 +90,17 @@ export const TRANSITIONAL_PERIODS: TransitionalPeriod[] = [
 
 /** 一の免税事業者等からの課税仕入れ（税込・年間）のうち経過措置を使える上限額（円） */
 export const TRANSITIONAL_ANNUAL_CAP_YEN = 100_000_000
+
+/**
+ * 年間上限（問113 注）。課税期間の開始日で決まる。
+ * 2026-10-01 以後に開始する課税期間は1億円、2024-10-01〜2026-09-30 に開始する課税期間は10億円、それより前は上限なし。
+ */
+export const TRANSITIONAL_CAPS: { from: string; to?: string; capYen: number }[] = [
+  { from: '2026-10-01', capYen: TRANSITIONAL_ANNUAL_CAP_YEN },
+  { from: '2024-10-01', to: '2026-09-30', capYen: 1_000_000_000 },
+]
+export const TRANSITIONAL_CAP_ALLOCATION_NOTE =
+  '上限は「同じ相手」「1つの課税期間」ごとです。超えた部分をどの取引に割り当てるかの公式な計算例は確認できていません。ここでは日付順に累計した目安です。'
 export const TRANSITIONAL_ANNUAL_CAP_NOTE =
   '同じ相手からの課税仕入れが年間1億円（税込）を超える部分には経過措置を使えません（2026年10月1日以後に開始する課税期間から。それ以前は10億円）。'
 /** 経過措置の適用要件（問113） */
@@ -179,6 +190,7 @@ export const REGISTRATION_META: RuleMeta = {
     {
       label: '国税庁 適格請求書発行事業者公表サイト',
       url: INVOICE_KOHYO_URL,
+      unread: true,
     },
   ],
   checkedOn: '2026-11-30',
@@ -226,6 +238,107 @@ export const FREELANCE_META: RuleMeta = {
     '中小受託取引適正化法（取適法）の明示事項は対象外。令和8年10月の解釈ガイドライン改正点は未確認。公正取引委員会サイトには接続できず、同じ文書を厚生労働省掲載のPDFで確認した。',
 }
 
+/* ------------------------------------------------------------------ */
+/* 2割特例・3割特例（小規模事業者に係る税額控除に関する経過措置）       */
+/* ------------------------------------------------------------------ */
+
+/** 2割特例の対象となる日の範囲（この範囲の日を1日でも含む課税期間） */
+export const RELIEF_TWO = { from: '2023-10-01', to: '2026-09-30', percent: 20 }
+/** 3割特例: 個人事業者のみ。令和9年分・令和10年分 */
+export const RELIEF_THREE = { from: '2027-01-01', to: '2028-12-31', percent: 30 }
+/** 基準期間の課税売上高の上限（これを超えると対象外） */
+export const RELIEF_BASE_SALES_LIMIT = 10_000_000
+
+export const RELIEF_META: RuleMeta = {
+  sources: [
+    {
+      label: '国税庁 インボイスQ&A 問114（2割特例）',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/114.pdf',
+    },
+    {
+      label: '国税庁 インボイスQ&A 問114-2',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/114-2.pdf',
+    },
+    {
+      label: '国税庁 インボイスQ&A 問115',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/115.pdf',
+    },
+    {
+      label: '国税庁 インボイスQ&A 問115-2',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/115-2.pdf',
+    },
+    {
+      label: '国税庁 インボイスQ&A 問116',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/116.pdf',
+    },
+    {
+      label: '国税庁 2割特例の特設ページ',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice_2tokurei.htm',
+    },
+    {
+      label: '国税庁 令和8年度税制改正（インボイス制度の見直し）特集',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm',
+    },
+  ],
+  checkedOn: '2026-11-30',
+  verified: true,
+  note:
+    '2028年4月以降は計算対象から除かれる取引があります（内容は未確認）。簡易課税・一般課税との有利不利は判定しません。',
+}
+
+/* ------------------------------------------------------------------ */
+/* 源泉徴収（報酬・料金等）                                             */
+/* ------------------------------------------------------------------ */
+
+export const WITHHOLDING = {
+  /** この額までは 10.21%（万分率で 1021） */
+  thresholdYen: 1_000_000,
+  lowRatePerTenThousand: 1021,
+  highRatePerTenThousand: 2042,
+  /** 100万円 × 10.21% */
+  baseTaxAtThreshold: 102_100,
+}
+
+export const WITHHOLDING_META: RuleMeta = {
+  sources: [
+    {
+      label: '国税庁 タックスアンサー No.2795 原稿料や講演料等',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm',
+    },
+    {
+      label: '国税庁 タックスアンサー No.2792 源泉徴収が必要な報酬・料金等とは',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2792.htm',
+    },
+    {
+      label: '国税庁 タックスアンサー No.6929 源泉徴収の対象となる報酬・料金等と消費税',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6929.htm',
+    },
+  ],
+  checkedOn: '2026-11-30',
+  verified: false,
+  note:
+    '10.21%・20.42% は確認済み。2027年（令和9年）以後に支払われる分の税率は未確認。報酬が源泉徴収の対象かどうかは判定しません。',
+}
+
+/* ------------------------------------------------------------------ */
+/* 飲食料品の消費税率引下げ（未対応）                                   */
+/* ------------------------------------------------------------------ */
+
+export const FOOD_RATE_CUT_NOTE =
+  '飲食料品の消費税率引下げ（2027年4月1日〜2029年3月31日、1%）は法案未成立のため未対応です。国税庁特設サイトの記載は令和8年9月15日閣議決定の大綱に基づく説明です。'
+
+export const FOOD_RATE_CUT_META: RuleMeta = {
+  sources: [
+    {
+      label: '国税庁 飲食料品の消費税率の引下げ（特設サイト）',
+      url: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm',
+    },
+  ],
+  checkedOn: '2026-11-30',
+  verified: false,
+  note: FOOD_RATE_CUT_NOTE,
+}
+
 /** フッターに常時表示する出典一覧 */
 export const ALL_SOURCES: { topic: string; meta: RuleMeta }[] = [
   { topic: 'フリーランス法（取引条件の明示・支払期日）', meta: FREELANCE_META },
@@ -233,11 +346,14 @@ export const ALL_SOURCES: { topic: string; meta: RuleMeta }[] = [
   { topic: '消費税率', meta: TAX_RATES_META },
   { topic: '経過措置（免税事業者等からの仕入れ）', meta: TRANSITIONAL_META },
   { topic: '登録番号・法人番号', meta: REGISTRATION_META },
+  { topic: '2割特例・3割特例', meta: RELIEF_META },
+  { topic: '源泉徴収（報酬・料金等）', meta: WITHHOLDING_META },
+  { topic: '飲食料品の税率引下げ（未対応）', meta: FOOD_RATE_CUT_META },
 ]
 
 /** 事前登録ボタンに表示する予定価格（決済はしない） */
 export const PLANNED_PRICING = {
   free: '基本機能は無料',
   pro: '有料プラン 年額3,000円（税込・予定）',
-  proFeatures: ['書類テンプレートの保存数無制限', '取引先台帳', '制度改正時のメール通知'],
+  proFeatures: ['複数端末での同期とバックアップ', '制度改正時のメール通知', '書類テンプレートの追加'],
 }
