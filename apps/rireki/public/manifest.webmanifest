@@ -1,0 +1,17 @@
+{
+  "name": "Rireki（りれき）履歴書・職務経歴書の作成",
+  "short_name": "Rireki",
+  "description": "履歴書と職務経歴書をブラウザだけで作成。印刷・PDF。入力した個人情報は外部に送信しません",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#26408b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

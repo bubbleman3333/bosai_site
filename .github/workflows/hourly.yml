@@ -113,7 +113,9 @@ jobs:
             VITE_SITE_URL="$PAGES_ROOT/mochimono/" npm run build)
           (cd apps/sumai && npm ci --no-audit --no-fund && \
             VITE_SITE_URL="$PAGES_ROOT/sumai/" npm run build)
-          for app in freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin tojiru guide hiroba kujibiki hakaru iro tatan tokei karada kawaru nenga kakeibo hyou mochimono sumai; do
+          (cd apps/rireki && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="$PAGES_ROOT/rireki/" npm run build)
+          for app in freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin tojiru guide hiroba kujibiki hakaru iro tatan tokei karada kawaru nenga kakeibo hyou mochimono sumai rireki; do
             rm -rf "dist/$app" && cp -r "apps/$app/dist" "dist/$app"
           done
           # 全ツールの入口（apps/dougubako → /tools/）
