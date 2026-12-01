@@ -116,8 +116,24 @@ jobs:
         if: github.event_name == 'push'
         continue-on-error: true
         run: |
-          R=https://bubbleman3333.github.io/bosai_site
-          curl -sS -X POST https://api.indexnow.org/indexnow \
-            -H 'Content-Type: application/json; charset=utf-8' \
-            -d '{"host":"bubbleman3333.github.io","key":"b1556fcc3bdf99464ff8358a0b455a3d","keyLocation":"'$R'/b1556fcc3bdf99464ff8358a0b455a3d.txt","urlList":["'$R'/tools/","'$R'/freelance-docs/","'$R'/inbound-signs/","'$R'/shindan/","'$R'/shindan/types/","'$R'/tatekae/","'$R'/mojikazoe/","'$R'/mojikazoe/x-moji-count/","'$R'/mojikazoe/genkou-youshi/","'$R'/mojikazoe/es-moji-count/","'$R'/mojikazoe/report-moji-count/","'$R'/hizuke/","'$R'/hizuke/nissu/","'$R'/hizuke/eigyoubi/","'$R'/hizuke/nenrei/","'$R'/hizuke/wareki/","'$R'/freelance-docs/seikyusho/","'$R'/freelance-docs/mitsumorisho/","'$R'/freelance-docs/ryoshusho/","'$R'/freelance-docs/invoice-seikyusho/","'$R'/freelance-docs/gensen-keisan/","'$R'/sanyo/","'$R'/sanyo/shohizei/","'$R'/sanyo/tedori/","'$R'/sanyo/loan/","'$R'/sanyo/waribiki/","'$R'/chijimi/","'$R'/chijimi/asshuku/","'$R'/chijimi/resize/","'$R'/chijimi/jpg-png/","'$R'/chijimi/heic-jpg/","'$R'/qrin/","'$R'/qrin/url/","'$R'/qrin/wifi/","'$R'/qrin/yomitori/","'$R'/qrin/meishi/","'$R'/tojiru/","'$R'/tojiru/ketsugou/","'$R'/tojiru/bunkatsu/","'$R'/tojiru/gazou-pdf/","'$R'/tojiru/page-sakujo/"]}' \
-            -w '\nHTTP %{http_code}\n'
+          # 公開されたサイトマップ索引から全ページの URL を集めて通知する（上限 10,000 件）
+          python3 - <<'PY'
+          import json, re, urllib.request
+          R = "https://bubbleman3333.github.io/bosai_site"
+          def get(u):
+              with urllib.request.urlopen(u, timeout=30) as r:
+                  return r.read().decode("utf-8", "replace")
+          urls = []
+          for sm in re.findall(r"<loc>([^<]+)</loc>", get(R + "/sitemap-apps.xml")):
+              try:
+                  urls += re.findall(r"<loc>([^<]+)</loc>", get(sm))
+              except Exception as e:
+                  print("skip", sm, e)
+          urls = list(dict.fromkeys(u for u in urls if u.startswith(R + "/")))[:10000]
+          body = json.dumps({"host": "bubbleman3333.github.io", "key": "b1556fcc3bdf99464ff8358a0b455a3d",
+                             "keyLocation": R + "/b1556fcc3bdf99464ff8358a0b455a3d.txt", "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              print("IndexNow", r.status, len(urls), "URLs")
+          PY
