@@ -121,16 +121,92 @@ function pickTitle(text, { maxLength = 20 } = {}) {
     if (t.length < full.length && /[A-Za-z0-9]$/.test(t) && /^[A-Za-z0-9]/.test(full.slice(t.length)) && t.lastIndexOf(' ') > 0) {
       t = t.slice(0, t.lastIndexOf(' '));
     }
+    // 閉じていない括弧で終わるときは、括弧の前まで（"function total(items" → "function total"）
+    const open = Math.max(t.lastIndexOf('('), t.lastIndexOf('（'));
+    if (open > 1 && !/[)）]/.test(t.slice(open))) t = t.slice(0, open).trim();
     if (Array.from(t).length >= 2) return t;
   }
   return '';
 }
 
 // 名前の規則（例: "{年}-{月}-{日}_{時}{分}_{文字}"）を展開する。拡張子は付けない。
-function renderRule(rule, { date, title, originalName = '' }) {
-  const parts = { ...dateParts(date), 文字: title || FALLBACK_WORD, 元の名前: originalName.replace(/\.[^.]+$/, '') };
-  const out = String(rule || DEFAULT_NAME_RULE).replace(/\{(年|月|日|時|分|秒|文字|元の名前)\}/g, (_m, k) => parts[k]);
+// {タグ} は最初のタグ（無ければ「その他」）
+function renderRule(rule, { date, title, originalName = '', tags = [] }) {
+  const parts = { ...dateParts(date), 文字: title || FALLBACK_WORD, 元の名前: originalName.replace(/\.[^.]+$/, ''), タグ: tags.find((t) => t !== '重複') || 'その他' };
+  const out = String(rule || DEFAULT_NAME_RULE).replace(/\{(年|月|日|時|分|秒|文字|元の名前|タグ)\}/g, (_m, k) => parts[k]);
   return out;
+}
+
+const RULE_TOKENS = ['{年}', '{月}', '{日}', '{時}', '{分}', '{秒}', '{文字}', '{タグ}', '{元の名前}'];
+
+// 自動タグ: OCR の内容（とファイル名）から種類を判定する。上ほど優先（{タグ} に使う）。
+const TAG_RULES = [
+  ['請求書', /請求|invoice|billing/i],
+  ['領収書', /領収|receipt|レシート/i],
+  ['見積', /見積|quotation|estimate/i],
+  ['エラー', /error|exception|failed|failure|traceback|fatal|warning|cannot|not found|undefined|エラー|失敗|警告|問題が発生/i],
+  ['コード', null],
+  ['会話', /既読|返信|メッセージを入力|送信|チャット|slack|line|teams|discord|スレッド|\b(?:午前|午後)\d{1,2}[:：]\d{2}/i],
+  ['メール', /件名|宛先|差出人|subject[:：]|from[:：]|to[:：]|cc[:：]|[\w.+-]+@[\w-]+\.[\w.]+/i],
+  ['予定', /会議|打ち合わせ|打合せ|ミーティング|予定|カレンダー|meeting|schedule|calendar|\d{1,2}月\d{1,2}日/i],
+  ['金額', /[¥￥$]\s?\d|\d[\d,]*\s?円|合計|税込|小計|(?:total|price|amount)\s*[:：]?\s*[¥￥$]?\s*\d/i],
+  ['住所・地図', /〒\s?\d{3}-?\d{4}|丁目|番地|[都道府県][^\s]{1,6}[市区町村]|駅|ルート|地図|map/i],
+  ['URL', /https?:\/\/|www\.|\b[\w-]+\.(?:com|jp|net|org|io|dev|co\.jp)\b/i],
+];
+const CODE_HINTS = [/\bfunction\b/, /\bconst\b|\blet\b|\bvar\b/, /=>/, /\bimport\b|\brequire\(/, /\bdef\b|\bclass\b/, /[{}];?\s*$/m, /<\/?[a-z]+[^>]*>/i, /console\.|print\(|System\.out/, /\bif\s*\(|\breturn\b/, /^\s*(?:\$|>)\s*\w+/m];
+const ALL_TAGS = [...TAG_RULES.map(([t]) => t), '文字なし', '重複'];
+
+function detectTags(text) {
+  const raw = String(text ?? '').normalize('NFKC');
+  const joined = cleanOcrText(raw).join('\n');
+  if (!joined.replace(/[\s\d\p{P}\p{S}]/gu, '')) return ['文字なし'];
+  const tags = [];
+  for (const [tag, re] of TAG_RULES) {
+    if (tag === 'コード') {
+      if (CODE_HINTS.filter((h) => h.test(raw)).length >= 2) tags.push(tag);
+    } else if (re.test(joined)) tags.push(tag);
+  }
+  return tags;
+}
+
+// 画像の指紋（dHash, 64bit を 16 進 16 桁）の距離。似た画像（再撮影・同じ画面）ほど小さい
+function hammingHex(a, b) {
+  if (!a || !b || a.length !== b.length) return Infinity;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x) { d += x & 1; x >>= 1; }
+  }
+  return d;
+}
+
+// 9x8 のグレースケール画素（72 個）から dHash を作る
+function dHashFromGray(gray) {
+  let bits = '';
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += gray[y * 9 + x] > gray[y * 9 + x + 1] ? '1' : '0';
+  let hex = '';
+  for (let i = 0; i < 64; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  return hex;
+}
+
+// 既存の一覧から重複（同じ中身、またはほぼ同じ見た目）を探す
+function findDuplicate(items, { hash, dhash }, { maxDistance = 3 } = {}) {
+  for (const it of items) {
+    if (hash && it.hash === hash) return it;
+  }
+  if (!dhash || /^(0+|f+)$/.test(dhash)) return null; // 真っ白・真っ黒は比べない
+  let best = null, bestD = Infinity;
+  for (const it of items) {
+    const d = hammingHex(it.dhash, dhash);
+    if (d <= maxDistance && d < bestD) { best = it; bestD = d; }
+  }
+  return best;
+}
+
+// 規則を当てたときの、整理先からの相対パス（プレビュー・一括リネーム用）
+function plannedRelPath(rules, item) {
+  const ctx = { date: new Date(item.takenAt), title: item.title || '', originalName: item.originalName || item.name, tags: item.tags || [] };
+  return [...buildFolderParts(rules.folderRule, ctx), buildFileName(rules.nameRule, ctx, extOf(item.name || item.originalName))];
 }
 
 function buildFileName(rule, ctx, ext) {
@@ -171,9 +247,51 @@ function searchItems(items, query) {
   const sorted = [...items].sort((a, b) => (b.organizedAt || 0) - (a.organizedAt || 0));
   if (!terms.length) return sorted;
   return sorted.filter((it) => {
-    const hay = normalizeForSearch(`${it.name} ${it.ocrText || ''} ${it.originalName || ''}`);
+    const hay = normalizeForSearch(`${it.name} ${it.ocrText || ''} ${it.originalName || ''} ${(it.tags || []).join(' ')} ${it.note || ''}`);
     return terms.every((t) => hay.includes(t));
   });
+}
+
+// 絞り込み: タグ（すべて含む）・日付範囲（YYYY-MM-DD、両端を含む）・フォルダ（整理先からの相対）・お気に入り・重複
+function filterItems(items, f = {}, { outputDir = '' } = {}) {
+  const from = f.from ? new Date(`${f.from}T00:00:00`).getTime() : -Infinity;
+  const to = f.to ? new Date(`${f.to}T23:59:59.999`).getTime() : Infinity;
+  const tags = Array.isArray(f.tags) ? f.tags : [];
+  return items.filter((it) => {
+    if (f.favorite && !it.favorite) return false;
+    if (f.duplicates && !(it.tags || []).includes('重複')) return false;
+    if (tags.length && !tags.every((t) => (it.tags || []).includes(t))) return false;
+    if (it.takenAt < from || it.takenAt > to) return false;
+    if (f.folder != null && f.folder !== '' && folderOf(it.path, outputDir) !== f.folder) return false;
+    return true;
+  });
+}
+
+// 整理先からの相対フォルダ（"2026/12" など。整理先の外なら絶対パス）
+function folderOf(file, outputDir) {
+  const sep = file.includes('\\') && !file.includes('/') ? '\\' : '/';
+  const dir = file.slice(0, file.lastIndexOf(sep));
+  const root = String(outputDir || '').replace(/[\\/]+$/, '');
+  if (root && (dir === root || dir.startsWith(root + sep))) return dir.slice(root.length + 1).split(sep).join('/');
+  return dir;
+}
+
+// タグ・フォルダごとの件数（サイドバー用）
+function facets(items, outputDir) {
+  const tags = {}, folders = {};
+  let favorite = 0;
+  for (const it of items) {
+    for (const t of it.tags || []) tags[t] = (tags[t] || 0) + 1;
+    const f = folderOf(it.path, outputDir);
+    folders[f] = (folders[f] || 0) + 1;
+    if (it.favorite) favorite++;
+  }
+  return {
+    tags: ALL_TAGS.filter((t) => tags[t]).map((t) => ({ tag: t, count: tags[t] })),
+    folders: Object.keys(folders).sort().reverse().map((f) => ({ folder: f, count: folders[f] })),
+    favorite,
+    duplicates: tags['重複'] || 0,
+  };
 }
 
 // 無料枠: 日ごとの件数。usage は { day, count }
@@ -216,6 +334,16 @@ module.exports = {
   cleanOcrText,
   pickTitle,
   renderRule,
+  RULE_TOKENS,
+  ALL_TAGS,
+  detectTags,
+  hammingHex,
+  dHashFromGray,
+  findDuplicate,
+  plannedRelPath,
+  filterItems,
+  folderOf,
+  facets,
   buildFileName,
   buildFolderParts,
   uniqueName,

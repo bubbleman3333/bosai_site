@@ -48,6 +48,8 @@ test('OCR テキストから先頭の意味のある語を取り出す', () => {
   assert.equal(core.pickTitle('2026/12/01\n---\nError: Cannot find module'), 'Error Cannot find');
   assert.equal(core.pickTitle('12 34 %%\n@@ ##'), '');
   assert.equal(core.pickTitle(''), '');
+  assert.equal(core.pickTitle('function total(items) {\n}'), 'function total');
+  assert.equal(core.pickTitle('会議（第2回）の資料'), '会議(第2回)の資料');
   assert.equal(core.pickTitle('とても長い見出しがここに入ってしまう場合は途中で切ります', { maxLength: 10 }), 'とても長い見出しがこ');
   assert.equal(core.pickTitle('【重要】 お知らせ'), '重要 お知らせ');
 });
@@ -106,4 +108,77 @@ test('無料枠は 1 日 20 枚、日付が変わると戻る、Pro は無制限
 test('抜粋', () => {
   assert.equal(core.excerpt('請 求 書\nの件'), '請求書 の件');
   assert.equal(core.excerpt('a'.repeat(10), 5), 'aaaaa…');
+});
+
+test('自動タグ: OCR の内容から種類を判定する', () => {
+  assert.deepEqual(core.detectTags('請 求 書 の 件\n合計 ¥12,000'), ['請求書', '金額']);
+  assert.deepEqual(core.detectTags('Error: Cannot find module\nat Object.<anonymous>'), ['エラー']);
+  assert.deepEqual(core.detectTags('const a = () => {\n  return 1;\n}'), ['コード']);
+  assert.deepEqual(core.detectTags('function total(items) {\n  return items.reduce((a, b) => a + b, 0);\n}'), ['コード']);
+  assert.deepEqual(core.detectTags('Total: $120'), ['金額']);
+  assert.deepEqual(core.detectTags('山田さん 午後3:15\n了解です 既読'), ['会話']);
+  assert.deepEqual(core.detectTags('件名: 打ち合わせの件\n宛先: a@example.com'), ['メール', '予定', 'URL']);
+  assert.deepEqual(core.detectTags('〒100-0001 東京都千代田区千代田1-1'), ['住所・地図']);
+  assert.deepEqual(core.detectTags('https://example.com/docs'), ['URL']);
+  assert.deepEqual(core.detectTags(''), ['文字なし']);
+  assert.deepEqual(core.detectTags('12:00 --- %%'), ['文字なし']);
+  assert.deepEqual(core.detectTags('ただの文章です'), []);
+});
+
+test('{タグ} の規則: 最初のタグ、無ければ「その他」', () => {
+  const ctx = { date: D(2026, 12, 1), title: 'x', tags: ['重複', 'エラー'] };
+  assert.deepEqual(core.buildFolderParts('{タグ}/{年}', ctx), ['エラー', '2026']);
+  assert.deepEqual(core.buildFolderParts('{タグ}', { ...ctx, tags: [] }), ['その他']);
+  assert.ok(core.RULE_TOKENS.includes('{タグ}'));
+});
+
+test('重複の検出: 同じ中身（hash）か、見た目の近い画像（dHash）', () => {
+  assert.equal(core.hammingHex('ff00', 'ff01'), 1);
+  assert.equal(core.hammingHex('ffff', '0000'), 16);
+  assert.equal(core.hammingHex('ff', 'fff'), Infinity);
+  const gray = Array.from({ length: 72 }, (_, i) => (i * 37) % 255);
+  const h = core.dHashFromGray(gray);
+  assert.match(h, /^[0-9a-f]{16}$/);
+  const items = [{ id: 'a', hash: 'H1', dhash: '0f0f0f0f0f0f0f0f' }, { id: 'b', hash: 'H2', dhash: h }];
+  assert.equal(core.findDuplicate(items, { hash: 'H1' }).id, 'a');
+  const near = h.slice(0, 15) + ((parseInt(h[15], 16) ^ 1).toString(16));
+  assert.equal(core.findDuplicate(items, { hash: 'X', dhash: near }).id, 'b');
+  assert.equal(core.findDuplicate(items, { hash: 'X', dhash: 'f0f0f0f0f0f0f0f0' }), null);
+  // 真っ白な画像どうしは重複扱いしない
+  assert.equal(core.findDuplicate([{ id: 'w', dhash: '0000000000000000' }], { dhash: '0000000000000000' }), null);
+});
+
+test('絞り込み: タグ・日付範囲・フォルダ・お気に入り・重複。件数の集計', () => {
+  const items = [
+    { id: 1, path: '/o/2026/12/a.png', tags: ['請求書', '金額'], takenAt: D(2026, 12, 1, 10).getTime(), favorite: true },
+    { id: 2, path: '/o/2026/11/b.png', tags: ['エラー'], takenAt: D(2026, 11, 30, 23, 59).getTime() },
+    { id: 3, path: '/o/2026/11/c.png', tags: ['エラー', '重複'], takenAt: D(2026, 11, 2).getTime() },
+  ];
+  const ids = (f) => core.filterItems(items, f, { outputDir: '/o' }).map((i) => i.id);
+  assert.deepEqual(ids({}), [1, 2, 3]);
+  assert.deepEqual(ids({ tags: ['エラー'] }), [2, 3]);
+  assert.deepEqual(ids({ tags: ['エラー', '重複'] }), [3]);
+  assert.deepEqual(ids({ from: '2026-11-30', to: '2026-11-30' }), [2]);
+  assert.deepEqual(ids({ from: '2026-12-01' }), [1]);
+  assert.deepEqual(ids({ folder: '2026/11' }), [2, 3]);
+  assert.deepEqual(ids({ favorite: true }), [1]);
+  assert.deepEqual(ids({ duplicates: true }), [3]);
+  const f = core.facets(items, '/o');
+  assert.deepEqual(f.tags, [{ tag: '請求書', count: 1 }, { tag: 'エラー', count: 2 }, { tag: '金額', count: 1 }, { tag: '重複', count: 1 }]);
+  assert.deepEqual(f.folders, [{ folder: '2026/12', count: 1 }, { folder: '2026/11', count: 2 }]);
+  assert.equal(f.favorite, 1);
+  assert.equal(f.duplicates, 1);
+  assert.equal(core.folderOf('/elsewhere/x.png', '/o'), '/elsewhere');
+  assert.equal(core.folderOf('C:\\o\\2026\\01\\x.png', 'C:\\o'), '2026/01');
+});
+
+test('検索はタグも対象', () => {
+  const items = [{ id: 1, name: 'a.png', ocrText: '', tags: ['請求書'] }, { id: 2, name: 'b.png', ocrText: '' }];
+  assert.deepEqual(core.searchItems(items, '請求書').map((i) => i.id), [1]);
+});
+
+test('規則のプレビュー（整理先からの相対パス）', () => {
+  const item = { name: '2026-12-01_1405_請求書の件.png', originalName: 'Screenshot.png', title: '請求書の件', tags: ['請求書'], takenAt: D(2026, 12, 1, 14, 5).getTime() };
+  assert.deepEqual(core.plannedRelPath({ nameRule: '{タグ}_{日}', folderRule: '{年}' }, item), ['2026', '請求書_01.png']);
+  assert.deepEqual(core.plannedRelPath({ nameRule: '{元の名前}', folderRule: '' }, item), ['Screenshot.png']);
 });

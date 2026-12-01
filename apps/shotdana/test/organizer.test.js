@@ -112,3 +112,80 @@ test('保存と読み込み（壊れたファイルは既定値）', () => {
   assert.equal(store.load(f, { watchDir: '/w2' }).settings.watchDir, '/w2');
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('重複: 同じ中身の画像は「重複」タグが付き、元の項目を指す', async () => {
+  const t = setup();
+  const crypto = require('node:crypto');
+  const { createOrganizer: mk } = require('../src/organizer');
+  const org = mk({ data: t.data, ocr: { recognize: async () => 'Error: failed' }, fingerprint: (f) => ({ hash: crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') }), now: () => new Date(2026, 11, 1) });
+  fs.writeFileSync(path.join(t.watchDir, 'a.png'), 'SAME');
+  fs.writeFileSync(path.join(t.watchDir, 'b.png'), 'SAME');
+  fs.writeFileSync(path.join(t.watchDir, 'c.png'), 'OTHER');
+  const a = await org.organize(path.join(t.watchDir, 'a.png'));
+  const b = await org.organize(path.join(t.watchDir, 'b.png'));
+  const c = await org.organize(path.join(t.watchDir, 'c.png'));
+  assert.deepEqual(a.item.tags, ['エラー']);
+  assert.deepEqual(b.item.tags, ['エラー', '重複']);
+  assert.equal(b.item.duplicateOf, a.item.id);
+  assert.equal(c.item.duplicateOf, null);
+  t.cleanup();
+});
+
+test('一括リネーム・一括移動・名前の変更は操作ごとに元に戻せる', async () => {
+  const t = setup();
+  const ids = [];
+  for (const n of ['スクリーンショット 2026-11-30 9.07.00 inv.png', 'スクリーンショット 2026-12-01 10.00.00.png']) {
+    fs.writeFileSync(path.join(t.watchDir, n), n);
+    ids.push((await t.org.organize(path.join(t.watchDir, n))).item.id);
+  }
+  const before = t.data.items.map((i) => i.path);
+  const r = t.org.applyRules(ids, { nameRule: '{タグ}_{年}{月}{日}', folderRule: 'まとめ' });
+  assert.equal(r.count, 2);
+  assert.deepEqual(t.data.items.map((i) => path.relative(t.outputDir, i.path)).sort(), [path.join('まとめ', '請求書_20261130.png'), path.join('まとめ', '文字なし_20261201.png')].sort());
+  // 規則どおりなら何もしない
+  assert.equal(t.org.applyRules(ids, { nameRule: '{タグ}_{年}{月}{日}', folderRule: 'まとめ' }).count, 0);
+  const u = t.org.undoOp(r.opId);
+  assert.equal(u.done, 2);
+  assert.deepEqual(t.data.items.map((i) => i.path), before);
+  assert.equal(fs.existsSync(path.join(t.outputDir, 'まとめ')), false);
+
+  const dest = path.join(t.root, 'archive');
+  const m = t.org.moveTo([ids[0]], dest);
+  assert.equal(fs.existsSync(path.join(dest, '2026-11-30_0907_請求書の件.png')), true);
+  assert.equal(t.org.rename(ids[0], '大事な請求書/控え').name, '大事な請求書 控え.png');
+  assert.equal(fs.existsSync(path.join(dest, '大事な請求書 控え.png')), true);
+  // 直前（名前の変更）→ 移動 の順に戻る
+  assert.equal(t.org.undoLast().ok, true);
+  assert.equal(fs.existsSync(path.join(dest, '2026-11-30_0907_請求書の件.png')), true);
+  assert.equal(t.org.undoOp(m.opId).ok, true);
+  assert.deepEqual(t.data.items.map((i) => i.path), before);
+  assert.equal(t.org.undoOp(m.opId).ok, false);
+  // 操作の履歴が残っている（整理 2 件 + 一括リネーム + 移動 + 名前の変更）
+  assert.deepEqual(t.data.ops.map((o) => o.kind), ['organize', 'organize', 'rename', 'move', 'rename']);
+  t.cleanup();
+});
+
+test('編集した画像は隣に保存され、元に戻すと消える。お気に入り・タグ・ゴミ箱', async () => {
+  const t = setup();
+  fs.writeFileSync(path.join(t.watchDir, 'inv.png'), 'x');
+  const { item } = await t.org.organize(path.join(t.watchDir, 'inv.png'));
+  const e = await t.org.addEdited(item.id, Buffer.from('EDITED'));
+  assert.equal(path.dirname(e.item.path), path.dirname(item.path));
+  assert.match(e.item.name, /_編集\.png$/);
+  assert.equal(e.item.editedFrom, item.id);
+  assert.equal(t.org.undoLast().ok, true);
+  assert.equal(fs.existsSync(e.item.path), false);
+  assert.equal(t.data.items.length, 1);
+
+  t.org.setFavorite([item.id], true);
+  assert.equal(t.data.items[0].favorite, true);
+  t.org.setTags(item.id, ['請求書', ' 経理 ', '経理', '']);
+  assert.deepEqual(t.data.items[0].tags, ['請求書', '経理']);
+
+  const trashed = [];
+  const r = await t.org.trash([item.id], async (p) => { trashed.push(p); fs.unlinkSync(p); });
+  assert.equal(r.count, 1);
+  assert.equal(t.data.items.length, 0);
+  assert.equal(trashed.length, 1);
+  t.cleanup();
+});
