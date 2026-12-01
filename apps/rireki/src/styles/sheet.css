@@ -1,0 +1,487 @@
+/*
+ * 紙面（履歴書・職務経歴書）。寸法はすべて実寸の mm。B5 は A4 のレイアウトをそのまま 182/210 倍に縮める（--mm）。
+ * ダークモードでも紙は白・文字は黒のまま。広告はここには入らない。
+ */
+.sheets,
+.cv-sheets {
+  color: #000;
+  --line: calc(var(--mm) * 0.2);
+  --bold: calc(var(--mm) * 0.5);
+}
+.paper-A4 {
+  --mm: 1mm;
+  --w: 210mm;
+  --h: 297mm;
+}
+.paper-B5 {
+  --mm: 0.866667mm;
+  --w: 182mm;
+  --h: 257mm;
+}
+.font-mincho {
+  font-family: 'Yu Mincho', YuMincho, 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Noto Serif JP', 'Noto Serif CJK JP', 'IPAexMincho', 'IPAMincho', 'MS PMincho', serif;
+}
+.font-gothic {
+  font-family: 'Yu Gothic', YuGothic, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'IPAexGothic', 'IPAGothic', Meiryo, sans-serif;
+}
+
+.sheet {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  padding: calc(var(--mm) * 12) calc(var(--mm) * 15);
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-size: calc(var(--mm) * 3.5);
+  line-height: 1.4;
+  break-after: page;
+  page-break-after: always;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+.sheet * {
+  box-sizing: border-box;
+}
+.sheet .lbl {
+  flex: none;
+  font-size: calc(var(--mm) * 2.6);
+  line-height: 1.3;
+}
+.sheet .lbl small {
+  display: block;
+  font-size: calc(var(--mm) * 2.1);
+}
+.sheet .cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--mm) * 2);
+  padding: calc(var(--mm) * 0.6) calc(var(--mm) * 2);
+  border-bottom: var(--line) solid #000;
+  min-width: 0;
+}
+.sheet .val {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* 1 枚目の上: 題名・日付・氏名・写真 */
+.top {
+  display: flex;
+  gap: calc(var(--mm) * 5);
+  align-items: flex-start;
+}
+.top-l {
+  flex: 1;
+  min-width: 0;
+}
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: calc(var(--mm) * 11);
+  padding-bottom: calc(var(--mm) * 1.2);
+}
+.doc-title {
+  margin: 0;
+  font-size: calc(var(--mm) * 7);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+.doc-date {
+  margin: 0;
+  font-size: calc(var(--mm) * 3.2);
+}
+.name-box {
+  display: flex;
+  border: var(--bold) solid #000;
+}
+.name-l {
+  flex: 1;
+  min-width: 0;
+}
+.sheet .kana-row {
+  height: calc(var(--mm) * 7);
+  border-bottom-style: dashed;
+  font-size: calc(var(--mm) * 3.2);
+}
+.name-row {
+  height: calc(var(--mm) * 19);
+}
+.name-val {
+  font-size: calc(var(--mm) * 7.5);
+  letter-spacing: 0.06em;
+  padding-left: calc(var(--mm) * 3);
+}
+.birth-row {
+  height: calc(var(--mm) * 9);
+  border-bottom: 0 !important;
+  font-size: calc(var(--mm) * 3.6);
+  padding-left: calc(var(--mm) * 6) !important;
+}
+.age {
+  margin-left: calc(var(--mm) * 4);
+}
+.sheet .gender {
+  width: calc(var(--mm) * 19);
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--mm) * 1);
+  border-bottom: 0;
+  border-left: var(--line) solid #000;
+  text-align: center;
+  font-size: calc(var(--mm) * 3.4);
+}
+.gender .val {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.photo {
+  flex: none;
+  width: calc(var(--mm) * 30);
+  height: calc(var(--mm) * 40);
+  margin-top: calc(var(--mm) * 3);
+  border: var(--line) dashed #000;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: calc(var(--mm) * 2.6);
+  line-height: 1.5;
+  overflow: hidden;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-ph small {
+  font-size: calc(var(--mm) * 2.2);
+}
+
+/* 住所・連絡先 */
+.addr {
+  display: flex;
+  margin-top: calc(var(--mm) * 3);
+  border: var(--bold) solid #000;
+}
+.addr + .addr {
+  margin-top: 0;
+  border-top: 0;
+}
+.addr-l {
+  flex: 1;
+  min-width: 0;
+}
+.addr-main {
+  height: calc(var(--mm) * 17);
+  flex-wrap: wrap;
+  align-content: flex-start;
+  border-bottom: 0 !important;
+  padding-top: calc(var(--mm) * 1.2) !important;
+}
+.addr-main .zip {
+  font-size: calc(var(--mm) * 3.2);
+}
+.addr-val {
+  flex-basis: 100%;
+  padding-left: calc(var(--mm) * 3);
+  font-size: calc(var(--mm) * 3.9);
+  white-space: normal !important;
+  line-height: 1.35;
+  max-height: calc(var(--mm) * 10.6);
+}
+.addr-r {
+  width: calc(var(--mm) * 50);
+  display: flex;
+  flex-direction: column;
+  border-left: var(--line) solid #000;
+}
+.addr-r .cell {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+}
+.addr-r .cell:last-child {
+  border-bottom: 0;
+}
+.addr-r .val {
+  font-size: calc(var(--mm) * 3.3);
+  width: 100%;
+}
+.addr-r .mail {
+  font-size: calc(var(--mm) * 2.9);
+}
+
+/* 学歴・職歴・免許の表 */
+.hist {
+  margin-top: calc(var(--mm) * 3);
+  border: var(--bold) solid #000;
+}
+.hist2 {
+  margin-top: 0;
+}
+.lic {
+  margin-top: calc(var(--mm) * 4);
+}
+.h-row {
+  display: grid;
+  grid-template-columns: calc(var(--mm) * 17) calc(var(--mm) * 9) minmax(0, 1fr);
+  height: calc(var(--mm) * 9);
+  border-bottom: var(--line) solid #000;
+}
+.h-row:last-child {
+  border-bottom: 0;
+}
+.h-head {
+  height: calc(var(--mm) * 7);
+  font-size: calc(var(--mm) * 3);
+}
+.h-y,
+.h-m {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: var(--line) solid #000;
+  font-size: calc(var(--mm) * 3.3);
+  white-space: nowrap;
+}
+.h-m {
+  border-right-style: dashed;
+}
+.h-head .h-m {
+  border-right-style: solid;
+}
+.h-t {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--mm) * 2.5);
+  font-size: calc(var(--mm) * 3.7);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.h-head .h-t {
+  font-size: calc(var(--mm) * 3);
+}
+.al-center {
+  justify-content: center;
+}
+.al-right {
+  justify-content: flex-end;
+  padding-right: calc(var(--mm) * 8);
+}
+.foot-note {
+  position: absolute;
+  left: calc(var(--mm) * 15);
+  bottom: calc(var(--mm) * 7);
+  margin: 0;
+  font-size: calc(var(--mm) * 2.7);
+}
+
+/* 2 枚目: 志望動機・本人希望 */
+.mot-wrap {
+  display: flex;
+  margin-top: calc(var(--mm) * 4);
+  height: calc(var(--mm) * 75);
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  border: var(--bold) solid #000;
+  min-width: 0;
+}
+.box > .lbl {
+  padding: calc(var(--mm) * 1) calc(var(--mm) * 2);
+}
+.box-body {
+  flex: 1;
+  padding: 0 calc(var(--mm) * 2.5) calc(var(--mm) * 1);
+  font-size: calc(var(--mm) * 3.5);
+  line-height: calc(var(--mm) * 6);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.mot {
+  flex: 1;
+}
+.side {
+  width: calc(var(--mm) * 60);
+  display: flex;
+  flex-direction: column;
+  border: var(--bold) solid #000;
+  border-left: 0;
+}
+.side .cell {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(var(--mm) * 1);
+}
+.side .cell:last-child {
+  border-bottom: 0;
+}
+.side .cell .val {
+  align-self: flex-end;
+  font-size: calc(var(--mm) * 3.5);
+}
+.side .cell.two {
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+}
+.side .two > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--mm) * 1) calc(var(--mm) * 2);
+}
+.side .two > div + div {
+  border-left: var(--line) solid #000;
+}
+.side .two .val {
+  align-self: center;
+  margin-top: calc(var(--mm) * 2);
+  font-size: calc(var(--mm) * 3.5);
+}
+.wish {
+  margin-top: calc(var(--mm) * 4);
+  height: calc(var(--mm) * 50);
+}
+
+/* ---- 職務経歴書（A4・流しこみ） ---- */
+.cv-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 16mm;
+  background: #fff;
+  color: #000;
+  font-size: 10pt;
+  line-height: 1.7;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.cv-title {
+  margin: 0 0 2mm;
+  font-size: 16pt;
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+.cv-who {
+  margin: 0 0 4mm;
+  text-align: right;
+}
+.cv-h {
+  margin: 5mm 0 2mm;
+  padding-bottom: 0.6mm;
+  border-bottom: 0.4mm solid #000;
+  font-size: 11pt;
+  break-after: avoid;
+}
+.cv-p {
+  overflow-wrap: anywhere;
+}
+.cv-empty {
+  color: #777;
+}
+.cv-gh {
+  margin: 3mm 0 1.5mm;
+  font-size: 10.5pt;
+}
+.cv-job {
+  margin: 0 0 4mm;
+  break-inside: avoid;
+}
+.cv-job-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 4mm;
+  padding: 1mm 2.5mm;
+  background: #ebebeb;
+  font-weight: 700;
+}
+.cv-meta {
+  margin: 1mm 0;
+  font-size: 9pt;
+}
+.cv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cv-table th,
+.cv-table td {
+  border: 0.2mm solid #000;
+  padding: 1.5mm 2.5mm;
+  vertical-align: top;
+  text-align: left;
+}
+.cv-table th {
+  width: 30mm;
+  font-weight: 400;
+  font-size: 9pt;
+}
+.cv-ach {
+  margin-top: 1.5mm;
+}
+.cv-end {
+  margin: 4mm 0 0;
+  text-align: right;
+}
+
+/* ---- 画面のプレビュー ---- */
+.preview-zoom .sheet,
+.preview-zoom .cv-sheet {
+  margin: 0 0 10px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+/* ---- 印刷: 紙面だけを出す（広告・画面の部品・説明は出さない） ---- */
+@media screen {
+  #print-root {
+    display: none;
+  }
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body > :not(#print-root) {
+    display: none !important;
+  }
+  #print-root {
+    display: block !important;
+  }
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+  .cv-sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .ad-slot {
+    display: none !important;
+  }
+}
