@@ -1,0 +1,17 @@
+{
+  "name": "Sumai（すまい）家賃・初期費用・引っ越しの計算",
+  "short_name": "Sumai",
+  "description": "手取りから家賃の目安、敷金・礼金・仲介手数料・日割り家賃の初期費用、物件の比較、引っ越し費用。入力は外部に送信しません",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1f5e4f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
