@@ -1,5 +1,9 @@
 import { ALL_SOURCES } from '../config/rules'
 import { formatDateJa } from '../lib/text'
+import { HUB_DIR, OTHER_TOOLS, normalizeAppsRoot } from '../config/otherTools'
+
+/** 全ツールの入口（Dougubako）と関連ツールの置き場所（ビルド時の VITE_APPS_ROOT、既定 /bosai_site/） */
+const APPS_ROOT = normalizeAppsRoot(import.meta.env.VITE_APPS_ROOT)
 
 export function Footer() {
   return (
@@ -33,6 +37,15 @@ export function Footer() {
             ))}
           </dl>
         </details>
+        <nav className="footer-links footer-other" aria-label="ほかの無料ツール（フッター）">
+          <span className="footer-other__h">ほかの無料ツール</span>
+          <a href={`${APPS_ROOT}${HUB_DIR}`}>すべての無料ツール（Dougubako）</a>
+          {OTHER_TOOLS.map((t) => (
+            <a key={t.id} href={`${APPS_ROOT}${t.id}/`}>
+              {t.label}
+            </a>
+          ))}
+        </nav>
         <nav className="footer-links" aria-label="規約など">
           <a href="#/about">このツールについて</a>
           <a href="#/legal/terms">利用規約</a>

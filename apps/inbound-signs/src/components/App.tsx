@@ -8,6 +8,10 @@ import { loadState, STATE_KEY, type AppState } from '../lib/state';
 import { APP_TITLE, type Plan } from '../config';
 import type { EditorTab } from '../router';
 import { ShopTab } from './ShopTab';
+import { HUB_DIR, OTHER_TOOLS, normalizeAppsRoot } from '../otherTools';
+
+/** 全ツールの入口（Dougubako）と関連ツールの置き場所（ビルド時の VITE_APPS_ROOT、既定 /bosai_site/） */
+const APPS_ROOT = normalizeAppsRoot(import.meta.env.VITE_APPS_ROOT);
 
 export function App({ tab }: { tab: EditorTab }) {
   const [state, setState] = useState<AppState>(() => loadState(getRaw));
@@ -79,6 +83,15 @@ export function App({ tab }: { tab: EditorTab }) {
         <AllergenDisclaimer />
         <p class="machine-note">🌐 {MACHINE_NOTE_JA}公開前にネイティブスピーカーの確認をおすすめします。</p>
         <SourceNote />
+        <nav class="legal-links other-tools" aria-label="ほかの無料ツール（フッター）">
+          <span class="other-tools-h">ほかの無料ツール</span>
+          <a href={`${APPS_ROOT}${HUB_DIR}`}>すべての無料ツール（Dougubako）</a>
+          {OTHER_TOOLS.map((t) => (
+            <a key={t.id} href={`${APPS_ROOT}${t.id}/`}>
+              {t.label}
+            </a>
+          ))}
+        </nav>
         <nav class="legal-links" aria-label="規約など">
           <a href="./legal/terms.html">利用規約</a>
           <a href="./legal/privacy.html">プライバシーポリシー</a>

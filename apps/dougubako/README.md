@@ -75,9 +75,13 @@ rm -rf dist/tools && cp -r apps/dougubako/dist dist/tools
 - 単体（100 件）: 一覧データと各アプリの LANDINGS・配置・electron-builder の配布ファイル名の一致、検索（pdf・税込・qr・カナ/全角の正規化）、head・構造化データ・sitemap・リンク先・id の重複、お気に入りの保存値、メールアドレスがソースにないこと
 - E2E（49 件、スマホ幅とデスクトップ幅）: 検索 → 用途別ページへのリンク・Enter で移動・キーボード操作、カテゴリページ、お気に入り（追加・再読みこみ・別ページ・削除）、テーマ、デスクトップのダウンロードリンクと OS 推定、外部通信 0 件、JavaScript なし、SEO、axe（ライト/ダーク、WCAG 2.1 AA + best-practice）
 
+## 各アプリからのリンク
+
+公開中の Web ツール 9 つのフッター（と用途別ページの下部）に「ほかの無料ツール」として、Dougubako と関連ツール 2〜3 個へのリンクがあります。
+一覧は各アプリの `otherTools.ts`（freelance-docs は `src/config/otherTools.ts`）で、リンク先はビルド時の `VITE_APPS_ROOT`（既定 `/bosai_site/`）から組み立てます。
+`tests/catalog.test.ts` が、そのリンク先が公開中のツールで、名前がこのハブと同じかを確かめます（Tojiru は公開後に Chijimi などへ足す）。
+
 ## 残っていること
 
-- 各アプリから Dougubako への相互リンク（リーダーが判断）
-- `hourly.yml` への組みこみと、`seo/` のサイトマップ索引・IndexNow の URL への追加
 - Tojiru（PDF の結合・分割）と Tedori（Chrome 拡張）は公開されたら `status: 'live'` に
 - 規約の運営者名（【運営者名】）
