@@ -1,0 +1,17 @@
+{
+  "name": "Hakaru（はかる）単位・サイズの換算",
+  "short_name": "Hakaru",
+  "description": "坪・畳・インチ・ポンド・華氏・靴サイズ・大さじの換算",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7ee",
+  "theme_color": "#2f3f9e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
