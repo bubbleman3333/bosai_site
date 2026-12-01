@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<title>Komado</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="メニュー">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>Komado</span><span id="pro-badge" class="badge" hidden>Pro</span></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-timer" data-tab="timer" aria-selected="true"><span class="ico">◴</span>タイマー<kbd>1</kbd></button>
+      <button role="tab" id="tab-tasks" data-tab="tasks"><span class="ico">☰</span>タスク<kbd>2</kbd></button>
+      <button role="tab" id="tab-stats" data-tab="stats"><span class="ico">▥</span>記録<kbd>3</kbd></button>
+      <button role="tab" id="tab-settings" data-tab="settings"><span class="ico">⚙</span>設定<kbd>4</kbd></button>
+    </div>
+    <div class="today">
+      <div class="today-row"><span>今日</span><strong id="today-total">0分</strong></div>
+      <div class="goalbar" aria-hidden="true"><i id="today-goal-bar"></i></div>
+      <div class="today-row small"><span id="today-goal">目標 4時間</span><span id="today-rate">0%</span></div>
+      <div class="today-row small"><span>連続</span><strong id="today-streak">0日</strong></div>
+    </div>
+    <button id="toggle-mini" class="ghost small-btn" title="小窓の表示/非表示（M）">小窓を隠す</button>
+    <button class="ghost small-btn" id="open-help" title="キーボード操作の一覧（?）">⌨ キー操作</button>
+  </nav>
+
+  <main>
+    <!-- タイマー -->
+    <section id="panel-timer" class="panel" role="tabpanel" aria-labelledby="tab-timer">
+      <div class="timer-grid">
+        <div class="dial-wrap">
+          <div class="modes" role="radiogroup" aria-label="タイマーの種類">
+            <button role="radio" data-mode="pomodoro" aria-checked="true">ポモドーロ</button>
+            <button role="radio" data-mode="free" aria-checked="false">自由な時間</button>
+            <button role="radio" data-mode="stopwatch" aria-checked="false">カウントアップ</button>
+          </div>
+          <div class="free-min" id="free-min-row" hidden>
+            <label for="free-min">長さ</label>
+            <input type="number" id="free-min" min="1" max="600" step="5" value="50"><span>分</span>
+            <span class="presets"><button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="90">90</button></span>
+          </div>
+          <div id="dial" class="dial idle focus">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="track" cx="50" cy="50" r="44"></circle>
+              <circle id="dial-arc" class="arc" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"></circle>
+            </svg>
+            <div class="dial-center">
+              <div id="phase-label" class="phase-label">集中</div>
+              <div id="clock" class="clock" aria-live="off">25:00</div>
+              <div id="cycle-dots" class="cycle-dots" aria-label="ポモドーロの回数"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="btn-stop" class="ghost round" title="止める（X）" aria-label="止める">■</button>
+            <button id="btn-toggle" class="primary big" title="開始/一時停止（Space）">開始</button>
+            <button id="btn-skip" class="ghost round" title="次へ（K）" aria-label="次へ">⏭</button>
+          </div>
+          <p id="timer-hint" class="hint center-text">Space で開始 / 一時停止</p>
+        </div>
+
+        <div class="timer-side">
+          <div class="card">
+            <label for="task-select" class="card-title">今やること</label>
+            <select id="task-select"></select>
+            <div class="quick-task">
+              <input id="quick-task" placeholder="新しいタスクを書いて Enter" aria-label="新しいタスク">
+            </div>
+            <div id="current-task-info" class="muted small"></div>
+          </div>
+
+          <div id="break-card" class="card break-card" hidden>
+            <div class="card-title">休憩のストレッチ</div>
+            <h3 id="stretch-title"></h3>
+            <p id="stretch-body"></p>
+            <button id="next-stretch" class="ghost small-btn">ほかの提案</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">環境音</div>
+            <div class="sounds" role="radiogroup" aria-label="環境音">
+              <button role="radio" data-sound="none">なし</button>
+              <button role="radio" data-sound="rain">雨</button>
+              <button role="radio" data-sound="cafe">カフェ</button>
+              <button role="radio" data-sound="white">ホワイト</button>
+              <button role="radio" data-sound="brown">ブラウン</button>
+            </div>
+            <div class="row">
+              <label for="volume" class="muted small">音量</label>
+              <input type="range" id="volume" min="0" max="1" step="0.05">
+            </div>
+            <label class="check"><input type="checkbox" id="sound-only-focus"> 集中しているときだけ鳴らす</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- タスク -->
+    <section id="panel-tasks" class="panel" role="tabpanel" aria-labelledby="tab-tasks" hidden>
+      <header class="panel-head">
+        <h2>タスク</h2>
+        <div class="filters" id="project-filter" role="radiogroup" aria-label="プロジェクトで絞り込む"></div>
+      </header>
+      <form id="task-form" class="task-form" autocomplete="off">
+        <input id="task-title" placeholder="タスク名（N で入力）" aria-label="タスク名" required>
+        <select id="task-project" aria-label="プロジェクト"></select>
+        <input id="task-estimate" type="number" min="0" step="5" placeholder="見積(分)" aria-label="見積もり時間（分）">
+        <button class="primary" type="submit">追加</button>
+      </form>
+      <ul id="task-list" class="task-list" aria-label="タスクの一覧"></ul>
+      <p id="task-empty" class="empty" hidden>タスクはまだありません。上の欄に書いて Enter で追加できます。</p>
+      <div class="row between">
+        <label class="check"><input type="checkbox" id="show-done"> 完了したタスクも表示</label>
+        <button id="clear-done" class="ghost small-btn">完了したタスクを消す</button>
+      </div>
+
+      <h3 class="section-title">プロジェクト <span id="project-limit" class="muted small"></span></h3>
+      <ul id="project-list" class="project-list"></ul>
+      <form id="project-form" class="project-form" autocomplete="off">
+        <input id="project-name" placeholder="プロジェクト名" aria-label="プロジェクト名" required>
+        <input id="project-color" type="color" aria-label="色" value="#3a8fd6">
+        <input id="project-rate" type="number" min="0" step="100" placeholder="時給（任意）" aria-label="時給">
+        <button class="primary" type="submit">プロジェクトを追加</button>
+      </form>
+      <p id="project-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- 記録 -->
+    <section id="panel-stats" class="panel" role="tabpanel" aria-labelledby="tab-stats" hidden>
+      <header class="panel-head">
+        <h2>記録</h2>
+        <div class="seg" role="radiogroup" aria-label="期間">
+          <button role="radio" data-view="day">日</button>
+          <button role="radio" data-view="week" aria-checked="true">週</button>
+          <button role="radio" data-view="month">月</button>
+        </div>
+        <div class="nav">
+          <button id="stats-prev" class="ghost round" aria-label="前へ（←）">‹</button>
+          <span id="stats-range" class="range"></span>
+          <button id="stats-next" class="ghost round" aria-label="次へ（→）">›</button>
+          <button id="stats-today" class="ghost small-btn">今日</button>
+        </div>
+      </header>
+      <div id="stats-lock" class="lock" hidden>
+        無料版では直近 7 日の記録を表示します（記録そのものは残っています）。<button class="link" data-go-pro>Pro 版で全期間を見る</button>
+      </div>
+      <div class="cards4">
+        <div class="stat"><span>合計</span><strong id="st-total">0分</strong><small id="st-count"></small></div>
+        <div class="stat"><span>1 日の平均</span><strong id="st-avg">0分</strong><small id="st-avg-note"></small></div>
+        <div class="stat"><span>連続日数</span><strong id="st-streak">0日</strong><small id="st-best"></small></div>
+        <div class="stat"><span>今日の目標</span><strong id="st-goal">0%</strong><small id="st-goal-note"></small></div>
+      </div>
+      <div class="card">
+        <div class="card-title">集中した時間</div>
+        <div id="chart-bars" class="chart" role="img"></div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="card-title">プロジェクト別</div>
+          <ul id="st-projects" class="breakdown"></ul>
+          <div class="row wrap">
+            <button id="csv-billing" class="primary small-btn">請求用 CSV（時給×時間）</button>
+            <button id="csv-sessions" class="ghost small-btn">全記録の CSV</button>
+            <span class="badge" id="csv-pro" hidden>Pro</span>
+          </div>
+          <p id="csv-msg" class="muted small" role="status"></p>
+        </div>
+        <div class="card">
+          <div class="card-title">集中した時間帯</div>
+          <div id="heatmap" class="heatmap" role="img"></div>
+        </div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="card-title">タスク別</div>
+          <ul id="st-tasks" class="breakdown"></ul>
+        </div>
+        <div class="card">
+          <div class="card-title">記録の一覧</div>
+          <ul id="st-list" class="sessions"></ul>
+          <details class="manual">
+            <summary>記録を手で追加する</summary>
+            <form id="manual-form" class="manual-form">
+              <input type="date" id="manual-date" aria-label="日付" required>
+              <input type="time" id="manual-time" aria-label="開始時刻" value="09:00" required>
+              <input type="number" id="manual-min" min="1" max="1440" placeholder="分" aria-label="分" required>
+              <select id="manual-task" aria-label="タスク"></select>
+              <button class="primary small-btn" type="submit">追加</button>
+            </form>
+            <p id="manual-msg" class="error" role="alert"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <header class="panel-head"><h2>設定</h2></header>
+      <div class="settings">
+        <fieldset>
+          <legend>タイマー</legend>
+          <label>集中 <input type="number" data-setting="focusMin" min="1" max="180"> 分</label>
+          <label>短い休憩 <input type="number" data-setting="shortMin" min="1" max="60"> 分</label>
+          <label>長い休憩 <input type="number" data-setting="longMin" min="1" max="120"> 分</label>
+          <label>長い休憩は <input type="number" data-setting="longEvery" min="1" max="12"> 回ごと</label>
+          <label class="check"><input type="checkbox" data-setting="autoStartBreak"> 集中が終わったら休憩を自動で始める</label>
+          <label class="check"><input type="checkbox" data-setting="autoStartFocus"> 休憩が終わったら次の集中を自動で始める</label>
+          <label>1 日の目標 <input type="number" data-setting="goalHours" min="0" max="24" step="0.5"> 時間</label>
+        </fieldset>
+        <fieldset>
+          <legend>小窓</legend>
+          <label class="check"><input type="checkbox" data-setting="miniVisible"> 小窓を表示する（M）</label>
+          <label>大きさ <input type="range" data-setting="miniSize" min="90" max="300" step="10"> <output id="mini-size-out"></output></label>
+          <label>透明度 <input type="range" data-setting="miniOpacity" min="0.3" max="1" step="0.05"> <output id="mini-opacity-out"></output></label>
+          <label class="check"><input type="checkbox" data-setting="miniOnTop"> 常に手前に表示する</label>
+          <button id="mini-reset" class="ghost small-btn" type="button">小窓を右下の隅に戻す</button>
+          <p class="muted small">小窓はドラッグで移動、クリックで開始/一時停止、右クリックでメニュー。</p>
+        </fieldset>
+        <fieldset>
+          <legend>休憩</legend>
+          <label class="check"><input type="checkbox" data-setting="notifyBreak"> 休憩の時間を通知する</label>
+          <label class="check"><input type="checkbox" data-setting="notifyFocus"> 休憩の終わり（作業に戻る時間）を通知する</label>
+          <label class="check"><input type="checkbox" data-setting="stretch"> 目・肩のストレッチを提案する</label>
+          <label class="check"><input type="checkbox" data-setting="showOnBreak"> 休憩になったらこの画面を出す</label>
+          <label class="check"><input type="checkbox" data-setting="dimOnBreak"> 休憩中は画面を少し暗くする</label>
+          <label>暗さ <input type="range" data-setting="dimLevel" min="0.05" max="0.8" step="0.05"> <output id="dim-out"></output></label>
+        </fieldset>
+        <fieldset>
+          <legend>ショートカット（どのアプリからでも）</legend>
+          <div class="shortcut-row"><span>開始 / 一時停止</span><kbd id="sc-toggle"></kbd><button class="ghost small-btn" data-capture="shortcutToggle">変更</button></div>
+          <div class="shortcut-row"><span>小窓の表示 / 非表示</span><kbd id="sc-mini"></kbd><button class="ghost small-btn" data-capture="shortcutMini">変更</button></div>
+          <p id="sc-msg" class="muted small" role="status"></p>
+        </fieldset>
+        <fieldset>
+          <legend>表示と起動</legend>
+          <label>テーマ
+            <select data-setting="theme">
+              <option value="system">パソコンに合わせる</option>
+              <option value="light">ライト</option>
+              <option value="dark">ダーク</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" data-setting="openAtLogin"> パソコンの起動時に Komado を起動する</label>
+          <label>通貨の表示 <input data-setting="currency" maxlength="6" class="short"></label>
+          <button id="show-guide" class="ghost small-btn" type="button">はじめてのガイドをもう一度見る</button>
+        </fieldset>
+        <fieldset>
+          <legend>データ</legend>
+          <p class="muted small">記録やタスクはこのパソコンの中だけに保存され、外部には送りません。</p>
+          <div class="row wrap">
+            <button id="backup" class="ghost small-btn" type="button">バックアップを書き出す（JSON）</button>
+            <button id="restore" class="ghost small-btn" type="button">バックアップから戻す</button>
+          </div>
+          <p id="data-msg" class="muted small" role="status"></p>
+        </fieldset>
+        <fieldset id="pro-box">
+          <legend>Komado Pro</legend>
+          <p class="small">無料版: 記録の表示は直近 7 日、プロジェクトは 3 つまで。<br>Pro 版: 全期間の記録・プロジェクト無制限・CSV（請求用の金額つき）の書き出し。</p>
+          <div id="license-area"></div>
+          <p id="license-msg" class="small" role="status"></p>
+        </fieldset>
+        <fieldset>
+          <legend>サポート</legend>
+          <button id="contact" class="ghost small-btn" type="button">お問い合わせ（メール）</button>
+          <p class="muted small">Komado <span id="version"></span></p>
+        </fieldset>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- キー操作の一覧 -->
+<div id="help" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="sheet">
+    <h2 id="help-title">キーボードでの操作</h2>
+    <table class="keys">
+      <tr><td><kbd>Space</kbd></td><td>開始 / 一時停止</td></tr>
+      <tr><td><kbd>X</kbd></td><td>止める（1 分以上なら記録に残る）</td></tr>
+      <tr><td><kbd>K</kbd></td><td>次へ（集中を終えて休憩へ / 休憩を飛ばす）</td></tr>
+      <tr><td><kbd>1</kbd>〜<kbd>4</kbd></td><td>タイマー・タスク・記録・設定へ</td></tr>
+      <tr><td><kbd>N</kbd></td><td>新しいタスクを書く</td></tr>
+      <tr><td><kbd>T</kbd></td><td>今やることを選ぶ</td></tr>
+      <tr><td><kbd>M</kbd></td><td>小窓の表示 / 非表示</td></tr>
+      <tr><td><kbd>↑</kbd><kbd>↓</kbd></td><td>タスクの一覧で移動。<kbd>Enter</kbd> そのタスクで開始、<kbd>C</kbd> 完了、<kbd>E</kbd> 編集、<kbd>Delete</kbd> 削除、<kbd>Alt</kbd>+<kbd>↑↓</kbd> 並べ替え</td></tr>
+      <tr><td><kbd>←</kbd><kbd>→</kbd></td><td>記録で前 / 次の期間。<kbd>D</kbd> <kbd>W</kbd> <kbd>O</kbd> で日・週・月</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>閉じる / 画面を隠す</td></tr>
+      <tr><td><kbd>?</kbd></td><td>この一覧</td></tr>
+    </table>
+    <p class="muted small">どのアプリからでも: <kbd id="help-sc-toggle"></kbd> 開始/一時停止、<kbd id="help-sc-mini"></kbd> 小窓</p>
+    <div class="row end"><button class="primary" data-close>閉じる</button></div>
+  </div>
+</div>
+
+<!-- タスクの編集 -->
+<div id="task-editor" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="te-title">
+  <form class="sheet" id="te-form">
+    <h2 id="te-title">タスクを編集</h2>
+    <label>タスク名 <input id="te-name" required></label>
+    <label>プロジェクト <select id="te-project"></select></label>
+    <label>見積もり（分） <input id="te-estimate" type="number" min="0" step="5"></label>
+    <label>メモ <textarea id="te-notes" rows="5" placeholder="やること・リンク・気づいたことなど"></textarea></label>
+    <div class="row end">
+      <button type="button" class="ghost" data-close>やめる</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</div>
+
+<!-- はじめてのガイド -->
+<div id="guide" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="sheet guide">
+    <div id="guide-steps"></div>
+    <div class="row between">
+      <span id="guide-pos" class="muted small"></span>
+      <div class="row">
+        <button class="ghost" id="guide-skip">スキップ</button>
+        <button class="primary" id="guide-next">次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
