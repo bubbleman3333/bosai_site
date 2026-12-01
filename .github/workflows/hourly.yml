@@ -83,7 +83,9 @@ jobs:
             VITE_SITE_URL="$PAGES_ROOT/chijimi/" npm run build)
           (cd apps/qrin && npm ci --no-audit --no-fund && \
             VITE_SITE_URL="$PAGES_ROOT/qrin/" npm run build)
-          for app in freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin; do
+          (cd apps/tojiru && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="$PAGES_ROOT/tojiru/" npm run build)
+          for app in freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin tojiru; do
             rm -rf "dist/$app" && cp -r "apps/$app/dist" "dist/$app"
           done
           # 全ツールの入口（apps/dougubako → /tools/）
@@ -117,5 +119,5 @@ jobs:
           R=https://bubbleman3333.github.io/bosai_site
           curl -sS -X POST https://api.indexnow.org/indexnow \
             -H 'Content-Type: application/json; charset=utf-8' \
-            -d '{"host":"bubbleman3333.github.io","key":"b1556fcc3bdf99464ff8358a0b455a3d","keyLocation":"'$R'/b1556fcc3bdf99464ff8358a0b455a3d.txt","urlList":["'$R'/tools/","'$R'/freelance-docs/","'$R'/inbound-signs/","'$R'/shindan/","'$R'/shindan/types/","'$R'/tatekae/","'$R'/mojikazoe/","'$R'/mojikazoe/x-moji-count/","'$R'/mojikazoe/genkou-youshi/","'$R'/mojikazoe/es-moji-count/","'$R'/mojikazoe/report-moji-count/","'$R'/hizuke/","'$R'/hizuke/nissu/","'$R'/hizuke/eigyoubi/","'$R'/hizuke/nenrei/","'$R'/hizuke/wareki/","'$R'/freelance-docs/seikyusho/","'$R'/freelance-docs/mitsumorisho/","'$R'/freelance-docs/ryoshusho/","'$R'/freelance-docs/invoice-seikyusho/","'$R'/freelance-docs/gensen-keisan/","'$R'/sanyo/","'$R'/sanyo/shohizei/","'$R'/sanyo/tedori/","'$R'/sanyo/loan/","'$R'/sanyo/waribiki/","'$R'/chijimi/","'$R'/chijimi/asshuku/","'$R'/chijimi/resize/","'$R'/chijimi/jpg-png/","'$R'/chijimi/heic-jpg/","'$R'/qrin/","'$R'/qrin/url/","'$R'/qrin/wifi/","'$R'/qrin/yomitori/","'$R'/qrin/meishi/"]}' \
+            -d '{"host":"bubbleman3333.github.io","key":"b1556fcc3bdf99464ff8358a0b455a3d","keyLocation":"'$R'/b1556fcc3bdf99464ff8358a0b455a3d.txt","urlList":["'$R'/tools/","'$R'/freelance-docs/","'$R'/inbound-signs/","'$R'/shindan/","'$R'/shindan/types/","'$R'/tatekae/","'$R'/mojikazoe/","'$R'/mojikazoe/x-moji-count/","'$R'/mojikazoe/genkou-youshi/","'$R'/mojikazoe/es-moji-count/","'$R'/mojikazoe/report-moji-count/","'$R'/hizuke/","'$R'/hizuke/nissu/","'$R'/hizuke/eigyoubi/","'$R'/hizuke/nenrei/","'$R'/hizuke/wareki/","'$R'/freelance-docs/seikyusho/","'$R'/freelance-docs/mitsumorisho/","'$R'/freelance-docs/ryoshusho/","'$R'/freelance-docs/invoice-seikyusho/","'$R'/freelance-docs/gensen-keisan/","'$R'/sanyo/","'$R'/sanyo/shohizei/","'$R'/sanyo/tedori/","'$R'/sanyo/loan/","'$R'/sanyo/waribiki/","'$R'/chijimi/","'$R'/chijimi/asshuku/","'$R'/chijimi/resize/","'$R'/chijimi/jpg-png/","'$R'/chijimi/heic-jpg/","'$R'/qrin/","'$R'/qrin/url/","'$R'/qrin/wifi/","'$R'/qrin/yomitori/","'$R'/qrin/meishi/","'$R'/tojiru/","'$R'/tojiru/ketsugou/","'$R'/tojiru/bunkatsu/","'$R'/tojiru/gazou-pdf/","'$R'/tojiru/page-sakujo/"]}' \
             -w '\nHTTP %{http_code}\n'

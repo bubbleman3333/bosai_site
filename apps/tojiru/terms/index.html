@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--HEAD-->
+    <script>try{var s=JSON.parse(localStorage.getItem("tojiru:v1:prefs")||"{}");if(s.theme==="light"||s.theme==="dark")document.documentElement.dataset.theme=s.theme}catch(e){}</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/src/styles/app.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <a class="brand" href="%LINK_BASE%">
+        <img src="/favicon.svg" alt="" width="34" height="34"><span class="brand-name">Tojiru</span><span class="brand-ja">とじる</span>
+      </a>
+      <p class="brand-tag">PDF の結合・分割・ページ編集</p>
+    </header>
+    <main id="main" class="legal">
+      <h1>利用規約</h1>
+      <p class="note">この規約は雛形です。運営者名などは公開前に確定させます。</p>
+      <p>この利用規約（以下「本規約」）は、【運営者名】（以下「運営者」）が提供する Web ツール「Tojiru（とじる）」（以下「本サービス」）の利用条件を定めるものです。本サービスを利用した方（以下「利用者」）は、本規約に同意したものとみなします。</p>
+      <h2>第 1 条（サービスの内容）</h2>
+      <p>本サービスは、PDF の結合・分割・ページの削除・回転・複製・並べ替え・抽出、画像と PDF の相互変換、ページ番号・透かしの追加、文書情報（メタデータ）の編集と削除、画像の再圧縮による軽量化を、利用者のブラウザ内で行うツールです。</p>
+      <h2>第 2 条（ファイルとデータの取り扱い）</h2>
+      <ol>
+        <li>本サービスで読み込んだ PDF・画像は、利用者の端末のブラウザ内で処理され、運営者のサーバーや第三者には送信されません。</li>
+        <li>読み込んだファイルはページを閉じると破棄されます。設定（用紙サイズやページ番号の位置など）は、利用者の端末のブラウザ（localStorage）にのみ保存されます。</li>
+        <li>パスワード付きの PDF のパスワードは、利用者の端末で PDF を開くためだけに使い、保存・送信しません。</li>
+        <li>元のファイルは変更されません。保存したファイルの内容（ページの順番・向き・画質など）は、利用者自身で確認してから利用してください。</li>
+      </ol>
+      <h2>第 3 条（利用者の責任）</h2>
+      <p>利用者は、自らが権利を持つファイル、または利用の許諾を得たファイルを本サービスで扱うものとします。本サービスには、PDF のパスワードや編集の制限（保護）を解除する機能はありません。他人の権利を侵害する目的や、保護の回避を目的として本サービスを利用してはなりません。</p>
+      <h2>第 4 条（禁止事項）</h2>
+      <ul>
+        <li>法令または公序良俗に反する行為</li>
+        <li>本サービスの運営を妨げる行為、不正なアクセスや過度な負荷をかける行為</li>
+        <li>他人の著作権・プライバシーその他の権利を侵害する行為</li>
+      </ul>
+      <h2>第 5 条（免責）</h2>
+      <p>運営者は、本サービスの正確性・完全性・有用性を保証しません。本サービスで作成したファイルを利用した結果（提出・申請・送付の可否などを含みます）について、運営者の故意または重大な過失による場合を除き、責任を負いません。重要な書類は、保存したファイルを開いて内容を確認してから使ってください。</p>
+      <h2>第 6 条（広告）</h2>
+      <p>本サービスには、第三者の広告が表示される場合があります。</p>
+      <h2>第 7 条（オープンソースソフトウェア）</h2>
+      <p>本サービスは、次のオープンソースソフトウェアを利用しています（いずれも本サービスと同じ場所から配信し、外部の CDN は使いません）。</p>
+      <ul>
+        <li>pdf-lib（MIT License）— <a href="%LINK_BASE%licenses/pdf-lib-LICENSE.txt">ライセンス文</a>。同梱の pako（MIT・Zlib）<a href="%LINK_BASE%licenses/pako-LICENSE.txt">ライセンス文</a>、@pdf-lib/standard-fonts（MIT）<a href="%LINK_BASE%licenses/pdf-lib-standard-fonts-LICENSE.txt">ライセンス文</a>、@pdf-lib/upng（MIT）<a href="%LINK_BASE%licenses/pdf-lib-upng-LICENSE.txt">ライセンス文</a>、tslib（0BSD）<a href="%LINK_BASE%licenses/tslib-LICENSE.txt">ライセンス文</a></li>
+        <li>PDF.js（pdfjs-dist、Apache License 2.0）— <a href="%LINK_BASE%licenses/pdfjs-dist-LICENSE.txt">ライセンス文</a>。CMap・標準フォントなどの補助ファイルを含みます</li>
+        <li>Preact（MIT License）— <a href="%LINK_BASE%licenses/preact-LICENSE.txt">ライセンス文</a></li>
+      </ul>
+      <h2>第 8 条（変更・停止）</h2>
+      <p>運営者は、利用者に事前に通知することなく、本サービスの内容を変更し、または提供を停止・終了できるものとします。</p>
+      <h2>第 9 条（規約の変更）</h2>
+      <p>運営者は、必要に応じて本規約を変更できます。変更後の規約は、本サービス上に掲示した時点から効力を生じます。</p>
+      <h2>第 10 条（準拠法・管轄）</h2>
+      <p>本規約は日本法に準拠し、本サービスに関する紛争は、運営者の所在地を管轄する裁判所を第一審の専属的合意管轄裁判所とします。</p>
+      <h2>お問い合わせ</h2>
+      <p>運営者: 【運営者名】<br>連絡先: <!--CONTACT--></p>
+      <p class="updated">制定日: 2026 年 12 月 1 日</p>
+    </main>
+    <!--FOOTER-->
+  </body>
+</html>
