@@ -1,7 +1,7 @@
 {
   "name": "komado",
   "productName": "Komado",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "画面の隅の小窓で使う集中タイマー（ポモドーロ）と作業記録のデスクトップアプリ",
   "main": "src/main.js",
   "private": true,
