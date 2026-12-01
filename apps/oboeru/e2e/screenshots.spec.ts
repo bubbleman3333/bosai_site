@@ -1,0 +1,53 @@
+import { test, type Page } from '@playwright/test';
+import { NOW, SAMPLE, seed, tab } from './helpers.ts';
+
+// docs/ にスマホ幅のスクリーンショットを保存する（README 用）
+const shot = (page: Page, name: string) => page.screenshot({ path: `docs/screenshot-${name}.png` });
+
+test('スクリーンショット', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(NOW);
+  await seed(page, SAMPLE);
+  await page.goto('./');
+  const toApp = () => page.locator('#app').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8));
+  await toApp();
+  await shot(page, 'top');
+  await page.getByTestId('start-all').click();
+  await page.keyboard.press('Space');
+  await toApp();
+  await shot(page, 'study');
+  await page.getByRole('button', { name: 'やめる' }).click();
+  await page.locator('[data-mode="choice"]').click();
+  await page.getByTestId('opt-cram').check();
+  await page.getByTestId('start').click();
+  await page.getByTestId('choices').locator('[data-correct]').click();
+  await toApp();
+  await shot(page, 'choice');
+  await page.goto('aka-sheet/');
+  await page.getByTestId('start').click();
+  await page.getByTestId('face-q').locator('button.cloze').first().click();
+  await page.keyboard.press('3');
+  await toApp();
+  await shot(page, 'akasheet');
+  await tab(page, 'カード');
+  await page.locator('#cards-deck').selectOption({ label: '英単語 第1章（7）' });
+  await page.locator('#import summary').click();
+  await page.getByTestId('import-text').fill('表\t裏\tメモ\napple\tりんご\t\nfriend\t友だち\tShe is my best friend.\n"run\nfast"\t速く走る\t');
+  await page.getByTestId('import-preview').click();
+  await page.locator('#import').scrollIntoViewIfNeeded();
+  await shot(page, 'import');
+  await page.goto('./');
+  await tab(page, '記録');
+  await page.locator('#levels').scrollIntoViewIfNeeded();
+  await shot(page, 'stats');
+  await page.goto('insatsu/');
+  await page.getByTestId('print-area').scrollIntoViewIfNeeded();
+  await shot(page, 'print');
+  await page.goto('./');
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.getByTestId('start-all').click();
+  await page.keyboard.press('Space');
+  await toApp();
+  await shot(page, 'dark');
+});
