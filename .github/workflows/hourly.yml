@@ -96,6 +96,10 @@ jobs:
           (cd apps/dougubako && npm ci --no-audit --no-fund && \
             VITE_SITE_URL="$PAGES_ROOT/tools/" npm run build)
           rm -rf dist/tools && cp -r apps/dougubako/dist dist/tools
+          # Tedori の Web 版（apps/tedori-web → /tedori/）。拡張のプライバシーポリシー privacy.html は下で上書きコピーする
+          (cd apps/tedori-web && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="$PAGES_ROOT/tedori/" npm run build)
+          rm -rf dist/tedori && cp -r apps/tedori-web/dist dist/tedori
           mkdir -p dist/tedori
           cp apps/chrome-ext/store/privacy-policy.html dist/tedori/privacy.html
           # Search Console に登録するサイトマップの索引と、IndexNow の鍵ファイル
