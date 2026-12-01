@@ -1,0 +1,15 @@
+{
+  "name": "Shoumei（しょうめい）証明写真の作成と L 判印刷",
+  "short_name": "Shoumei",
+  "description": "証明写真を履歴書・パスポート・マイナンバーカードなどのサイズに切り抜き、L 判に並べて保存・印刷。写真は外部に送信しません。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#2f4b8f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
