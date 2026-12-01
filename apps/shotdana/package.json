@@ -1,0 +1,92 @@
+{
+  "name": "shotdana",
+  "productName": "Shotdana",
+  "version": "0.1.0",
+  "description": "スクリーンショットを OCR で読み取り、わかりやすい名前を付けて年/月のフォルダに自動整理するデスクトップアプリ",
+  "main": "src/main.js",
+  "private": true,
+  "author": "Shotdana",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "e2e": "playwright test --trace off",
+    "icons": "node scripts/gen-icons.mjs",
+    "dist": "electron-builder --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never"
+  },
+  "build": {
+    "appId": "app.shotdana.desktop",
+    "productName": "Shotdana",
+    "copyright": "Shotdana",
+    "files": [
+      "src/**/*",
+      "build/*.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/**"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Shotdana-Setup-${version}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "Shotdana-${version}-mac.${ext}"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Graphics",
+      "artifactName": "Shotdana-${version}.${ext}"
+    },
+    "publish": null
+  },
+  "dependencies": {
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/jpn": "1.0.0",
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bubbleman3333/bosai_site.git"
+  }
+}

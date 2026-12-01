@@ -1,0 +1,96 @@
+# 置き場所: .github/workflows/shotdana-release.yml（リーダーが配置する。apps/shotdana 内ではワークフローとして動かない）
+# デスクトップアプリ Shotdana を Mac・Windows・Linux 向けにビルドし、GitHub Releases に置く。
+# 起動方法: apps/shotdana を変更して main に入れる（package.json の version でリリースを作る）、
+# タグ shotdana-v0.1.0 などを push する、または Actions 画面から手動実行。
+# 同じ version のリリースがすでにあるときは、ビルドだけして上書きしない。
+name: shotdana-release
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/shotdana/**", ".github/workflows/shotdana-release.yml"]
+    tags: ["shotdana-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: apps/shotdana
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+          - os: windows-latest
+            script: dist:win
+          - os: ubuntu-latest
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/shotdana/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: 画面テスト（Linux のみ。xvfb で実アプリを起動）
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run e2e
+      - name: インストーラーを作る（署名なし）
+        run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shotdana-${{ matrix.os }}
+          path: |
+            apps/shotdana/release/*.dmg
+            apps/shotdana/release/*.exe
+            apps/shotdana/release/*.AppImage
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - name: バージョンを決める
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./apps/shotdana/package.json').version")
+          echo "tag=shotdana-v$v" >> "$GITHUB_OUTPUT"
+          if gh release view "shotdana-v$v" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.v.outputs.exists == 'false'
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        if: steps.v.outputs.exists == 'false'
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Shotdana ${{ steps.v.outputs.tag }}
+          files: dist/*
+          body: |
+            スクリーンショットの文字を読み取り、わかりやすい名前を付けて年/月のフォルダへ自動整理するデスクトップアプリです（無料版は 1 日 20 枚まで）。
+
+            - Windows: `Shotdana-Setup-*.exe`（「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」）
+            - Mac: `Shotdana-*-mac.dmg`（初回は Finder でアプリを右クリック →「開く」）
+            - Linux: `Shotdana-*.AppImage`
+
+            現在は署名なしの試作版です。
