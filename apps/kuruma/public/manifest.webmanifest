@@ -1,0 +1,17 @@
+{
+  "name": "Kuruma（くるま）ガソリン代・燃費・車の維持費の計算",
+  "short_name": "Kuruma",
+  "description": "ガソリン代と割り勘、給油の記録と満タン法の燃費グラフ、自動車税・車検・年間の維持費、カーローンと車種の比較。入力は外部に送信しません",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#1b3a5c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
