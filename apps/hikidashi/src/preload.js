@@ -1,18 +1,33 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 
+const call = (ch) => (...args) => ipcRenderer.invoke(ch, ...args);
+
 contextBridge.exposeInMainWorld('hikidashi', {
-  getState: () => ipcRenderer.invoke('get-state'),
-  copyText: (text) => ipcRenderer.invoke('copy-text', text),
-  expandTemplate: (id, inputs) => ipcRenderer.invoke('expand-template', id, inputs),
-  togglePin: (id) => ipcRenderer.invoke('toggle-pin', id),
-  removeHistory: (id) => ipcRenderer.invoke('remove-history', id),
-  clearHistory: () => ipcRenderer.invoke('clear-history'),
-  saveTemplate: (tpl) => ipcRenderer.invoke('save-template', tpl),
-  removeTemplate: (id) => ipcRenderer.invoke('remove-template', id),
-  updateSettings: (patch) => ipcRenderer.invoke('update-settings', patch),
-  hide: () => ipcRenderer.invoke('hide'),
-  contact: () => ipcRenderer.invoke('contact'),
+  getState: call('get-state'),
+  deliver: call('deliver'), // ({kind:'text', text} | {kind:'image', id}, {paste})
+  useTemplate: call('use-template'),
+  imageData: call('image-data'),
+  togglePin: call('toggle-pin'),
+  setPinFolder: call('set-pin-folder'),
+  removeHistory: call('remove-history'),
+  clearHistory: call('clear-history'),
+  saveTemplate: call('save-template'),
+  removeTemplate: call('remove-template'),
+  moveTemplate: call('move-template'),
+  moveTemplateBy: call('move-template-by'),
+  exportTemplates: call('export-templates'),
+  importTemplates: call('import-templates'),
+  updateSettings: call('update-settings'),
+  setShortcut: call('set-shortcut'),
+  captureShortcut: call('capture-shortcut'),
+  activateLicense: call('activate-license'),
+  recheckLicense: call('recheck-license'),
+  deactivateLicense: call('deactivate-license'),
+  openPurchase: call('open-purchase'),
+  requestAccessibility: call('request-accessibility'),
+  hide: call('hide'),
+  contact: call('contact'),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
-  onFocusSearch: (fn) => ipcRenderer.on('focus-search', () => fn()),
+  onShown: (fn) => ipcRenderer.on('shown', (_e, tab) => fn(tab)),
 });
