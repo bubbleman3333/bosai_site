@@ -22,6 +22,7 @@ const LANDING_SOURCES: Record<string, string> = {
   chijimi: 'chijimi/src/site.ts',
   qrin: 'qrin/src/site.ts',
   tojiru: 'tojiru/src/site.ts',
+  hiroba: 'hiroba/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
 
@@ -146,6 +147,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     'freelance-docs': 'freelance-docs/src/config/otherTools.ts',
     'inbound-signs': 'inbound-signs/src/otherTools.ts',
     shindan: 'shindan/src/otherTools.ts',
+    hiroba: 'hiroba/src/otherTools.ts',
   };
 
   it('公開中の Web ツールすべてにある（tojiru は別の作業で足す）', () => {
