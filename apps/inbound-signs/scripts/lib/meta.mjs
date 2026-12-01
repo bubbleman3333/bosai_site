@@ -21,7 +21,7 @@ export function allowIndexing(env) {
 }
 
 /** <head> に入れるタグ（title・description は index.html 側の固定値に任せず、ここで一元化する） */
-export function headTags(env, { title, description, themeColor }) {
+export function headTags(env, { title, description, themeColor, jsonLd }) {
   const site = siteUrlOf(env.VITE_SITE_URL);
   const tags = [
     `<title>${esc(title)}</title>`,
@@ -42,5 +42,7 @@ export function headTags(env, { title, description, themeColor }) {
       `<meta name="twitter:image" content="${esc(site)}og.png" />`,
     );
   }
+  // 構造化データ（</script> で閉じられないよう < をエスケープ）
+  for (const ld of jsonLd ?? []) tags.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
   return tags.join('\n    ');
 }

@@ -424,3 +424,19 @@ select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radi
 .other-tools-h { font-weight: 700; }
 .legal-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0; font-size: 0.9rem; }
 .qr-count { margin: 0.25rem 0; font-size: 0.9rem; }
+
+/* 作成画面の下の説明（index.html に静的に書き出す。検索エンジン・JS なしでも読める） */
+.seo { max-width: 1100px; margin: 0 auto 2rem; padding: 0 1.5rem; }
+.seo-block { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.seo-block h2 { font-size: 1.1rem; margin: 0 0 0.75rem; padding-left: 0.6rem; border-left: 4px solid var(--color-primary); }
+.seo-block p { margin: 0 0 0.6rem; }
+.seo-block .howto { margin: 0; padding-left: 1.4rem; }
+.seo .faq-item { border-top: 1px solid var(--color-line); padding: 0.6rem 0; }
+.seo .faq-item:first-child { border-top: none; }
+.seo .faq-item summary { cursor: pointer; font-weight: 700; }
+.seo .faq-item p { margin: 0.5rem 0 0; color: var(--color-ink-soft); }
+
+/* ツール本体（#app）は JS で描画される。描画前は下の説明を隠し、押し下げによる見た目のずれ（CLS）を防ぐ */
+@media (scripting: enabled) {
+  #app:not([data-mounted]) ~ * { visibility: hidden; }
+}
