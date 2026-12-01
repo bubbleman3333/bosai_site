@@ -105,7 +105,9 @@ jobs:
             VITE_SITE_URL="$PAGES_ROOT/kawaru/" npm run build)
           (cd apps/nenga && npm ci --no-audit --no-fund && \
             VITE_SITE_URL="$PAGES_ROOT/nenga/" npm run build)
-          for app in freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin tojiru guide hiroba kujibiki hakaru iro tatan tokei karada kawaru nenga; do
+          (cd apps/kakeibo && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="$PAGES_ROOT/kakeibo/" npm run build)
+          for app in freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin tojiru guide hiroba kujibiki hakaru iro tatan tokei karada kawaru nenga kakeibo; do
             rm -rf "dist/$app" && cp -r "apps/$app/dist" "dist/$app"
           done
           # 全ツールの入口（apps/dougubako → /tools/）
