@@ -2,12 +2,20 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>フリーランス取引書類キット（試作版）</title>
+    <meta name="theme-color" content="#0F1F3D" />
+    <!--HEAD-->
+    <script src="%BASE%theme-init.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="seo-hero" class="seo-hero"><!--HERO--></div>
+    <div id="root" data-route="home">
+      <noscript><p class="noscript">書類の作成には JavaScript を有効にしてください。</p></noscript>
+    </div>
+    <div id="seo-body" class="seo-body"><!--SEO_BODY--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

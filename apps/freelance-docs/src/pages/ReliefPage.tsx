@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/PageTitle'
 import { useState } from 'react'
 import { RELIEF_META } from '../config/rules'
 import { SourceNote } from '../components/SourceNote'
@@ -48,7 +49,7 @@ export function ReliefPage() {
 
   return (
     <div className="page page--narrow">
-      <h1>2割特例・3割特例の判定</h1>
+      <PageTitle>2割特例・3割特例の判定</PageTitle>
       <p className="lead">インボイス登録で課税事業者になった小規模事業者向けの特例が使えそうかを、目安として判定します。</p>
       <div className="card">
         <fieldset>

@@ -18,29 +18,32 @@ import {
 import { TermsSheet } from './TermsSheet'
 import { PartyPicker, SavePartyButton } from '../components/BookTools'
 import { useToast } from '../hooks/useToast'
-import { RecordIssue } from '../components/RecordIssue'
+import { RecordTerms } from '../components/RecordIssue'
+import { PageTitle } from '../components/PageTitle'
+import { normalizeBizDoc } from '../lib/bizdoc'
+import { todayIso } from '../lib/dates'
+import { makeRecord, putDoc, suggestNumber } from '../lib/docs'
+import { loadDocs, loadSettings } from '../lib/store'
+import { notify } from '../hooks/useStore'
 import { navigate } from '../hooks/useHashRoute'
 import { useBook } from '../hooks/useBook'
 import { track } from '../lib/analytics'
-import { setFlash } from '../lib/flash'
-import { emptyInvoice } from '../lib/invoice'
-import { hasDraft, loadDraft, saveDraft } from '../lib/storage'
 import { termsToInvoice } from '../lib/termsToInvoice'
 
-/** 明示書から請求書の下書きを作り、請求書タブへ移る。上書きを断ったら何もしない */
+/** 明示書から請求書を作り、請求書の画面へ移る */
 function makeInvoice(t: TermsInput, profile: ReturnType<typeof useBook>['profile']) {
-  if (hasDraft('invoice')) {
-    const cur = loadDraft('invoice', emptyInvoice())
-    const blank = JSON.stringify(cur) === JSON.stringify(emptyInvoice())
-    if (!blank && !confirm('請求書の下書きがあります。明示書の内容で上書きしますか？')) return false
+  const inv = normalizeBizDoc({ ...termsToInvoice(t, profile), kind: 'invoice' }, 'invoice')
+  const s = loadSettings()
+  if (s.autoNumber) inv.invoiceNumber = suggestNumber('invoice', inv.issueDate || todayIso(), loadDocs(), s)
+  if (!inv.issueDate) inv.issueDate = todayIso()
+  const r = putDoc(makeRecord('invoice', inv))
+  if (!r.ok) {
+    alert(r.error)
+    return false
   }
-  const inv = termsToInvoice(t, profile)
-  if (!saveDraft('invoice', inv)) return false
-  const msgs = ['明示書から作成しました。金額・税率・登録番号を確認してください。']
-  if (t.expenses.trim()) msgs.push('経費は明細に含めていません。必要なら明細を追加してください。')
-  setFlash(...msgs)
+  notify()
   track('terms_to_invoice')
-  navigate('invoice')
+  navigate(`doc/${r.record.id}`)
   return true
 }
 
@@ -65,7 +68,7 @@ export function TermsPage() {
 
   return (
     <div className="page">
-      <h1>取引条件明示書（フリーランス法）</h1>
+      <PageTitle>取引条件明示書（フリーランス法）</PageTitle>
       <p className="lead">
         フリーランスに業務を委託するとき、直ちに明示しなければならない取引条件（法3条）を入力し、漏れをチェックして書面にします。
       </p>
@@ -226,7 +229,7 @@ export function TermsPage() {
               この内容で請求書を作る
             </button>
           </div>
-          <RecordIssue kind="terms" counterpart={t.freelancerName || t.clientName} docDate={t.commissionDate} snapshot={t} />
+          <RecordTerms terms={t} />
           <div className="sheet-wrap">
             <TermsSheet t={t} />
           </div>
