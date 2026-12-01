@@ -30,6 +30,7 @@ const LANDING_SOURCES: Record<string, string> = {
   tokei: 'tokei/src/site.ts',
   karada: 'karada/src/site.ts',
   kawaru: 'kawaru/src/site.ts',
+  nenga: 'nenga/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -173,6 +174,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     tokei: 'tokei/src/otherTools.ts',
     karada: 'karada/src/otherTools.ts',
     kawaru: 'kawaru/src/otherTools.ts',
+    nenga: 'nenga/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
