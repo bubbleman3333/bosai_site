@@ -7,6 +7,7 @@ import { CATEGORIES, categoryById, type Category, type CategoryId } from './data
 import { COMBOS } from './data/combos.ts';
 import { TOOLS, toolById, type Tool } from './data/tools.ts';
 import { desktopAssets, isExternalTool, landingHref, releaseListUrl, releaseTagUrl, REPO_TREE_URL, toolHref, type LinkCtx } from './lib/links.ts';
+import { UPDATES_PAGE, updatesBody } from './updatesPage.ts';
 
 export const APP_NAME = 'Dougubako';
 export const APP_NAME_JA = 'どうぐばこ';
@@ -25,7 +26,7 @@ export type SiteOpts = LinkCtx & {
   versions: Record<string, string>;
 };
 
-export type PageKind = 'top' | 'category' | 'legal';
+export type PageKind = 'top' | 'category' | 'legal' | 'updates';
 export type Page = {
   id: string;
   kind: PageKind;
@@ -52,7 +53,7 @@ export const LEGAL_PAGES: Page[] = [
   { id: 'privacy', kind: 'legal', path: 'privacy/', title: `プライバシーポリシー｜${SITE_NAME}`, description: `${SITE_NAME}の利用者情報の取り扱い（お気に入りは端末にだけ保存、アクセス解析なし）について。` },
 ];
 
-export const ALL_PAGES: Page[] = [TOP, ...CATEGORY_PAGES, ...LEGAL_PAGES];
+export const ALL_PAGES: Page[] = [TOP, ...CATEGORY_PAGES, UPDATES_PAGE, ...LEGAL_PAGES];
 
 /* ───────── 小物 ───────── */
 
@@ -447,6 +448,7 @@ function legalBody(p: Page, o: SiteOpts): string {
 export function bodyHtml(p: Page, o: SiteOpts): string {
   if (p.kind === 'top') return topBody(o);
   if (p.kind === 'category') return categoryBody(categoryById(p.category!), o);
+  if (p.kind === 'updates') return updatesBody(o);
   return legalBody(p, o);
 }
 

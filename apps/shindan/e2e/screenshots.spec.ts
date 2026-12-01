@@ -7,6 +7,8 @@ test.skip(({ viewport }) => (viewport?.width ?? 0) > 400, 'mobile のみ');
 
 async function settle(page: Page) {
   await page.mouse.move(0, 0);
+  // 「もっと便利に」の欄（訪問回数で中身が変わる）は retention.spec.ts で確かめるので、回帰スクリーンショットからは外す
+  await page.addStyleTag({ content: '#rt{display:none!important}' });
   await page.evaluate(() => document.fonts.ready);
   // 画像の読みこみ完了を待つ
   await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete));

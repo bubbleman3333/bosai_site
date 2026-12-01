@@ -46,6 +46,8 @@ try {
   };
   await shot(og, 1200, 630, 'og.png');
   await shot(icon(180, 14), 180, 180, 'apple-touch-icon.png');
+  await shot(icon(192, 16), 192, 192, 'icon-192.png');
+  await shot(icon(512, 44), 512, 512, 'icon-512.png');
 } finally {
   await browser.close();
 }

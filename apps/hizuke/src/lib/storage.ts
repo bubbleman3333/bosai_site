@@ -71,3 +71,41 @@ export function fromQuery(search: string): { tool: string | null; params: Record
   for (const [k, v] of q) if (k !== 't') params[k] = v.slice(0, 500);
   return { tool: q.get('t'), params };
 }
+
+/* ---- 前回の入力（ツールごと）。URL に条件が無いときだけ復元する ---- */
+const INPUTS_KEY = 'hizuke:v1:inputs';
+const INPUT_MAX_CHARS = 500;
+
+export type SavedInputs = Record<string, Record<string, string>>;
+
+/** 保存値を読み取る。壊れた値・文字列でない値は捨てる */
+export function parseInputs(raw: unknown): SavedInputs {
+  const out: SavedInputs = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [tool, params] of Object.entries(raw as Record<string, unknown>)) {
+    if (!params || typeof params !== 'object' || Array.isArray(params)) continue;
+    const p: Record<string, string> = {};
+    for (const [k, v] of Object.entries(params as Record<string, unknown>)) if (typeof v === 'string') p[k] = v.slice(0, INPUT_MAX_CHARS);
+    out[tool] = p;
+  }
+  return out;
+}
+
+export const loadInputs = (): SavedInputs => parseInputs(read<unknown>(INPUTS_KEY));
+
+/** 既定値に、保存してあった値を重ねる（既定値に無い項目は使わない） */
+export function restoreParams(defaults: Record<string, string>, saved: Record<string, string> | undefined): Record<string, string> {
+  if (!saved) return defaults;
+  const out = { ...defaults };
+  for (const k of Object.keys(defaults)) if (typeof saved[k] === 'string') out[k] = saved[k];
+  return out;
+}
+
+/** そのツールの入力を保存する。既定値と同じなら（リセットしたときなど）保存値を消す */
+export function rememberInputs(tool: string, params: Record<string, string>, defaults: Record<string, string>) {
+  const all = loadInputs();
+  const same = Object.keys({ ...defaults, ...params }).every((k) => (params[k] ?? '') === (defaults[k] ?? ''));
+  if (same) delete all[tool];
+  else all[tool] = params;
+  write(INPUTS_KEY, all);
+}

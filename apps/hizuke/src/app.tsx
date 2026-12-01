@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { TOOLS, type ToolId } from './meta.ts';
 import { todaySerial } from './lib/date.ts';
 import { buildIcs, icsFileName } from './lib/ics.ts';
-import { fromQuery, loadHistory, loadSettings, pushHistory, saveHistory, saveSettings, toQuery, type FontSize, type HistoryItem, type Settings, type Theme } from './lib/storage.ts';
+import { fromQuery, loadHistory, loadInputs, rememberInputs, restoreParams, loadSettings, pushHistory, saveHistory, saveSettings, toQuery, type FontSize, type HistoryItem, type Settings, type Theme } from './lib/storage.ts';
 import { ActionsCtx, Modal, Segmented, Toggle, type Actions, type IcsFile } from './components/ui.tsx';
 import { AdSlot } from './components/AdSlot.tsx';
 import { ToolIcon, UiIcon } from './components/Icon.tsx';
@@ -59,6 +59,11 @@ function initialState(pageTool: ToolId, init: Params | undefined, today: number)
   const params = {} as Record<ToolId, Params>;
   for (const id of TOOL_IDS) params[id] = DEFS[id].defaults(today, id === pageTool ? init : undefined);
   if (Object.keys(q.params).length) params[tool] = { ...params[tool], ...q.params };
+  // URL に条件が無ければ、前回の入力を復元する（ランディングページの初期値があるツールはそちらを優先）
+  else if (!q.tool) {
+    const saved = loadInputs();
+    for (const id of TOOL_IDS) if (!(id === pageTool && init)) params[id] = restoreParams(params[id], saved[id]);
+  }
   return { tool, params };
 }
 
@@ -93,6 +98,10 @@ export function App({ pageId, pageTool, init }: { pageId: string; pageTool?: str
   }, [settings]);
 
   const query = toQuery(tool, params[tool]);
+  // 入力を端末に保存して、次に開いたときに続きから使えるようにする
+  useEffect(() => {
+    if (dirty) rememberInputs(tool, params[tool], DEFS[tool].defaults(today, tool === homeTool ? init : undefined));
+  }, [query, dirty]);
   // 入力したら URL に状態を入れる（共有・再読みこみで同じ結果）
   useEffect(() => {
     if (!dirty) return;

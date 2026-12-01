@@ -7,7 +7,7 @@ const executablePath =
   process.env.PW_CHROMIUM_PATH || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 
 export const E2E_SITE_URL = 'https://shindan.example.test';
-const PORT = 4173;
+const PORT = Number(process.env.E2E_PORT || 4173);
 
 export default defineConfig({
   testDir: './e2e',
@@ -33,6 +33,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { VITE_SITE_URL: E2E_SITE_URL },
+    env: { VITE_SITE_URL: E2E_SITE_URL, VITE_CONTACT_EMAIL: 'contact@example.com' },
   },
 });

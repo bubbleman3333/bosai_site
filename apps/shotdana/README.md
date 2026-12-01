@@ -64,6 +64,11 @@
 | **設定（規則のプレビュー）** | **はじめのガイド** |
 | ![設定](docs/screenshot-settings.png) | ![ガイド](docs/screenshot-guide.png) |
 
+## 新しい版のお知らせ・ヒント・ご意見
+
+- **新しい版のお知らせ**: 起動時に、前回から 24 時間以上たっていれば 1 日 1 回だけ GitHub Releases の公開 API（`api.github.com/repos/bubbleman3333/bosai_site/releases`）を読み、新しい版があれば画面の上に小さく知らせる（ダウンロードはボタンを押したときにブラウザで。自動では入れ替えない）。**送るのはリクエストだけ**（`Accept` と固定の `User-Agent: Shotdana-update-check`）で、設定・記録・ライセンスなど**利用者の情報は送らない**。設定画面の「新しい版を確認する」でオフにできる。
+- **使い方のヒント**は初回起動から 3 日たってから 1 日 1 つ（閉じる・表示しないを選べる）。設定画面の「ご意見を送る」で、件名に版と OS を入れたメールを開く。
+
 ## 無料版 / Pro
 
 - **無料版**: 自動整理は 1 日 20 枚まで（「今ある画像も整理する」も含む）。上限を超えた画像はそのまま残し、画面上部でお知らせします。翌日になるとまた整理します。検索・タグ・編集・元に戻すなどのほかの機能は、無料版でもすべて使えます。
@@ -106,7 +111,7 @@ node scripts/make-fixtures.js   # E2E 用の文字入りテスト画像（e2e/fi
   9. 画面のスクリーンショット（`docs/`）
 - CI と同じく遅い環境で確かめるときは `CI=1 taskset -c 0 xvfb-run -a npm run e2e`（CPU を 1 つに絞る）。`SHOTDANA_OCR_DELAY`（ミリ秒）でモックの OCR を遅くできます。テストでは `SHOTDANA_NO_NOTIFY` で通知を止めています。
 - **OCR**: 1 件目の E2E は本物の tesseract.js で `e2e/fixtures/*.png`（小さな文字入り画像）を読みます。開発環境では言語データの CDN（cdn.jsdelivr.net）に接続できなかったため、devDependencies の `@tesseract.js-data/jpn`・`eng`（npm で配布されている同じ言語データ）をアプリのキャッシュ（`<userData>/tessdata`）に置いてから起動しています。つまり「キャッシュから読む」経路は本物で確認済みで、「初回に CDN から取得する」経路は E2E では確認していません。言語データのパッケージが無い場合、このテストは自動で OCR モックに切り替わります。ほかの E2E は速さのため OCR モック（`SHOTDANA_OCR_MOCK`）を使います。
-- テスト用の環境変数: `SHOTDANA_USER_DATA`（保存先）、`SHOTDANA_WATCH_DIR` / `SHOTDANA_OUTPUT_DIR`（既定のフォルダ）、`SHOTDANA_SHOW_ON_START`（起動時に画面を出す）、`SHOTDANA_SKIP_GUIDE`（初回ガイドを出さない）、`SHOTDANA_OCR_MOCK`（`{ "画像の sha256 かファイル名の一部": "読み取り結果" }` の JSON）、`SHOTDANA_LANG_PATH`（言語データの取得元を変える）。
+- テスト用の環境変数: `SHOTDANA_USER_DATA`（保存先）、`SHOTDANA_WATCH_DIR` / `SHOTDANA_OUTPUT_DIR`（既定のフォルダ）、`SHOTDANA_SHOW_ON_START`（起動時に画面を出す）、`SHOTDANA_SKIP_GUIDE`（初回ガイドを出さない）、`SHOTDANA_OCR_MOCK`（`{ "画像の sha256 かファイル名の一部": "読み取り結果" }` の JSON）、`SHOTDANA_LANG_PATH`（言語データの取得元を変える）、`SHOTDANA_RELEASES_URL`（新しい版の確認先。`off` で確認しない）、`SHOTDANA_NO_OPEN`（ブラウザ・メールを実際には開かない）。この 2 つはパッケージ化していないときだけ効く。
 
 ## ビルド
 
