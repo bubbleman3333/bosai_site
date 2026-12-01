@@ -44,7 +44,7 @@ https://bubbleman3333.github.io/bosai_site/tools/
 ### tools-4 【旬: 通年】
 🖼 なし（テキストのみ）
 ```
-自分用に作っていた小さなツールを、ひとつの入口にまとめて公開しました。
+小さな無料ツールを、ひとつの入口にまとめて公開しています。
 
 ・請求書キット
 ・お金の計算
@@ -157,9 +157,9 @@ https://bubbleman3333.github.io/bosai_site/freelance-docs/seikyusho/
 ### freelance-3 【旬: 通年】
 🖼 `apps/freelance-docs/docs/mobile-editor.png`
 ```
-報酬の源泉徴収、100 万円を超える部分は 20.42% になるのを毎回調べていました。
+報酬の源泉徴収、100 万円を超える部分は 20.42% になるのを毎回調べていませんか。
 
-なので計算を組み込みました。税抜／税込の選択と内訳の表示つき。
+請求書を作る画面に計算を組み込みました。税抜／税込の選択と内訳の表示つき。
 
 ※税務の助言ではありません。最終確認は必ずご自身で。
 
@@ -181,7 +181,7 @@ https://bubbleman3333.github.io/bosai_site/freelance-docs/torihiki-joken-meijish
 ### freelance-5 【旬: 12 月・年末の締め】
 🖼 `apps/freelance-docs/docs/desktop-stats.png`
 ```
-年末に「今年いくら請求したっけ」を数えるのが大変だったので、書類の一覧と集計の画面をつけました。
+年末の「今年いくら請求したっけ」に答えられるよう、書類の一覧と集計の画面があります。
 
 データはこのブラウザの中だけ。バックアップの保存もできます。
 
@@ -423,7 +423,7 @@ https://bubbleman3333.github.io/bosai_site/qrin/
 ### qrin-2 【旬: 年末年始の帰省・来客】
 🖼 `apps/qrin/docs/mobile-create.png`
 ```
-来客に Wi-Fi のパスワードを口で伝えるのをやめました。
+来客に Wi-Fi のパスワードを口で伝えるの、やめませんか。
 
 Wi-Fi の QR コードを作って印刷しておけば、カメラで読むだけでつながります。
 
@@ -521,7 +521,7 @@ https://bubbleman3333.github.io/bosai_site/tojiru/
 ### tatekae-1 【旬: 12 月・忘年会、年末旅行】
 🖼 `marketing/images/tatekae-ogp-1200x630.png`
 ```
-旅行の精算、「A さんが B さんに…」と考えるのが面倒なので作りました。
+旅行の精算、「A さんが B さんに…」と考えるのは面倒です。
 
 誰がいくら立て替えたかを入れると、誰が誰にいくら払えば終わるかを、送金の回数が最少になるように出します。
 
@@ -827,7 +827,7 @@ https://bubbleman3333.github.io/bosai_site/tools/desktop/
 ### komado-4 【旬: 4 月・新年度】
 🖼 `apps/komado/docs/screenshot-mini.png`
 ```
-タイマーのウィンドウが大きくて邪魔、という不満から作ったアプリです。
+タイマーのウィンドウが大きくて邪魔、という人のためのアプリです。
 
 90〜300px の丸い小窓。透明度も変えられるので、動画や資料の上に置いても気になりません。
 
