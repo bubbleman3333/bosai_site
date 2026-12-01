@@ -18,8 +18,9 @@ import {
   robotsTxt,
   sitemapXml,
 } from './src/site.ts';
+import { normalizeAppsRoot } from './src/otherTools.ts';
 
-type Opts = { siteUrl: string; base: string; noindex: boolean; email: string };
+type Opts = { siteUrl: string; base: string; noindex: boolean; email: string; appsRoot: string };
 
 /**
  * HTML の差しこみ（title・canonical・OGP・構造化データ・説明・フッター）と、
@@ -34,7 +35,7 @@ function sitePlugin(o: Opts): Plugin {
     },
     transformIndexHtml(html, ctx) {
       const rel = ctx.path.replace(/^\//, '').replace(/index\.html$/, '');
-      let out = html.replace('<!--FOOTER-->', footerHtml(o.base, o.email, new Date().getFullYear())).replace(/<!--CONTACT-->/g, contactHtml(o.email)).replace(/%LINK_BASE%/g, o.base);
+      let out = html.replace('<!--FOOTER-->', footerHtml(o.base, o.email, new Date().getFullYear(), o.appsRoot)).replace(/<!--CONTACT-->/g, contactHtml(o.email)).replace(/%LINK_BASE%/g, o.base);
       const legal = LEGAL_PAGES.find((p) => p.path === rel);
       if (legal) return out.replace('<!--HEAD-->', headHtml({ siteUrl: o.siteUrl, path: legal.path, title: legal.title, description: legal.description, noindex: o.noindex }));
       // トップ: ビルド時はプレースホルダーを残し、writeBundle で各ページを書き出す。開発サーバーではここで埋める
@@ -70,7 +71,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL);
   // base は VITE_BASE、無ければ公開 URL のパス（例: /bosai_site/mojikazoe/）。ランディングページを別階層に置くため絶対パスにする
   const base = normalizeBase(env.VITE_BASE || new URL(siteUrl).pathname);
-  const opts: Opts = { siteUrl, base, noindex: env.VITE_NOINDEX === 'true', email: env.VITE_CONTACT_EMAIL ?? '' };
+  const opts: Opts = { siteUrl, base, noindex: env.VITE_NOINDEX === 'true', email: env.VITE_CONTACT_EMAIL ?? '', appsRoot: normalizeAppsRoot(env.VITE_APPS_ROOT) };
   return {
     base,
     plugins: [preact(), sitePlugin(opts)],
