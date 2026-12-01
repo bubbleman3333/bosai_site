@@ -1,0 +1,17 @@
+{
+  "name": "Mochimono（もちもの）持ち物・やることのチェックリスト",
+  "short_name": "Mochimono",
+  "description": "旅行・出張・防災・引っ越しの持ち物とやることを、条件に合わせて作ってチェック。データは端末の中だけ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f2",
+  "theme_color": "#1f6b52",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
