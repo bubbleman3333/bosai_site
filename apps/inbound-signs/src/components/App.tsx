@@ -5,7 +5,8 @@ import { PreRegister, Pricing } from './PreRegister';
 import { AllergenDisclaimer, MACHINE_NOTE_JA, SourceNote } from './Disclaimer';
 import { getRaw, save } from '../lib/storage';
 import { loadState, STATE_KEY, type AppState } from '../lib/state';
-import { APP_TITLE, type Plan } from '../config';
+import { type Plan } from '../config';
+import { SEO_TITLE } from '../seo';
 import type { EditorTab } from '../router';
 import { ShopTab } from './ShopTab';
 import { HUB_DIR, OTHER_TOOLS, normalizeAppsRoot } from '../otherTools';
@@ -20,7 +21,7 @@ export function App({ tab }: { tab: EditorTab }) {
 
   useEffect(() => {
     document.documentElement.lang = 'ja';
-    document.title = APP_TITLE;
+    document.title = SEO_TITLE;
   }, []);
 
   // ページを離れる瞬間は、デバウンスを待たずに保存する（保存直後に閉じても失われないように）

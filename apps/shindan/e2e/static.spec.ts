@@ -32,3 +32,25 @@ test('構造化データ（トップ: WebSite、タイプ: Article）', async ({
   expect(art['@type']).toBe('Article');
   expect(art.url).toBe(`${SITE}/t/dig-buy/`);
 });
+
+test('JS なしでも本文が読める（タイプ・図鑑・トップ）と、タイプ同士がリンクでつながる', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/t/dig-say/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('深夜の考察コウモリ');
+  await expect(page.getByRole('heading', { name: 'あるある' })).toBeVisible();
+  await expect(page.locator('.aruaru li')).toHaveCount(5);
+  await expect(page.getByRole('heading', { name: '相性のいいタイプ' })).toBeVisible();
+  // 自分以外の 11 タイプ＋相性の 2 つ＋図鑑
+  await expect(page.locator('a[href*="/t/"]')).toHaveCount(13);
+  await expect(page.locator('a[href$="/types/"]')).toHaveCount(1);
+  await page.goto('/types/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('いきもの図鑑');
+  await expect(page.locator('.zukan-list a')).toHaveCount(12);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('推し活いきもの診断');
+  await expect(page.locator('a[href*="/t/"]')).toHaveCount(12);
+  await page.goto('/en/t/dig-say/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Midnight Theory Bat');
+  await ctx.close();
+});
