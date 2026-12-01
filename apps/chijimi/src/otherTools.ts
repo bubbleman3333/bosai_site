@@ -11,6 +11,7 @@ export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
+  { id: "tojiru", label: "PDF の結合・分割", name: "Tojiru", desc: "結合・分割・回転・画像⇔PDF の変換" },
   { id: "mojikazoe", label: "文字数カウント＆文章チェック", name: "Mojikazoe", desc: "文字数・原稿用紙の枚数・SNS の残り文字数" },
 ];
 
