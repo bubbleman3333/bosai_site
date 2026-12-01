@@ -1,6 +1,6 @@
-# X（旧 Twitter）投稿の下書き — 15 ツール × 5 本
+# X（旧 Twitter）投稿の下書き — 16 本 × 5 本（ツール・入口・記事サイト）
 
-- どれも **140 字以内**（URL は X の数え方で 23 文字＝全角 11.5 字分として確認済み。`node marketing/sns/check-x.mjs` で再確認できます）。
+- どれも X の上限内（全角 140 字＝重み 280。URL は 23、全角は 2、半角は 1 で数える）。`node marketing/sns/check-x.mjs` で全投稿を確認できます。
 - コードブロックの中身をそのまま貼ってください。`🖼` は添付する画像の候補（リポジトリ内のパス）。
 - ハッシュタグは 0〜1 個に抑えています。付けるなら投稿の最後に 1 つだけ。
 - 【旬】は出すとよい時期。詳しくは [calendar.md](calendar.md)。
@@ -71,6 +71,64 @@ Windows・Mac・Linux 対応。
 
 https://bubbleman3333.github.io/bosai_site/tools/desktop/
 ```
+
+---
+
+## 記事サイト（guide）
+
+> 記事は「役に立つ情報」なので、ツールの宣伝より拡散されやすい枠です。記事の中から各ツールに誘導されます。画像は記事ごとの OGP（`apps/guide/public/og/<slug>.png`）がカードに自動で出ます。
+
+### guide-1 【旬: 12 月・年末年始】
+🖼 なし（リンクカード）
+```
+「3 営業日後」って、年末年始をはさむといつ？
+
+土日祝・年末年始の扱いと、営業日の数え方をまとめました。
+
+https://bubbleman3333.github.io/bosai_site/guide/eigyoubi-kazoekata/
+```
+
+### guide-2 【旬: 1〜3 月・確定申告】
+🖼 なし（リンクカード）
+```
+フリーランスの報酬の源泉徴収は 10.21%、100 万円を超える部分は 20.42%。
+
+計算の仕方と、請求書への書き方を例つきでまとめました。
+
+https://bubbleman3333.github.io/bosai_site/guide/gensen-choshu-keisan/
+```
+
+### guide-3 【旬: 12 月・忘年会、3〜4 月・歓送迎会】
+🖼 なし（リンクカード）
+```
+飲み会の割り勘で端数が出たとき、どう決めるのがもめないか。
+
+100 円単位、幹事負担、傾斜割り勘の決め方をまとめました。
+
+https://bubbleman3333.github.io/bosai_site/guide/warikan-hasu-kimekata/
+```
+
+### guide-4 【旬: 3〜6 月・就活】
+🖼 なし（リンクカード）
+```
+ES の「400 字以内」は何文字書けばいい？
+
+8〜9 割が目安と言われる理由と、オーバーしたときの削り方をまとめました。
+
+https://bubbleman3333.github.io/bosai_site/guide/es-mojisu-meyasu/
+```
+
+### guide-5 【旬: 通年】
+🖼 なし（リンクカード）
+```
+消費税の計算、1 円ずれるのはなぜ？
+
+切り捨て・四捨五入のどれが正しいか、税込から税抜を逆算するときの注意などを記事にまとめています。
+
+https://bubbleman3333.github.io/bosai_site/guide/
+```
+
+ほかに季節で使いやすい記事: `wareki-seireki-hayamihyou`（1 月・4 月）、`ryokou-tatekae-seisan`（旅行シーズン）、`pdf-ketsugou-smartphone`（2〜3 月）、`gazou-200kb-ika`（3〜4 月）、`genkou-youshi-kazoekata`（7〜8 月）、`pomodoro-yarikata`（1 月・受験）、`screenshot-seiri-houhou`（12 月・大掃除）、`dosoku-kingen-eigo-harigami`（2〜3 月・9〜10 月）、`x-mojisu-kazoekata`（通年）。URL は `https://bubbleman3333.github.io/bosai_site/guide/<slug>/`。
 
 ---
 
@@ -539,7 +597,7 @@ https://bubbleman3333.github.io/bosai_site/inbound-signs/
 ```
 機械翻訳だと不安な貼り紙の文言を、定型文の辞書から選ぶ方式にしました。
 
-「ゴミはお持ち帰りください」「この先関係者以外立入禁止」など、よく使う文をそのまま多言語で。
+「先に食券をお買い求めください」「関係者以外立入禁止」など、よく使う文をそのまま多言語で。
 
 https://bubbleman3333.github.io/bosai_site/inbound-signs/
 ```

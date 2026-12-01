@@ -4,6 +4,7 @@
 ここにあるものは下書きで、**まだどこにも投稿・登録・送信していません**。実際に出すのはあなた（リポジトリの所有者）です。
 
 - 入口: https://bubbleman3333.github.io/bosai_site/tools/
+- 記事サイト（使い方・お役立ち 37 本）: https://bubbleman3333.github.io/bosai_site/guide/
 - デスクトップアプリの配布ページ: https://bubbleman3333.github.io/bosai_site/tools/desktop/ （実体は GitHub Releases）
 
 ---
@@ -12,7 +13,7 @@
 
 | # | やること | 所要 | 素材 |
 |---|---|---|---|
-| 1 | **Google Search Console と Bing Webmaster Tools に登録**し、各ツールの `sitemap.xml` を送信（計測の土台。アクセス解析を入れていないので、ここが唯一の「検索から何人来たか」の数字になる） | 30 分 | 下の「4. 計測」 |
+| 1 | **Google Search Console で `https://bubbleman3333.github.io/bosai_site/sitemap-apps.xml` を送信**（確認用ファイル `seo/googlef447a328fab76e95.html` はもう公開済み。サブフォルダの robots.txt は読まれないため、サイトマップの送信がほぼ唯一の発見手段。アクセス解析がないので、ここが「検索から何人来たか」の数字にもなる）。Bing Webmaster Tools は Search Console からインポート | 20 分 | 下の「4. 計測」、[seo-audit.md](seo-audit.md) |
 | 2 | **X のアカウントで固定ポストを作り、1 日 1〜2 本ずつ予約投稿**を始める（12 月は hizuke・tatekae・freelance-docs が旬） | 30 分＋毎日 5 分 | [sns/x-posts.md](sns/x-posts.md) / [sns/calendar.md](sns/calendar.md) |
 | 3 | **はてなブックマークに入口と freelance-docs を登録**、Qiita/Zenn に技術記事 1 本目（サーバーなしの共有 URL）を公開 | 1 時間 | [listings/hatena.md](listings/hatena.md) / [articles/tech-1-share-url-without-server.md](articles/tech-1-share-url-without-server.md) |
 | 4 | **窓の杜・Vector に Hikidashi / Shotdana / Komado を登録申請**（無料・掲載されれば継続的に流入） | 45 分 | [listings/madonomori-vector.md](listings/madonomori-vector.md) |
@@ -25,7 +26,7 @@
 ## 1. 戦略（だれに・どこで・何を）
 
 ### 基本方針
-1. **検索（SEO）が本命、SNS は「最初の火種」と「被リンク集め」**。各ツールにはすでに用途別ランディングページ（「請求書 作成」「画像 200KB 以下」「営業日計算」など）が 100 ページ以上あるので、まずは Google に早く・確実に見つけてもらうことが最優先。SNS とブックマークは、そのページへのリンクを外に増やす手段として使う。
+1. **検索（SEO）が本命、SNS は「最初の火種」と「被リンク集め」**。各ツールにはすでに用途別ランディングページ（「請求書 作成」「画像 200KB 以下」「営業日計算」など）が 100 ページ以上、さらに「やり方」の検索に答える記事サイト（guide、37 本）があるので、まずは Google に早く・確実に見つけてもらうことが最優先。SNS とブックマークは、そのページへのリンクを外に増やす手段として使う。
 2. **季節の検索需要に合わせて先回りする**。確定申告（2〜3 月）、年末年始（12〜1 月）、新歓・歓送迎会（3〜4 月）、忘年会（12 月）、夏休みの宿題（8 月）など、検索が増える 2〜4 週間前に投稿・記事を出す（[sns/calendar.md](sns/calendar.md)）。
 3. **「無料・登録不要・データを外に送らない」を一貫した売り**にする。これは事実で（各アプリの README・E2E で外部通信 0 件を確認済み）、競合の多いジャンル（PDF 結合・画像圧縮・QR）で選ばれる理由になる。
 4. **技術記事で開発者層に届かせる**。Qiita/Zenn は宣伝色を抑え、実装の知見（ブラウザ内処理、サーバーなしの共有 URL、Electron の自動リリース）を書き、最後に 1 行だけツールを紹介。はてブ経由で一般層にも広がりやすい。
@@ -37,6 +38,7 @@
 |---|---|---|---|---|
 | A | freelance-docs（請求書・見積書） | フリーランス・個人事業主・副業 | 検索「請求書 テンプレート 無料」、X のフリーランス界隈、note | 確定申告前（1〜3 月）、インボイス関連のニュース時、年度末 |
 | A | tools（入口・どうぐばこ） | 全員 | はてブ、X の固定ポスト、プレスリリース | 通年 |
+| A | guide（記事サイト・37 本） | 「やり方」を検索する人全員 | X で記事を 1 本ずつ紹介（ツールより「役に立つ情報」なので拡散されやすい）、はてブ、LINE オープンチャットでの質問への回答 | 記事ごとの旬（カレンダー参照） |
 | A | sanyo（お金の計算） | 会社員・主婦・学生 | 検索「手取り 計算」「消費税 計算」 | 1 月（年収見直し）、3〜4 月（新生活・ローン）、6 月・12 月（ボーナス） |
 | A | hizuke（日付） | 事務職・学生・子育て | 検索「営業日 計算」「和暦 西暦」「年齢 早見表」 | 12〜1 月（年末年始・新年度の和暦）、3〜4 月（入学・学年） |
 | B | chijimi（画像）・tojiru（PDF）・qrin（QR） | 事務・学生・店舗・フリマ | 検索（競合多い → 用途別ページで勝負）、X | 3〜4 月（申請書類・入学手続き）、学園祭・イベント前 |
@@ -56,7 +58,7 @@
 | チャネル | 対象 | 素材 | 頻度・タイミング | 費用 |
 |---|---|---|---|---|
 | Google Search Console / Bing Webmaster | 全 Web ツール | sitemap.xml の URL（下記） | 初回のみ＋新ページ追加時 | 無料 |
-| X（旧 Twitter） | 全部 | [sns/x-posts.md](sns/x-posts.md)（15 ツール × 5 本＝75 本） | 1 日 1〜2 本。平日 7〜8 時台・12 時台・21〜22 時台 | 無料 |
+| X（旧 Twitter） | 全部 | [sns/x-posts.md](sns/x-posts.md)（16 本 × 5 本＝80 本。guide の記事紹介を含む） | 1 日 1〜2 本。平日 7〜8 時台・12 時台・21〜22 時台 | 無料 |
 | Threads / Instagram | tatekae・shindan・sanyo・chijimi・qrin | [sns/threads-instagram.md](sns/threads-instagram.md)、画像は `images/*-store-*.png` | 週 2〜3 本 | 無料 |
 | LINE オープンチャット・Discord・Slack コミュニティ | 店舗運営、フリーランス、就活、旅行 | [sns/line-openchat.md](sns/line-openchat.md) | **ルールで宣伝が許可されている場所だけ**。同じ場所には月 1 回まで | 無料 |
 | はてなブックマーク | 入口、freelance-docs、技術記事 | [listings/hatena.md](listings/hatena.md) | 初回＋記事公開時 | 無料 |
@@ -75,8 +77,8 @@
 ## 3. あなたがやる作業のチェックリスト
 
 ### 今週（12 月第 1 週）
-- [ ] Google Search Console に `https://bubbleman3333.github.io/bosai_site/` を URL プレフィックスで追加（所有権の確認は HTML ファイル方式が簡単。ファイルを `seo/` に置けばワークフローで `dist/` にコピーされる）
-- [ ] 各 sitemap を送信: `tools/` `freelance-docs/` `inbound-signs/` `shindan/` `tatekae/` `mojikazoe/` `hizuke/` `sanyo/` `chijimi/` `qrin/` `tojiru/` の `sitemap.xml`
+- [ ] Google Search Console の URL プレフィックスのプロパティ `https://bubbleman3333.github.io/bosai_site/` で、`sitemap-apps.xml` を送信（各アプリと guide のサイトマップをまとめた索引。確認用 HTML はすでに `seo/` から公開されている）
+- [ ] [seo-audit.md](seo-audit.md) の「ユーザー作業」を確認（運営者名【運営者名】を決める、など）
 - [ ] Bing Webmaster Tools でも同じことをする（Search Console からインポートできる）。IndexNow はワークフローで送信済み
 - [ ] X のプロフィールを整える（下の「プロフィール文」）、固定ポストに `images/all-tools-1200x630.png` ＋入口の URL
 - [ ] [sns/x-posts.md](sns/x-posts.md) の「12 月」の印の付いた投稿を予約（X の予約投稿機能で可）
@@ -155,8 +157,10 @@ winget・Microsoft Store・Homebrew を本格的に使うには、`.github/` と
 ```
 marketing/
 ├── README.md                     … この計画書
+├── seo-audit.md                  … SEO 監査（別セッション作成）
 ├── sns/
-│   ├── x-posts.md                … X の投稿 75 本（15 ツール × 5）
+│   ├── x-posts.md                … X の投稿 80 本（ツール・入口・記事サイト × 5）
+│   ├── check-x.mjs               … X の文字数（重み付き）を確かめるスクリプト
 │   ├── threads-instagram.md      … Threads / Instagram 向け
 │   ├── line-openchat.md          … LINE オープンチャット・コミュニティ向けの短文
 │   └── calendar.md               … 12 か月の季節カレンダー
