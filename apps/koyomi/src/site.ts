@@ -306,7 +306,7 @@ export const LANDINGS: Page[] = [
     lead: '手で書き込むためのマスの大きさ、メモ欄、決まった予定はあらかじめ印刷しておけます。',
     year: 2027,
     preset: { layout: 'month', orient: 'landscape', memo: 'bottom', font: 'm' },
-    extras: ['gomi'],
+    extras: ['gomi', 'holidays'],
     sections: [{ h: '書き込みやすくするコツ', body: ['A3 の月間にするとマスが約 2 倍になります。メモ欄を「右」にすると、To Do や買い物のリストを書けます。', '家族の予定は「誰の予定か」を選ぶと色分けされます。白黒で印刷するときは「白黒印刷向け」にすると、色の代わりに記号で区別できます。'] }],
     faq: [{ q: '家族ごとに色を分けられますか？', a: '分けられます。予定ごとに「家族・わたし・パートナー・子ども」などを選ぶと、その色で印刷されます。名前と色は変更できます。' }, PRIVACY, PRINT],
     priority: '0.9',

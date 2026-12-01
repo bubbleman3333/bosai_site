@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { addEvent, layout, open, tab } from './helpers.ts';
 
 async function check(page: Page, label: string) {
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  // プレビュー（.pv-inner）は印刷面の縮小表示で aria-hidden。前後の月の日付を意図的に薄く印刷する仕様のため対象から外す
+  const r = await new AxeBuilder({ page }).exclude('.pv-inner').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${label}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
 

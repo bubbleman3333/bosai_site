@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { addEvent, layout, open, pick, printSheets, tab, watchExternal } from './helpers.ts';
+import { addEvent, labelOf, layout, open, pick, printSheets, tab, watchExternal } from './helpers.ts';
 
 test.describe('予定・保存・書き出し', () => {
   test('予定を入れると印刷に出る（第 2・第 4 水曜・毎週・1 回だけ・祝日を除く）', async ({ page }) => {
@@ -64,7 +64,7 @@ test.describe('予定・保存・書き出し', () => {
     await tab(page, '表示');
     await page.getByTestId('show-rokuyou').check();
     await tab(page, 'デザイン');
-    await page.getByText('藍（あい）').click();
+    await labelOf(page.getByTestId('themes'), '藍（あい）').click();
     await page.getByTestId('title').fill('わが家の暦');
     await tab(page, '予定');
     await addEvent(page, { title: '誕生日', kind: 'once', date: '2028-02-29' });
@@ -143,6 +143,7 @@ test.describe('予定・保存・書き出し', () => {
   test('ランディングのおすすめ設定: /takujou/ は卓上、/rokuyou/ は六曜つき。保存がある人には切り替えの案内', async ({ page }) => {
     await open(page, 'takujou/');
     await expect(page.getByTestId('pv-info')).toContainText('はがき・148×100 mm');
+    await page.waitForTimeout(400); // 自動保存を待つ
     await open(page, 'rokuyou/');
     // 保存済み（卓上）の設定が優先され、案内が出る
     await expect(page.getByText('前回の設定で表示しています')).toBeVisible();

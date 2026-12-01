@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { addEvent, layout, open, printSheets, tab } from './helpers.ts';
+import { addEvent, labelOf, layout, open, printSheets, tab } from './helpers.ts';
 
 // README 用のスクリーンショット（docs/）
 test('スクリーンショット', async ({ page }) => {
@@ -20,7 +20,7 @@ test('スクリーンショット', async ({ page }) => {
   await page.screenshot({ path: 'docs/screenshot-desktop-month.png' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await tab(page, 'デザイン');
-  await page.getByText('桜').click();
+  await labelOf(page.getByTestId('themes'), '桜').click();
   await page.screenshot({ path: 'docs/screenshot-desktop-dark.png' });
   await page.emulateMedia({ colorScheme: 'light' });
   await tab(page, 'レイアウト');
