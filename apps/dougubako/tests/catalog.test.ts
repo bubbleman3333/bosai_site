@@ -32,6 +32,7 @@ const LANDING_SOURCES: Record<string, string> = {
   kawaru: 'kawaru/src/site.ts',
   nenga: 'nenga/src/site.ts',
   kakeibo: 'kakeibo/src/site.ts',
+  hyou: 'hyou/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -177,6 +178,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     kawaru: 'kawaru/src/otherTools.ts',
     nenga: 'nenga/src/otherTools.ts',
     kakeibo: 'kakeibo/src/otherTools.ts',
+    hyou: 'hyou/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 

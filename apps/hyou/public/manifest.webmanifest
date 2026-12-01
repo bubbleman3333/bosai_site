@@ -1,0 +1,17 @@
+{
+  "name": "Hyou（ひょう）CSV・表データの変換と整形",
+  "short_name": "Hyou",
+  "description": "CSV・Excel・JSON の読み込み、列の並べ替え・重複削除・住所や氏名の分割・結合・差分・集計、Excel で文字化けしない CSV への書き出し",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f3",
+  "theme_color": "#0b6e58",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
