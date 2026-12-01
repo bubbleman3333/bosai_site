@@ -10,6 +10,7 @@ function defaults({ watchDir = '', outputDir = '' } = {}) {
   return {
     schemaVersion: 1,
     items: [],
+    ops: [],
     usage: null,
     settings: {
       watchDir,
@@ -18,6 +19,11 @@ function defaults({ watchDir = '', outputDir = '' } = {}) {
       folderRule: DEFAULT_FOLDER_RULE,
       titleLength: 20,
       onlyScreenshots: true,
+      duplicateCheck: true,
+      notify: true,
+      theme: 'system',
+      shortcut: 'CommandOrControl+Alt+S',
+      onboarded: false,
       paused: false,
       pro: false,
       launched: false,
@@ -35,6 +41,7 @@ function load(file, defaultDirs) {
     return {
       ...base,
       items: Array.isArray(raw.items) ? raw.items.filter((i) => i && typeof i.path === 'string' && typeof i.id === 'string').slice(-MAX_ITEMS) : [],
+      ops: Array.isArray(raw.ops) ? raw.ops.filter((o) => o && Array.isArray(o.entries)).slice(-300) : [],
       usage: raw.usage && typeof raw.usage.day === 'string' ? raw.usage : null,
       settings,
     };
