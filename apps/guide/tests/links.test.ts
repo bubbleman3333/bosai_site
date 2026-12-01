@@ -41,7 +41,8 @@ async function actualPages(id: string): Promise<string[]> {
     case 'drill':
     case 'kinmu':
     case 'atena':
-    case 'noshi': {
+    case 'noshi':
+    case 'kagi': {
       const m = (await import(resolve(APPS, `${id}/src/site.ts`))) as { ALL_PAGES: { path: string }[] };
       return m.ALL_PAGES.map((p) => p.path);
     }
