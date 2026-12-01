@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Shotdana
+PackageVersion: 0.2.1
+PackageLocale: en-US
+Publisher: bubbleman3333
+PublisherUrl: https://github.com/bubbleman3333
+PackageName: Shotdana
+PackageUrl: https://bubbleman3333.github.io/bosai_site/tools/desktop/
+License: Freeware
+ShortDescription: Automatically renames, tags and files your screenshots using on-device OCR
+Description: Shotdana watches your screenshot folder, reads the text in each new screenshot with on-device OCR (tesseract.js), and gives it a readable name such as 2026-12-01_1405_invoice.png plus tags, then moves it into year/month folders. Every action can be undone from the history. Images are never uploaded. Japanese UI.
+Tags:
+  - screenshot
+  - ocr
+  - file-organizer
+  - productivity
+  - japanese
+ReleaseNotesUrl: https://github.com/bubbleman3333/bosai_site/releases/tag/shotdana-v0.2.1
+ManifestType: locale
+ManifestVersion: 1.6.0

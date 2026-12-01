@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Komado
+PackageVersion: 0.1.1
+PackageLocale: en-US
+Publisher: bubbleman3333
+PublisherUrl: https://github.com/bubbleman3333
+PackageName: Komado
+PackageUrl: https://bubbleman3333.github.io/bosai_site/tools/desktop/
+License: Freeware
+ShortDescription: A tiny always-on-top Pomodoro timer window with automatic time tracking
+Description: Komado shows a small round always-on-top timer window in the corner of your screen. Click to start or pause, drag it anywhere, and change its size and opacity. It records how much time you spent on each task and project and shows weekly and monthly charts. Data is stored only on your computer. Japanese UI.
+Tags:
+  - pomodoro
+  - timer
+  - time-tracking
+  - productivity
+  - japanese
+ReleaseNotesUrl: https://github.com/bubbleman3333/bosai_site/releases/tag/komado-v0.1.1
+ManifestType: locale
+ManifestVersion: 1.6.0

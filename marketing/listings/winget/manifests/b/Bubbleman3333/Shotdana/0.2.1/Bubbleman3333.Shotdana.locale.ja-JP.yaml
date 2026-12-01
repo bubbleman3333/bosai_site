@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Shotdana
+PackageVersion: 0.2.1
+PackageLocale: ja-JP
+Publisher: bubbleman3333
+PublisherUrl: https://github.com/bubbleman3333
+PublisherSupportUrl: https://github.com/bubbleman3333/bosai_site/issues
+PackageName: Shotdana
+PackageUrl: https://bubbleman3333.github.io/bosai_site/tools/desktop/
+License: 無料（一部機能は有料の Pro 版で拡張予定）
+ShortDescription: 新しいスクリーンショットの文字を OCR で読み取り、わかりやすい名前とタグを付けて年/月のフォルダに整理するデスクトップアプリ
+Description: 新しいスクリーンショットの文字を OCR で読み取り、わかりやすい名前とタグを付けて年/月のフォルダに整理するデスクトップアプリ。データはパソコンの中だけに保存します。
+Moniker: shotdana
+Tags:
+  - screenshot
+  - ocr
+  - file-organizer
+  - productivity
+  - japanese
+ReleaseNotesUrl: https://github.com/bubbleman3333/bosai_site/releases/tag/shotdana-v0.2.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

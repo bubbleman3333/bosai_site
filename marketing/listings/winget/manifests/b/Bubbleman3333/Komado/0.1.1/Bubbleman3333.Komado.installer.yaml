@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Komado
+PackageVersion: 0.1.1
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+UpgradeBehavior: install
+ReleaseDate: 【リリース日 YYYY-MM-DD】
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/bubbleman3333/bosai_site/releases/download/komado-v0.1.1/Komado-Setup-0.1.1.exe
+    InstallerSha256: 【SHA256 を大文字 64 桁で。手順は README.md】
+ManifestType: installer
+ManifestVersion: 1.6.0
