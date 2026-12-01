@@ -243,7 +243,7 @@ test('すべてのツールを切り替えてもエラーが出ない', async ({
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto('./');
-  for (const name of ['割引・値引き', '給与の手取り', 'ローン返済', '積立・複利', '時給・月給・日割り', '％の計算', '単価比較', '割り勘', '消費税']) {
+  for (const name of ['割引・値引き', '給与の手取り', 'ローン返済', '積立・複利', '時給・月給・日割り', '％の計算', '単価比較', '割り勘', '年末の税金', '消費税']) {
     await openTool(page, name);
     await expect(big(page).first()).not.toHaveText('');
   }

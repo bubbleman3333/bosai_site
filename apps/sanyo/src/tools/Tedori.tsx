@@ -10,7 +10,7 @@ const ageOf = (v: string | undefined): AgeBand => (AGES.includes(v as AgeBand) ?
 export const tedori: ToolDef = {
   id: 'tedori',
   defaults: () => ({ in: 'annual', m: '300000', bon: '0', bt: '0', an: '5000000', bm: '0', age: 'u40', sp: '0', dg: '0', ds: '0', de: '0', hr: '' }),
-  View: ({ p, set }) => {
+  View: ({ p, set, base }) => {
     const annualMode = p.in !== 'monthly';
     const times = intOf(p.bt, 0, 0, 4);
     let monthly: number;
@@ -143,6 +143,26 @@ export const tedori: ToolDef = {
         <Note tone="warn">
           概算です。会社員（協会けんぽ・年末調整あり）を想定し、{RATES_YEAR_LABEL}の税制と保険料率で計算しています。住民税は前年の所得にかかるため、今年実際に引かれる額とは違います。生命保険料控除・iDeCo・医療費控除などは入れていません。正確な金額は給与明細や勤務先、税務署・市区町村にご確認ください。
         </Note>
+        <nav class="cross-links" aria-label="この年収で年末の税金を計算">
+          <p class="hint">手取りを計算したら、同じ年収・家族の条件で年末の税金も:</p>
+          <ul>
+            {(
+              [
+                ['furusato-nozei/', 'furusato', 'ふるさと納税の上限'],
+                ['nenmatsu-chousei/', 'nenmatsu', '年末調整の還付'],
+                ['iryouhi-koujo/', 'iryouhi', '医療費控除'],
+                ['jutaku-loan-koujo/', 'jutaku', '住宅ローン控除'],
+              ] as const
+            ).map(([path, mode, label]) => {
+              const q = new URLSearchParams({ t: 'zeikin', mode, an: String(r.annual), age, sp: p.sp === '1' ? '1' : '0', dg: String(intOf(p.dg, 0, 0, 9)), ds: String(intOf(p.ds, 0, 0, 9)), de: String(intOf(p.de, 0, 0, 9)), so: String(r.year.social) });
+              return (
+                <li key={mode}>
+                  <a href={`${base}${path}?${q.toString()}`}>{label}</a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
         <BasisTable caption={`計算の前提（${RATES_YEAR_LABEL}）と出典`} rows={PAYROLL_BASIS} />
       </>
     );

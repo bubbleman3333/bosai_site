@@ -63,6 +63,10 @@ export const TOOLS: GuideTool[] = [
       { path: 'percent/', name: '％（パーセント）の計算' },
       { path: 'tanka-hikaku/', name: '単価比較' },
       { path: 'warikan/', name: '割り勘の計算' },
+      { path: 'furusato-nozei/', name: 'ふるさと納税の上限計算' },
+      { path: 'nenmatsu-chousei/', name: '年末調整の還付・追徴の計算' },
+      { path: 'iryouhi-koujo/', name: '医療費控除の計算' },
+      { path: 'jutaku-loan-koujo/', name: '住宅ローン控除の計算' },
     ],
   },
   {

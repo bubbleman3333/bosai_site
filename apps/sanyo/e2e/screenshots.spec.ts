@@ -37,6 +37,13 @@ for (const s of sizes) {
     if (s.name === 'mobile') await page.locator('.chart').scrollIntoViewIfNeeded();
     else await scrollTool();
     await page.screenshot({ path: `docs/${s.name}-dark-tsumitate.png` });
+    await open(page, './furusato-nozei/');
+    if (s.name === 'mobile') await page.locator('#tool .result').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 8));
+    else await scrollTool();
+    await page.screenshot({ path: `docs/${s.name}-furusato.png` });
+    await open(page, './nenmatsu-chousei/?t=zeikin&mode=nenmatsu&lg=100000&ide=144000', 'dark');
+    await scrollTool();
+    await page.screenshot({ path: `docs/${s.name}-dark-nenmatsu.png` });
     await open(page, './warikan/');
     await scrollTool();
     await page.screenshot({ path: `docs/${s.name}-warikan.png` });

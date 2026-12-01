@@ -13,8 +13,9 @@ import { kyuyo } from './tools/Kyuyo.tsx';
 import { percent } from './tools/Percent.tsx';
 import { tanka } from './tools/Tanka.tsx';
 import { warikanTool } from './tools/Warikan.tsx';
+import { zeikin } from './tools/Zeikin.tsx';
 
-const DEFS: Record<ToolId, ToolDef> = { shohizei, waribiki, tedori, loan, tsumitate, kyuyo, percent, tanka, warikan: warikanTool };
+const DEFS: Record<ToolId, ToolDef> = { shohizei, waribiki, tedori, loan, tsumitate, kyuyo, percent, tanka, warikan: warikanTool, zeikin };
 const TOOL_IDS = TOOLS.map((t) => t.id);
 const isTool = (v: string | null | undefined): v is ToolId => !!v && (TOOL_IDS as string[]).includes(v);
 
@@ -188,10 +189,11 @@ export function App({ pageId, pageTool, init }: { pageId: string; pageTool?: str
       const typing = e.target instanceof HTMLElement && (e.target.matches('input, textarea, select') || e.target.isContentEditable);
       if (e.altKey && !e.ctrlKey && !e.metaKey) {
         const k = e.code;
-        const digit = /^Digit([1-9])$/.exec(k);
-        if (digit) {
+        const digit = /^Digit([0-9])$/.exec(k);
+        const idx = digit ? (Number(digit[1]) + 9) % 10 : -1; // 1〜9 は 1〜9 番目、0 は 10 番目
+        if (digit && TOOL_IDS[idx]) {
           e.preventDefault();
-          switchTool(TOOL_IDS[Number(digit[1]) - 1], true);
+          switchTool(TOOL_IDS[idx], true);
         } else if (k === 'KeyC') {
           e.preventDefault();
           (document.querySelector('#tool .result [data-action="copy"]') as HTMLButtonElement | null)?.click();
@@ -375,7 +377,7 @@ export function App({ pageId, pageTool, init }: { pageId: string; pageTool?: str
               <tbody>
                 <tr>
                   <th scope="row">
-                    <kbd>Alt</kbd>+<kbd>1</kbd>〜<kbd>9</kbd>
+                    <kbd>Alt</kbd>+<kbd>1</kbd>〜<kbd>9</kbd>・<kbd>0</kbd>
                   </th>
                   <td>計算の種類を切り替え（{TOOLS.map((t) => t.short).join('・')}）</td>
                 </tr>

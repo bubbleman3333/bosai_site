@@ -22,7 +22,7 @@ describe('ページの定義', () => {
   it('パスは末尾 / で、主要な用途のページがそろっている', () => {
     for (const p of LANDINGS) expect(p.path).toMatch(/^[a-z0-9-]+\/$/);
     const paths = LANDINGS.map((p) => p.path);
-    for (const want of ['shohizei/', 'zeikomi-zeinuki/', 'waribiki/', 'tedori/', 'loan/', 'tsumitate/', 'jikyu-gesshu/', 'percent/', 'tanka-hikaku/', 'warikan/', 'invoice/', 'kuriage-hensai/', 'hiwari/'])
+    for (const want of ['shohizei/', 'zeikomi-zeinuki/', 'waribiki/', 'tedori/', 'loan/', 'tsumitate/', 'jikyu-gesshu/', 'percent/', 'tanka-hikaku/', 'warikan/', 'invoice/', 'kuriage-hensai/', 'hiwari/', 'furusato-nozei/', 'nenmatsu-chousei/', 'iryouhi-koujo/', 'jutaku-loan-koujo/'])
       expect(paths).toContain(want);
   });
   it('ページのツールは実在し、すべてのツールにページがある', () => {
@@ -73,6 +73,19 @@ describe('生成する HTML', () => {
     expect(html).toContain('要確認');
     expect(html).toContain('計算の前提（2026 年（令和 8 年））');
     expect(html).toContain('健康保険料率');
+  });
+  it('年末の税金のページに前提の表（出典・時点・要確認）と概算の注意', () => {
+    for (const path of ['furusato-nozei/', 'nenmatsu-chousei/', 'iryouhi-koujo/', 'jutaku-loan-koujo/']) {
+      const p = LANDINGS.find((x) => x.path === path)!;
+      expect(p.tool).toBe('zeikin');
+      expect(p.init?.mode).toBeTruthy();
+      const html = seoBodyHtml(p, '/');
+      for (const w of ['計算の前提（2026 年分（令和 8 年分））', '総務省', '国税庁', '要確認', '2026 年 12 月 1 日確認', '税務署・自治体・税理士にご確認ください']) expect(html, `${path} ${w}`).toContain(w);
+    }
+    const furusato = LANDINGS.find((x) => x.path === 'furusato-nozei/')!;
+    expect(furusato.title).toContain('ふるさと納税 上限 計算');
+    expect(seoBodyHtml(furusato, '/')).toContain('12 月 31 日');
+    expect(LANDINGS.find((x) => x.path === 'jutaku-loan-koujo/')!.title).toContain('2022〜2026 年入居');
   });
   it('各ページに計算式・使い方・送信しない・FAQ・免責・関連リンク', () => {
     for (const p of ALL_PAGES) {

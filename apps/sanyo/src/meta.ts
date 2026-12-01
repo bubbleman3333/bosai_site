@@ -1,5 +1,5 @@
 /** ツールの一覧（アプリ本体とサイト生成の両方で使う。重い依存は入れない） */
-export type ToolId = 'shohizei' | 'waribiki' | 'tedori' | 'loan' | 'tsumitate' | 'kyuyo' | 'percent' | 'tanka' | 'warikan';
+export type ToolId = 'shohizei' | 'waribiki' | 'tedori' | 'loan' | 'tsumitate' | 'kyuyo' | 'percent' | 'tanka' | 'warikan' | 'zeikin';
 
 export const TOOLS: Array<{ id: ToolId; label: string; short: string; desc: string }> = [
   { id: 'shohizei', label: '消費税', short: '消費税', desc: '税込⇔税抜・8%/10%・インボイス' },
@@ -11,6 +11,7 @@ export const TOOLS: Array<{ id: ToolId; label: string; short: string; desc: stri
   { id: 'percent', label: '％の計算', short: '％', desc: '何％か・増減率・◯％増し' },
   { id: 'tanka', label: '単価比較', short: '単価', desc: 'g 当たり・個当たりでお得を比較' },
   { id: 'warikan', label: '割り勘', short: '割り勘', desc: '人数・傾斜・端数の扱い' },
+  { id: 'zeikin', label: '年末の税金', short: '年末の税金', desc: 'ふるさと納税・年末調整・医療費・住宅ローン控除' },
 ];
 
 /**
@@ -26,5 +27,6 @@ export const PARAM_DOC: Record<ToolId, string> = {
   kyuyo: 'mode=wage|hiwari, amt, unit=hourly|daily|monthly|annual, h(時間/日), d(日/月), bm(賞与月数), hamt(日割りの金額), from, to(YYYY-MM-DD), den=cal|30|work|year, wd(勤務日数), used(勤務した日数), rnd',
   percent: 'mode=ratio|change|of|add|before, a, b, x',
   tanka: 'items=名前~価格~内容量~個数 を _ でつなぐ, unit(単位の名前), per(1|100|1000)',
+  zeikin: 'mode=furusato|nenmatsu|iryouhi|jutaku, an(年収), age, sp, dg(16〜18・23〜69歳), ds(19〜22歳), de(70歳以上), so(社会保険料), fm=onestop|shinkoku, don(寄附額), mdd(医療費控除額), hl(住宅ローン控除額), h1(1年目), lg/lc/lp(生命保険料 一般/介護医療/個人年金), eq(地震保険料), u23, ide(iDeCo), wh(源泉徴収税額), mp(医療費), mc(補てん), otc(市販薬), jy(入居年), jb=new|used, jk=nintei|zeh|shoene|other, kos, jin=bal|loan, bal(年末残高), lpr(借入額), lr(金利%), ly(年), lm(入居月)',
   warikan: 'total, unit=1|10|100|500|1000, wm=collect-more|organizer-pays|exact, groups=名前~人数~比率 を _ でつなぐ',
 };
