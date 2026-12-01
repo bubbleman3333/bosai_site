@@ -10,9 +10,9 @@ export const DEFAULT_APPS_ROOT = '/bosai_site/';
 export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
-  { id: "sanyo", label: "消費税・割引・手取りの計算", name: "Sanyo", desc: "税込⇔税抜・割引・給与の手取り・ローン・％の計算" },
-  { id: "chijimi", label: "画像の圧縮・リサイズ", name: "Chijimi", desc: "出品写真を軽く・正方形に。EXIF（撮影場所）の削除も" },
-  { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
+  { id: "chijimi", label: "画像の圧縮・変換", name: "Chijimi", desc: "出品写真を軽く・正方形に。EXIF（撮影場所）の削除も" },
+  { id: "sanyo", label: "お金の計算まとめ", name: "Sanyo", desc: "仕入れの税込⇔税抜や割引の計算" },
+  { id: "hakaru", label: "単位・サイズの換算", name: "Hakaru", desc: "海外ブランドの服・靴のサイズや、インチ・cm の換算" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

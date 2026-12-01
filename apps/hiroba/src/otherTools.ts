@@ -11,8 +11,8 @@ export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "tatekae", label: "割り勘・立替の精算", name: "Tatekae", desc: "飲み会・旅行の立替を最少の送金回数で精算" },
+  { id: "kujibiki", label: "抽選・ルーレット・チーム分け", name: "Kujibiki", desc: "当日の席替え・チーム分け・景品の抽選に" },
   { id: "hizuke", label: "日付・年齢・和暦の計算", name: "Hizuke", desc: "日数・営業日・締め切り・年齢・和暦" },
-  { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

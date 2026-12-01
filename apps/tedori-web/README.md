@@ -66,7 +66,7 @@ cp apps/chrome-ext/store/privacy-policy.html dist/tedori/privacy.html
 - 設定: 料率・端数・既定の出品先、送料の上書き（要確認を外す）・初期値に戻す、テーマ、データの全削除
 - 共有 URL（条件を `#` 以降に入れる＝サーバーへ送られない）、Web Share、入力の自動保存、ダークモード、キーボード操作（`/`・`Alt+1〜7`・`←→`・`D`・`?`）、スマホの下部固定バー
 - Chrome 拡張への導線（`VITE_CHROME_EXT_URL` が空のあいだは「近日公開」）
-- リピーター化: 各アプリと同じ `src/retention/` と「ほかの無料ツール」（sanyo・chijimi・qrin）
+- リピーター化: 各アプリと同じ `src/retention/` と「ほかの無料ツール」（chijimi・sanyo・hakaru）
 - SEO: トップ＋用途別ランディング 9 ページ（`mercari-tesuryo/` `rakuma-tesuryo/` `yahoo-flea-tesuryo/` `rieki-keisan/` `hikaku/` `gyakusan/` `soryo-hikaku/` `nesage/` `matome-keisan/`）を静的生成。各ページで該当タブ・出品先が最初に開く。説明・使い方・FAQ、構造化データ（WebApplication／BreadcrumbList・HowTo・FAQPage）、パンくず、canonical、OGP、sitemap.xml、robots.txt
 
 ## テスト

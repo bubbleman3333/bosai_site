@@ -12,7 +12,7 @@ export const HUB_DIR = 'tools/';
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "hiroba", label: "日程調整と出欠", name: "Hiroba", desc: "候補日の ○△× と出欠を登録なしで集計" },
   { id: "tatekae", label: "割り勘・立替の精算", name: "Tatekae", desc: "飲み会・旅行の立替を最少の送金回数で精算" },
-  { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
+  { id: "tokei", label: "タイマー・ストップウォッチ・時計", name: "Tokei", desc: "ゲームや発表の制限時間を全画面のタイマーで" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

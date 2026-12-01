@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [['sanyo', '消費税・割引・手取りの計算'], ['chijimi', '画像の圧縮・リサイズ'], ['qrin', 'QR コードの作成・読み取り']];
+const RELATED = [['chijimi', '画像の圧縮・変換'], ['sanyo', 'お金の計算まとめ'], ['hakaru', '単位・サイズの換算']];
 
 for (const path of ['./', 'nesage/', 'terms/']) {
   test(`ほかの無料ツール（${path}）: フッターから Dougubako と関連ツールへリンクしている`, async ({ page }) => {

@@ -10,9 +10,9 @@ export const DEFAULT_APPS_ROOT = '/bosai_site/';
 export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
+  { id: "tedori", label: "フリマの手数料・利益計算", name: "Tedori", desc: "フリマの販売手数料・送料を引いた手取りと利益" },
+  { id: "hakaru", label: "単位・サイズの換算", name: "Hakaru", desc: "坪・平米・インチ・ポンドなどの単位換算" },
   { id: "tatekae", label: "割り勘・立替の精算", name: "Tatekae", desc: "旅行・飲み会の立て替えを最少の送金回数で精算" },
-  { id: "freelance-docs", label: "請求書・見積書の作成", name: "フリーランス取引書類キット", desc: "インボイス対応の請求書・領収書を PDF に" },
-  { id: "hizuke", label: "日付・年齢・和暦の計算", name: "Hizuke", desc: "日数・営業日・締め切り・年齢・和暦" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

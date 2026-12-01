@@ -7,14 +7,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TOOLS } from '../src/data/tools.ts';
+import { TOOLS, toolDir } from '../src/data/tools.ts';
 import { LATEST_UPDATE, UPDATES, latestFor } from '../src/data/updates.ts';
 import { nextSeen, parseRecent } from '../src/lib/recent.ts';
 import { updatesBody, UPDATES_PAGE } from '../src/updatesPage.ts';
 
 const APPS = resolve(import.meta.dirname, '..', '..');
 const web = TOOLS.filter((t) => t.kind === 'web' && t.status === 'live');
-const retentionApps = ['dougubako', ...web.map((t) => t.id)];
+const retentionApps = ['dougubako', ...web.map(toolDir)];
 const SHARED = ['core.ts', 'mount.ts', 'style.ts'];
 
 const readCfg = (dir: string) => readFileSync(resolve(APPS, dir, 'src/retention/config.ts'), 'utf8');
@@ -61,7 +61,7 @@ describe('各アプリのリピーター化の部品', () => {
   it.each(retentionApps)('%s: latestUpdate は更新情報の最新日、行き先は公開中の Web ツール', (dir) => {
     const src = readCfg(dir);
     const id = src.match(/id: '([^']+)'/)![1];
-    expect(id).toBe(dir === 'dougubako' ? 'tools' : dir);
+    expect(id).toBe(dir === 'dougubako' ? 'tools' : web.find((t) => toolDir(t) === dir)!.id);
     const latest = src.match(/latestUpdate: '([^']+)'/)![1];
     expect(latest, dir).toBe(latestFor(id));
     const next = [...src.matchAll(/\{ id: '([^']+)', name: '([^']+)'/g)].map((m) => ({ id: m[1], name: m[2] }));

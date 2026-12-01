@@ -4,13 +4,13 @@ import preact from '@preact/preset-vite';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ALL_PAGES, DEFAULT_SITE_URL, TOP, defaultAppsRoot, normalizeBase, normalizeSiteUrl, renderPage, robotsTxt, sitemapXml, type SiteOpts } from './src/site.ts';
-import { TOOLS } from './src/data/tools.ts';
+import { TOOLS, toolDir } from './src/data/tools.ts';
 
 /** デスクトップアプリの版を apps/<id>/package.json から読む（読めなければ tools.ts の値） */
 function readVersions(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const t of TOOLS.filter((x) => x.desktop)) {
-    const f = resolve(import.meta.dirname, '..', t.id, 'package.json');
+    const f = resolve(import.meta.dirname, '..', toolDir(t), 'package.json');
     try {
       if (existsSync(f)) out[t.id] = JSON.parse(readFileSync(f, 'utf8')).version;
     } catch {

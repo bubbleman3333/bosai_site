@@ -59,7 +59,7 @@ rm -rf dist/hakaru && cp -r apps/hakaru/dist dist/hakaru
 - **換算表**: 範囲と刻みで一覧（500 行まで）、印刷（表だけ）、CSV（BOM・数式の無害化）
 - **履歴・お気に入り**: 換算は自動で履歴へ（100 件・しぼりこみ・CSV）、☆ のお気に入りは換算画面の上に並ぶ
 - 共有 URL（条件を `#` 以降に入れる＝サーバーへ送られない）、入力の自動保存、ダークモード、キーボード操作（`/`・`Alt+1〜7`・`←→`・`S`・`F`・`D`・`?`）、スマホ対応
-- リピーター化: 各アプリと同じ `src/retention/` と「ほかの無料ツール」（sanyo・hizuke・mojikazoe）、PWA（manifest・Service Worker）
+- リピーター化: 各アプリと同じ `src/retention/` と「ほかの無料ツール」（sanyo・hizuke・tokei）、PWA（manifest・Service Worker）
 - SEO: トップ＋用途別ランディング 16 ページを静的生成。各ページでその換算が最初から表示。説明・早見表（ビルド時に同じ計算で生成）・使い方・FAQ、構造化データ（WebApplication／BreadcrumbList・HowTo・FAQPage）、パンくず、canonical、OGP、sitemap.xml、robots.txt
   - `tsubo-heibei/` `jo-heibei/` `tsubo-tanka/` `inch-cm/` `feet-cm/` `mile-km/` `pound-kg/` `ounce-gram/` `kashi-sesshi/` `oosaji-gram/` `cup-ml/` `kutsu-size/` `fuku-size/` `ring-size/` `gb-mb/` `nenpi/`
 

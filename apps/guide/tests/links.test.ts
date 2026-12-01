@@ -32,6 +32,12 @@ async function actualPages(id: string): Promise<string[]> {
       const m = (await import(resolve(APPS, `${id}/src/site.ts`))) as { ALL_PAGES: { path: string }[] };
       return m.ALL_PAGES.map((p) => p.path);
     }
+    case 'tedori': {
+      // Web 版のソースは apps/tedori-web（公開パスは /tedori/）
+      const m = (await import(resolve(APPS, 'tedori-web/src/site.ts'))) as { ALL_PAGES: { path: string }[]; DEFAULT_SITE_URL: string };
+      expect(m.DEFAULT_SITE_URL).toMatch(/\/tedori\/$/);
+      return m.ALL_PAGES.map((p) => p.path);
+    }
     case 'freelance-docs': {
       const m = (await import(resolve(APPS, 'freelance-docs/scripts/pages.mjs'))) as { ALL_PAGES: { path: string }[] };
       return m.ALL_PAGES.map((p) => p.path);
@@ -70,8 +76,11 @@ describe('ツールのデータ（src/data/tools.ts）', () => {
   it('GitHub Pages に配置される Web アプリはすべて載っている', () => {
     const wf = readFileSync(resolve(APPS, '../.github/workflows/hourly.yml'), 'utf8');
     // guide 自身はツールではないので対象外
-    const deployed = (wf.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
-    for (const id of deployed) expect(toolById(id), id).toBeDefined();
+    const loop = (wf.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
+    // ループの外で配置しているもの（apps/tedori-web/dist → dist/tedori など。ツールの入口 tools は別に載せている）
+    const outside = [...wf.matchAll(/cp -r apps\/[a-z0-9-]+\/dist dist\/([a-z0-9-]+)/g)].map((m) => m[1]);
+    expect(outside).toContain('tedori');
+    for (const id of [...loop, ...outside]) expect(toolById(id), id).toBeDefined();
   });
 });
 
@@ -98,9 +107,17 @@ describe('記事からのリンク', () => {
     }
   });
 
+  it('新しく公開した Web ツールにも誘導する記事がある', () => {
+    for (const id of ['hiroba', 'kujibiki', 'tedori', 'hakaru', 'iro', 'tatan', 'tokei']) {
+      const n = articles.filter((a) => a.tools.some((t) => t.startsWith(`${id}/`))).length;
+      expect(n, id).toBeGreaterThanOrEqual(1);
+    }
+  });
+
   it('リンクの URL はアプリのルートの下', () => {
     expect(toolHref('sanyo/shohizei/', '/bosai_site/')).toBe('/bosai_site/sanyo/shohizei/');
     expect(toolHref('tatekae/', '/bosai_site/')).toBe('/bosai_site/tatekae/');
+    expect(toolHref('tedori/mercari-tesuryo/', '/bosai_site/')).toBe('/bosai_site/tedori/mercari-tesuryo/');
     expect(toolHref('tools/desktop/', '/bosai_site/')).toBe('/bosai_site/tools/desktop/');
   });
 

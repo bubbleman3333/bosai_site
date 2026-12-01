@@ -10,9 +10,9 @@ export const DEFAULT_APPS_ROOT = '/bosai_site/';
 export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
+  { id: "tokei", label: "タイマー・ストップウォッチ・時計", name: "Tokei", desc: "カウントダウン・ストップウォッチ・世界時計" },
+  { id: "hiroba", label: "日程調整と出欠", name: "Hiroba", desc: "候補日を選んで URL を送るだけの日程調整" },
   { id: "sanyo", label: "お金の計算まとめ", name: "Sanyo", desc: "消費税・割引・手取り・ローン・割り勘" },
-  { id: "mojikazoe", label: "文字数カウント＆文章チェック", name: "Mojikazoe", desc: "文字数・原稿用紙の枚数・SNS の残り文字数" },
-  { id: "freelance-docs", label: "請求書・見積書の作成", name: "フリーランス取引書類キット", desc: "インボイス対応の請求書・領収書を PDF に" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

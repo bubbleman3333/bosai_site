@@ -12,7 +12,7 @@ export const HUB_DIR = 'tools/';
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "sanyo", label: "お金の計算まとめ", name: "Sanyo", desc: "消費税・割引・手取り・ローン・割り勘" },
   { id: "hizuke", label: "日付・年齢・和暦の計算", name: "Hizuke", desc: "日数・営業日・締め切り・年齢・和暦" },
-  { id: "mojikazoe", label: "文字数カウント＆文章チェック", name: "Mojikazoe", desc: "文字数・原稿用紙の枚数・SNS の残り文字数" },
+  { id: "tokei", label: "タイマー・ストップウォッチ・時計", name: "Tokei", desc: "世界時計で時差も確認。タイマー・ストップウォッチも" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
