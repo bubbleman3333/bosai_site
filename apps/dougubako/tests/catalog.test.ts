@@ -1,0 +1,133 @@
+/**
+ * ツール一覧のデータ（src/data/tools.ts）と、各アプリの実際のランディングページ・配布ファイルが一致しているかを確かめる。
+ * 各アプリのソース（apps/<id>/src/site.ts の LANDINGS など）を直接読みこんで比べるので、
+ * どこかのアプリで用途別ページが増えたり名前が変わったりすると、ここで気づける。
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CATEGORIES } from '../src/data/categories.ts';
+import { COMBOS } from '../src/data/combos.ts';
+import { TOOLS, toolById, type Tool } from '../src/data/tools.ts';
+
+const APPS = resolve(import.meta.dirname, '../..');
+const REPO = resolve(APPS, '..');
+const read = (p: string) => readFileSync(resolve(APPS, p), 'utf8');
+
+/** 用途別ページの一覧を持つモジュール（LANDINGS: { path }[]） */
+const LANDING_SOURCES: Record<string, string> = {
+  mojikazoe: 'mojikazoe/src/site.ts',
+  hizuke: 'hizuke/src/site.ts',
+  sanyo: 'sanyo/src/site.ts',
+  chijimi: 'chijimi/src/site.ts',
+  qrin: 'qrin/src/site.ts',
+  'freelance-docs': 'freelance-docs/scripts/pages.mjs',
+};
+
+const web = TOOLS.filter((t) => t.kind === 'web' && t.status === 'live');
+
+describe('公開中の Web ツール', () => {
+  // GitHub Pages への配置は .github/workflows/hourly.yml の「for app in ...」で apps/<id>/dist を dist/<id> にコピーしている
+  const workflow = readFileSync(resolve(REPO, '.github/workflows/hourly.yml'), 'utf8');
+  const deployed = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/);
+
+  it.each(web.map((t) => [t.id, t] as const))('%s は apps/ にあり、/bosai_site/<id>/ に配置されている', (id) => {
+    expect(existsSync(resolve(APPS, id, 'package.json'))).toBe(true);
+    expect(deployed).toContain(id);
+  });
+
+  it('配置されている Web アプリはすべて一覧に載っている', () => {
+    const listed = new Set(TOOLS.map((t) => t.id));
+    expect(deployed.filter((id) => !listed.has(id))).toEqual([]);
+  });
+
+  it.each(Object.entries(LANDING_SOURCES))('%s の用途別ページが、アプリの LANDINGS と過不足なく一致する', async (id, file) => {
+    const mod = (await import(resolve(APPS, file))) as { LANDINGS: { path: string }[]; DEFAULT_SITE_URL?: string };
+    const actual = mod.LANDINGS.map((l) => l.path).sort();
+    const ours = toolById(id)!.landings.map((l) => l.path).sort();
+    expect(ours).toEqual(actual);
+    if (mod.DEFAULT_SITE_URL) expect(mod.DEFAULT_SITE_URL).toMatch(new RegExp(`/${id}/$`));
+  });
+
+  it('用途別ページの一覧を持たないアプリ（tatekae・inbound-signs）は、データでもトップだけ', () => {
+    expect(read('tatekae/src/site.ts')).not.toMatch(/export const LANDINGS/);
+    expect(toolById('tatekae')!.landings).toEqual([]);
+    expect(read('inbound-signs/scripts/lib/static.mjs')).toMatch(/\['', \.\.\.LEGAL_PAGES\]/);
+    expect(toolById('inbound-signs')!.landings).toEqual([]);
+  });
+
+  it('shindan: 図鑑（types/）と英語版（en/）のページが生成される', async () => {
+    const pages = read('shindan/src/lib/staticPages.ts');
+    expect(pages).toContain('`${prefix}types/`');
+    const { QUIZZES, quizPrefix } = (await import(resolve(APPS, 'shindan/src/quizzes/index.ts'))) as {
+      QUIZZES: { slug: string; locale: string }[];
+      quizPrefix: (q: { slug: string; locale: string }) => string;
+    };
+    const prefixes = QUIZZES.map(quizPrefix);
+    for (const l of toolById('shindan')!.landings) {
+      if (l.path === 'types/') continue;
+      expect(prefixes).toContain(l.path);
+    }
+  });
+
+  it('用途別ページのパスは相対で、末尾が / （重複なし）', () => {
+    for (const t of TOOLS) {
+      const paths = t.landings.map((l) => l.path);
+      expect(new Set(paths).size).toBe(paths.length);
+      for (const p of paths) expect(p).toMatch(/^[a-z0-9][a-z0-9/-]*\/$/);
+    }
+  });
+});
+
+describe('近日公開のツール', () => {
+  const soon = TOOLS.filter((t) => t.status === 'soon');
+  it.each(soon.map((t) => [t.id, t] as const))('%s はまだ公開されていない（公開したら status を live にする）', (_id, t: Tool) => {
+    const dir = t.kind === 'extension' ? 'chrome-ext' : t.id;
+    if (t.kind === 'web') expect(existsSync(resolve(APPS, dir, 'dist')) && existsSync(resolve(APPS, dir, 'src/site.ts')) && t.landings.length > 0).toBe(false);
+    expect(t.landings).toEqual([]);
+  });
+});
+
+describe('デスクトップアプリ', () => {
+  const desk = TOOLS.filter((t) => t.kind === 'desktop');
+  it.each(desk.map((t) => [t.id, t] as const))('%s: 版と配布ファイル名が package.json（electron-builder）と一致する', (id, t: Tool) => {
+    const pkg = JSON.parse(read(`${id}/package.json`));
+    expect(t.desktop!.version).toBe(pkg.version);
+    expect(pkg.productName).toBe(t.desktop!.file);
+    expect(pkg.build.nsis.artifactName).toBe(`${t.desktop!.file}-Setup-\${version}.\${ext}`);
+    expect(pkg.build.dmg.artifactName).toBe(`${t.desktop!.file}-\${version}-mac.\${ext}`);
+    expect(pkg.build.linux.target).toBe('AppImage');
+    // AppImage は既定（<productName>-<version>.AppImage）か、同じ形の明示
+    expect([undefined, `${t.desktop!.file}-\${version}.\${ext}`]).toContain(pkg.build.linux.artifactName);
+    expect(t.desktop!.tag).toBe(id);
+  });
+});
+
+describe('データの整合', () => {
+  it('id は重複しない', () => {
+    const ids = TOOLS.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('どのカテゴリにも公開中のツールがある', () => {
+    for (const c of CATEGORIES) expect(TOOLS.some((t) => t.status === 'live' && t.categories.includes(c.id)), c.id).toBe(true);
+  });
+  it('カテゴリの path は指定どおり', () => {
+    expect(CATEGORIES.map((c) => c.path)).toEqual(['bunsho/', 'keisan/', 'gazou-pdf/', 'okane/', 'shigoto/', 'kurashi/', 'desktop/']);
+  });
+  it('デスクトップアプリはデスクトップカテゴリがメイン、それ以外はデスクトップに入らない', () => {
+    for (const t of TOOLS) expect(t.categories[0] === 'desktop').toBe(t.kind === 'desktop');
+  });
+  it('組み合わせの各ステップは、実在するツール・用途別ページを指す', () => {
+    for (const c of COMBOS) {
+      for (const s of c.steps) {
+        const t = toolById(s.tool);
+        expect(t, `${c.id}: ${s.tool}`).toBeDefined();
+        expect(t!.status).toBe('live');
+        if (s.path) expect(t!.landings.map((l) => l.path), `${c.id}: ${s.tool}/${s.path}`).toContain(s.path);
+      }
+    }
+  });
+  it('公開日時は ISO 形式', () => {
+    for (const t of TOOLS) expect(Number.isNaN(Date.parse(t.since))).toBe(false);
+  });
+});
