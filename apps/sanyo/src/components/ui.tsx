@@ -209,6 +209,10 @@ export function NumField(props: {
   const id = props.id ?? gen;
   const kind = props.kind ?? 'yen';
   const [focused, setFocused] = useState(false);
+  // 電卓キーはフォーカスが外れてから少し待って消す（タップの直前に画面がずれて押し間違えないように）
+  const [keysOn, setKeysOn] = useState(false);
+  const keysTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(keysTimer.current), []);
   const [text, setText] = useState(() => formatInputNumber(props.value));
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -243,7 +247,7 @@ export function NumField(props: {
   const out = c !== null && c !== '' ? (kind === 'dec' ? fmtRat(evalExpr(c)!, 6) : formatInputNumber(c)) : '';
   const hintId = `${id}-hint`;
   const evalId = `${id}-eval`;
-  const showKeys = focused && a.calcKeys && kind !== 'int';
+  const showKeys = keysOn && a.calcKeys && kind !== 'int';
   return (
     <div class={`num ${props.width ?? ''}`}>
       <label class={props.hideLabel ? 'sr-only' : 'field-label'} for={id}>
@@ -264,9 +268,12 @@ export function NumField(props: {
           value={text}
           onFocus={() => {
             setFocused(true);
+            clearTimeout(keysTimer.current);
+            setKeysOn(true);
           }}
           onBlur={() => {
             setFocused(false);
+            keysTimer.current = setTimeout(() => setKeysOn(false), 400);
             if (c !== null) setText(formatInputNumber(c));
           }}
           onInput={(e) => accept((e.target as HTMLInputElement).value)}

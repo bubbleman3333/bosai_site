@@ -78,7 +78,8 @@
 :root[data-font='xl'] { --font-scale: 1.26; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; font-size: calc(16px * var(--font-scale)); }
+html { -webkit-text-size-adjust: 100%; font-size: calc(16px * var(--font-scale)); scroll-padding-bottom: 84px; }
+@media (min-width: 900px) { html { scroll-padding-bottom: 0; } }
 body {
   margin: 0;
   background: var(--bg);
@@ -307,6 +308,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   position: absolute; top: 4px; transform: translateX(-50%); pointer-events: none; z-index: 2;
   display: grid; gap: 0; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 0.78rem var(--num); white-space: nowrap; box-shadow: var(--shadow);
 }
+@media (max-width: 600px) { .chart .tick { font-size: 20px; } }
 .chart-x { margin: 0; text-align: center; font-size: 0.76rem; color: var(--ink-2); }
 
 /* トースト・モーダル */

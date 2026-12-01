@@ -11,7 +11,7 @@ export function SavingsChart({ rows }: { rows: YearRow[] }) {
   if (rows.length === 0) return null;
   const W = 640;
   const H = 240;
-  const padL = 56;
+  const padL = 96;
   const padR = 8;
   const padT = 12;
   const padB = 28;
