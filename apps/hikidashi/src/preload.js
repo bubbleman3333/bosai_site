@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('hikidashi', {
   removeTemplate: (id) => ipcRenderer.invoke('remove-template', id),
   updateSettings: (patch) => ipcRenderer.invoke('update-settings', patch),
   hide: () => ipcRenderer.invoke('hide'),
+  contact: () => ipcRenderer.invoke('contact'),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
   onFocusSearch: (fn) => ipcRenderer.on('focus-search', () => fn()),
 });

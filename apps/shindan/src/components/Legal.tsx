@@ -12,7 +12,7 @@ function Contact() {
   if (/^(https?:|mailto:)/.test(c)) {
     return (
       <a href={c} rel="noopener" target={c.startsWith('http') ? '_blank' : undefined}>
-        {c.replace(/^mailto:/, '')}
+        {c.replace(/^mailto:/, '').replace(/\?.*$/, '')}
       </a>
     );
   }
