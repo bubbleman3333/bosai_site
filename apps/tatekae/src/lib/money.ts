@@ -78,3 +78,74 @@ export function convertMinor(minor: number, from: string, base: string, rate: nu
   const major = minor / 10 ** decimalsOf(from);
   return roundHalfUp(major * rate * 10 ** decimalsOf(base));
 }
+
+/**
+ * 電卓入力（"1200+800" "3000×2÷3" "(500+700)*1.1"）を計算する。eval は使わない。
+ * 数字・小数点・カンマ・全角数字・+ − × ÷ * / ( ) だけを受け付け、それ以外は null
+ */
+export function evalExpression(input: string): number | null {
+  const s = input
+    .replace(/[０-９．（）＋－＊／]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[×xX]/g, '*')
+    .replace(/[÷]/g, '/')
+    .replace(/[−ー]/g, '-')
+    .replace(/[,\s円]/g, '');
+  if (!s || !/^[\d.+\-*/()]+$/.test(s)) return null;
+  let i = 0;
+  const peek = () => s[i];
+  const num = (): number | null => {
+    if (peek() === '(') {
+      i++;
+      const v = expr();
+      if (peek() !== ')') return null;
+      i++;
+      return v;
+    }
+    if (peek() === '-') {
+      i++;
+      const v = num();
+      return v === null ? null : -v;
+    }
+    const m = /^\d+(\.\d+)?/.exec(s.slice(i));
+    if (!m) return null;
+    i += m[0].length;
+    return Number(m[0]);
+  };
+  const term = (): number | null => {
+    let v = num();
+    while (v !== null && (peek() === '*' || peek() === '/')) {
+      const op = s[i++];
+      const r = num();
+      if (r === null) return null;
+      if (op === '/' && r === 0) return null;
+      v = op === '*' ? v * r : v / r;
+    }
+    return v;
+  };
+  const expr = (): number | null => {
+    let v = term();
+    while (v !== null && (peek() === '+' || peek() === '-')) {
+      const op = s[i++];
+      const r = term();
+      if (r === null) return null;
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  };
+  const v = expr();
+  return v !== null && i === s.length && Number.isFinite(v) ? v : null;
+}
+
+/** 計算式を含むか（"=" の結果表示に使う） */
+export function isExpression(input: string): boolean {
+  return /\d\s*[+\-*/×÷＋－＊／]\s*[\d(（]/.test(input);
+}
+
+/** 金額の入力（電卓式も可）→ 最小単位の整数。式の結果は通貨の桁で四捨五入。0 以下や不正は null */
+export function parseAmountInput(input: string, code: string): number | null {
+  if (!isExpression(input)) return parseAmount(input, code);
+  const v = evalExpression(input);
+  if (v === null || v <= 0) return null;
+  const minor = roundHalfUp(v * 10 ** decimalsOf(code));
+  return Number.isSafeInteger(minor) && minor > 0 ? minor : null;
+}

@@ -29,9 +29,9 @@ test('CSV 出力は Pro（無料版では案内、Pro 有効ならダウンロ�
   // ファイル名（日本語）はこのコンテナのロケールでは "download" になるため、中身で確かめる
   const { readFileSync } = await import('node:fs');
   const csv = readFileSync((await download.path())!, 'utf8');
-  expect(csv.startsWith('\uFEFF日付,メモ,立て替えた人')).toBe(true);
+  expect(csv.startsWith('\uFEFF日付,カテゴリ,メモ,立て替えた人')).toBe(true);
   expect(csv).toContain('ホテル 2 泊');
-  expect(csv).toContain('精算,払う人,受け取る人,金額(JPY)');
+  expect(csv).toContain('精算,,払う人,受け取る人,金額(JPY)');
 });
 
 test('フッター: お問い合わせ・規約・ポリシー', async ({ page }) => {

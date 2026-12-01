@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import type { Actions } from '../app.tsx';
-import { decimalsOf, formatMoney, parseAmount, toInputString } from '../lib/money.ts';
+import { decimalsOf, formatMoney, isExpression, parseAmountInput, toInputString } from '../lib/money.ts';
+import { CATEGORIES, guessCategory } from '../lib/categories.ts';
+import { recentAmounts, recentMemos } from '../lib/stats.ts';
+import { recurringFrom } from '../lib/recurring.ts';
 import { nameOf, validateExpense } from '../lib/settle.ts';
 import { newId, today } from '../lib/id.ts';
 import type { Expense, Group, Split } from '../lib/types.ts';
@@ -37,10 +40,20 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
   // 既存の比率指定で書かれていない人は 0（対象外）、新規は 1
   const defaultW = init?.split.mode === 'ratio' ? '0' : '1';
   const [remainder, setRemainder] = useState<string>(init?.remainder ?? '');
+  const [category, setCategory] = useState<string>(init?.category ?? '');
+  const [repeat, setRepeat] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const amountRef = useRef<HTMLInputElement>(null);
   const errRef = useRef<HTMLDivElement>(null);
 
-  const amount = parseAmount(amountStr, currency);
+  const amount = parseAmountInput(amountStr, currency);
+  const memos = useMemo(() => recentMemos(group, 6), [group]);
+  const amountsRecent = useMemo(() => recentAmounts(group, currency, 4), [group, currency]);
+  const effectiveCategory = category || guessCategory(memo);
+  const appendOp = (op: string) => {
+    setAmountStr((s) => (s && !/[+\-×÷]$/.test(s) ? s + op : s));
+    amountRef.current?.focus();
+  };
   const currencies = [group.base, ...group.currencies.map((c) => c.code)];
 
   const split: Split = useMemo(() => {
@@ -50,7 +63,7 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
       for (const m of group.members) {
         const s = (amounts[m.id] ?? '').trim();
         if (!s) continue;
-        const v = parseAmount(s, currency);
+        const v = parseAmountInput(s, currency);
         shares[m.id] = v ?? Number.NaN;
       }
       return { mode, shares };
@@ -72,6 +85,8 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
     date,
     split,
     ...(remainder ? { remainder } : {}),
+    ...(effectiveCategory ? { category: effectiveCategory } : {}),
+    ...(existing?.recurringId ? { recurringId: existing.recurringId } : {}),
   };
   const preview = amount ? sharesFor(expense, group) : null;
   const amountSum = mode === 'amount' ? Object.values(split.mode === 'amount' ? split.shares : {}).reduce((s, v) => s + (Number.isFinite(v) ? v : 0), 0) : 0;
@@ -86,15 +101,18 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
       return;
     }
     const expenses = existing ? group.expenses.map((x) => (x.id === existing.id ? expense : x)) : [...group.expenses, expense];
-    actions.updateGroup({ ...group, expenses });
-    actions.toast(isNew ? '立替を記録しました' : '立替を更新しました');
+    const recurring = isNew && repeat ? [...(group.recurring ?? []), recurringFrom(expense)] : group.recurring;
+    const saved = isNew && repeat ? { ...expense, recurringId: recurring![recurring!.length - 1].id } : expense;
+    actions.updateGroup(
+      { ...group, expenses: isNew && repeat ? [...group.expenses, saved] : expenses, ...(recurring ? { recurring } : {}) },
+      isNew ? (repeat ? '立替を記録しました（毎月くり返します）' : '立替を記録しました') : '立替を更新しました',
+    );
     actions.nav({ view: 'group', groupId: group.id, tab: 'records' }, { replace: true });
   };
 
   const remove = () => {
-    if (!existing || !confirm('この立替を削除しますか？')) return;
-    actions.updateGroup({ ...group, expenses: group.expenses.filter((x) => x.id !== existing.id) });
-    actions.toast('立替を削除しました');
+    if (!existing) return;
+    actions.updateGroup({ ...group, expenses: group.expenses.filter((x) => x.id !== existing.id) }, '立替を削除しました');
     actions.nav({ view: 'group', groupId: group.id, tab: 'records' }, { replace: true });
   };
 
@@ -118,9 +136,49 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
         </h1>
       </div>
       <form class="card" onSubmit={save} noValidate>
+        <fieldset class="field">
+          <legend>カテゴリ</legend>
+          <div class="cat-chips">
+            {CATEGORIES.map((c) => (
+              <label key={c.id} class="cat-chip">
+                <input
+                  type="radio"
+                  name="category"
+                  value={c.id}
+                  checked={effectiveCategory === c.id}
+                  onChange={() => {
+                    setCategory(c.id);
+                    if (!memo.trim()) setMemo(c.label);
+                  }}
+                />
+                <span>
+                  <span class="cat-emoji" aria-hidden="true">
+                    {c.icon}
+                  </span>
+                  {c.label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div class="field">
           <label for="ef-memo">なにに払った？</label>
-          <input id="ef-memo" value={memo} maxLength={60} placeholder="例: 夕食、タクシー、ホテル" onInput={(e) => setMemo(e.currentTarget.value)} />
+          <input id="ef-memo" list="memo-suggest" value={memo} maxLength={60} placeholder="例: 夕食、タクシー、ホテル" onInput={(e) => setMemo(e.currentTarget.value)} />
+          <datalist id="memo-suggest">
+            {memos.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+          {memos.length > 0 && (
+            <div class="chips small" role="group" aria-label="最近のメモ">
+              {memos.slice(0, 4).map((m) => (
+                <button type="button" class="chip" key={m} onClick={() => setMemo(m)}>
+                  {m}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div class="field">
@@ -128,8 +186,10 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
           <div class="amount-row">
             <input
               id="ef-amount"
+              ref={amountRef}
               class="amount-input"
-              inputMode={decimalsOf(currency) ? 'decimal' : 'numeric'}
+              inputMode="decimal"
+              aria-describedby="ef-amount-help"
               autoComplete="off"
               value={amountStr}
               placeholder="0"
@@ -147,6 +207,41 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
               <span class="unit-label">{currency === 'JPY' ? '円' : currency}</span>
             )}
           </div>
+          <div class="calc-keys" role="group" aria-label="計算キー">
+            {[
+              ['+', 'たす'],
+              ['-', 'ひく'],
+              ['×', 'かける'],
+              ['÷', 'わる'],
+            ].map(([op, label]) => (
+              <button type="button" key={op} class="calc-key" aria-label={label} onClick={() => appendOp(op)}>
+                {op === '-' ? '−' : op}
+              </button>
+            ))}
+            <button type="button" class="calc-key wide" aria-label="消す" onClick={() => setAmountStr('')}>
+              C
+            </button>
+          </div>
+          <p id="ef-amount-help" class="hint">
+            {isExpression(amountStr) ? (
+              amount !== null ? (
+                <strong class="calc-result">= {formatMoney(amount, currency)}</strong>
+              ) : (
+                '計算式を確認してください'
+              )
+            ) : (
+              '「1200+800」のような計算式も使えます'
+            )}
+          </p>
+          {amountsRecent.length > 0 && !amountStr && (
+            <div class="chips small" role="group" aria-label="最近の金額">
+              {amountsRecent.map((a) => (
+                <button type="button" class="chip" key={a} onClick={() => setAmountStr(toInputString(a, currency))}>
+                  {formatMoney(a, currency)}
+                </button>
+              ))}
+            </div>
+          )}
           {amount !== null && currency !== group.base && preview && (
             <p class="hint">≈ {formatMoney(preview.reduce((s, x) => s + x.amount, 0), group.base)}（設定のレートで換算）</p>
           )}
@@ -279,6 +374,15 @@ export function ExpenseForm({ group, expenseId, actions }: { group: Group; expen
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {isNew && (
+          <div class="field">
+            <label class="check-row">
+              <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.currentTarget.checked)} />
+              <span>毎月くり返す（家賃・サブスクなど。毎月この日に自動で追加）</span>
+            </label>
           </div>
         )}
 

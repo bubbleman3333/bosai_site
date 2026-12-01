@@ -30,3 +30,17 @@ export function upsert(groups: Group[], g: Group): Group[] {
   next[i] = { ...g, createdAt: groups[i].createdAt };
   return next;
 }
+
+/** 複製（毎月の同居費用など）。メンバー・通貨・端数の設定・定期支出を引き継ぎ、記録は空にする */
+export function duplicateGroup(g: Group, name: string, now = Date.now()): Group {
+  return {
+    ...g,
+    id: newId('g'),
+    name: name.trim() || `${g.name}（コピー）`,
+    expenses: [],
+    settlements: [],
+    ...(g.recurring ? { recurring: g.recurring.map((r) => ({ ...r, id: newId('r') })) } : {}),
+    createdAt: now,
+    updatedAt: now,
+  };
+}

@@ -32,8 +32,8 @@ test('グループ作成 → 立替（均等・比率・一部）→ 最少送�
   expect(await transfers(page)).toHaveLength(2);
 
   // 全部精算済みにすると完了表示
-  await page.getByRole('button', { name: /けんからあおいへ/ }).click();
-  await page.getByRole('button', { name: /みさきからあおいへ/ }).click();
+  await page.getByRole('button', { name: /けんからあおいへ.*精算済みにする/ }).click();
+  await page.getByRole('button', { name: /みさきからあおいへ.*精算済みにする/ }).click();
   await expect(page.locator('.done')).toBeVisible();
 
   // 再読みこみしても残っている（localStorage）

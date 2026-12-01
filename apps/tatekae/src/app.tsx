@@ -8,25 +8,45 @@ import { decodeGroup, payloadFromHash } from './lib/share.ts';
 import { loadGroups, saveGroups } from './lib/storage.ts';
 import { canCreateGroup, isPro } from './lib/plan.ts';
 import { touch } from './lib/group.ts';
+import { applyRecurring } from './lib/recurring.ts';
+import { today } from './lib/id.ts';
 import type { Group } from './lib/types.ts';
 import { parseRoute, routeToSearch, type Route } from './route.ts';
 
 export type Actions = {
   nav: (r: Route, opts?: { replace?: boolean }) => void;
-  updateGroup: (g: Group) => void;
+  /** undo を渡すと、トーストに「元に戻す」を出す */
+  updateGroup: (g: Group, undo?: string) => void;
   addGroup: (g: Group) => boolean;
-  deleteGroup: (id: string) => void;
+  deleteGroup: (id: string, undo?: string) => void;
+  setAllGroups: (gs: Group[]) => void;
   toast: (msg: string) => void;
   openPro: (reason: ProReason) => void;
 };
 
+type Toast = { text: string; undo?: Group[] };
+
+/** 起動時に、定期支出のまだ追加していない分を追加する */
+function initialGroups(): { groups: Group[]; added: number } {
+  const t = today();
+  let added = 0;
+  const groups = loadGroups().map((g) => {
+    const next = applyRecurring(g, t);
+    added += next.expenses.length - g.expenses.length;
+    return next === g ? g : touch(next);
+  });
+  return { groups, added };
+}
+
 export function App() {
-  const [groups, setGroups] = useState<Group[]>(() => loadGroups());
+  const [init] = useState(initialGroups);
+  const [groups, setGroups] = useState<Group[]>(init.groups);
   const [route, setRoute] = useState<Route>(() => parseRoute(location.search));
   const [incoming, setIncoming] = useState<Group | null>(null);
   const [importError, setImportError] = useState('');
   const [pro, setPro] = useState<ProReason | null>(null);
-  const [message, setMessage] = useState('');
+  const [toastState, setToast] = useState<Toast | null>(init.added ? { text: `定期支出を ${init.added} 件追加しました` } : null);
+  const setMessage = (text: string) => setToast(text ? { text } : null);
   const [saveOk, setSaveOk] = useState(true);
   const proUser = useMemo(() => isPro(), []);
 
@@ -61,10 +81,10 @@ export function App() {
   }, [route.view]);
 
   useEffect(() => {
-    if (!message) return;
-    const t = setTimeout(() => setMessage(''), 3200);
+    if (!toastState) return;
+    const t = setTimeout(() => setToast(null), toastState.undo ? 7000 : 3200);
     return () => clearTimeout(t);
-  }, [message]);
+  }, [toastState]);
 
   const nav = useCallback((r: Route, opts?: { replace?: boolean }) => {
     const url = location.pathname + routeToSearch(r);
@@ -76,7 +96,10 @@ export function App() {
 
   const actions: Actions = {
     nav,
-    updateGroup: (g) => setGroups((gs) => gs.map((x) => (x.id === g.id ? touch(g) : x))),
+    updateGroup: (g, undo) => {
+      if (undo) setToast({ text: undo, undo: groups });
+      setGroups((gs) => gs.map((x) => (x.id === g.id ? touch(g) : x)));
+    },
     addGroup: (g) => {
       if (!canCreateGroup(groups.length, proUser)) {
         setPro('groups');
@@ -85,7 +108,11 @@ export function App() {
       setGroups((gs) => [g, ...gs]);
       return true;
     },
-    deleteGroup: (id) => setGroups((gs) => gs.filter((x) => x.id !== id)),
+    deleteGroup: (id, undo) => {
+      if (undo) setToast({ text: undo, undo: groups });
+      setGroups((gs) => gs.filter((x) => x.id !== id));
+    },
+    setAllGroups: setGroups,
     toast: setMessage,
     openPro: setPro,
   };
@@ -133,7 +160,8 @@ export function App() {
           groups={groups}
           pro={proUser}
           onClose={() => setIncoming(null)}
-          onImport={(g, mode) => {
+          onImport={(raw, mode) => {
+            const g = applyRecurring(raw, today());
             setGroups((gs) => (mode === 'replace' ? gs.map((x) => (x.id === g.id ? { ...g, createdAt: x.createdAt } : x)) : [g, ...gs]));
             setIncoming(null);
             setMessage(`「${g.name}」を取り込みました`);
@@ -147,7 +175,23 @@ export function App() {
       )}
       {pro && <ProDialog reason={pro} onClose={() => setPro(null)} />}
       <div class="toast" role="status" aria-live="polite">
-        {message && <p>{message}</p>}
+        {toastState && (
+          <p>
+            <span>{toastState.text}</span>
+            {toastState.undo && (
+              <button
+                type="button"
+                class="toast-undo"
+                onClick={() => {
+                  setGroups(toastState.undo!);
+                  setToast({ text: '元に戻しました' });
+                }}
+              >
+                元に戻す
+              </button>
+            )}
+          </p>
+        )}
       </div>
     </>
   );

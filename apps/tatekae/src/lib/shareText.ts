@@ -18,3 +18,8 @@ export function shareText(g: Group, url?: string): string {
 export function lineShareUrl(text: string): string {
   return `https://line.me/R/share?text=${encodeURIComponent(text)}`;
 }
+
+/** PayPay などの送金アプリに貼る短いメモ */
+export function transferMemo(g: Group, t: { from: string; to: string; amount: number }): string {
+  return `${g.name} の精算 ${formatMoney(t.amount, g.base)}（${nameOf(g.members, t.from)}→${nameOf(g.members, t.to)}）Tatekae`;
+}
