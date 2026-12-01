@@ -38,6 +38,7 @@ const LANDING_SOURCES: Record<string, string> = {
   rireki: 'rireki/src/site.ts',
   keigo: 'keigo/src/site.ts',
   drill: 'drill/src/site.ts',
+  kinmu: 'kinmu/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -189,6 +190,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     rireki: 'rireki/src/otherTools.ts',
     keigo: 'keigo/src/otherTools.ts',
     drill: 'drill/src/otherTools.ts',
+    kinmu: 'kinmu/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
