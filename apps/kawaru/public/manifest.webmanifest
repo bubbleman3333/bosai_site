@@ -1,0 +1,17 @@
+{
+  "name": "Kawaru（かわる）文字の変換・整形",
+  "short_name": "Kawaru",
+  "description": "全角半角・かな・大文字小文字・ローマ字の変換、改行・空白・重複行の削除、一括置換、URL エンコード・Base64・文字化けの復元",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#2f4bb3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
