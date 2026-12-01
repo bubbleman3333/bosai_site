@@ -1,0 +1,17 @@
+{
+  "name": "Koyomi（こよみ）カレンダーの作成と印刷",
+  "short_name": "Koyomi",
+  "description": "2026〜2028 年のカレンダーを作って印刷。年間・月間・週間・卓上・手帳リフィル、祝日・六曜・和暦入り、予定やゴミの日も",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#22324a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
