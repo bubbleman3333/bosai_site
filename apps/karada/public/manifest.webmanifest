@@ -1,0 +1,17 @@
+{
+  "name": "Karada（からだ）BMI・カロリー・健康の計算",
+  "short_name": "Karada",
+  "description": "BMI・適正体重・基礎代謝・必要カロリー・運動と歩数の消費カロリー・体脂肪率・妊娠週数・水分・睡眠を無料で計算。体重の記録とグラフも",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f5f0",
+  "theme_color": "#b4432a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
