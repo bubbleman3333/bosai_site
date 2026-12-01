@@ -540,13 +540,33 @@ function selectTab(name) {
   if (name === 'settings') renderCands();
 }
 
+// main からのイベント（webContents.send）と invoke の返事は順番が保証されない。
+// 遅い PC では返事の後に進み具合が届いて集計のお知らせを上書きするので、実行中の回の分だけ受け付ける。
+let batchRun = 0;
+let batchActive = false;
+
 async function organizeExisting() {
+  const run = ++batchRun;
+  batchActive = true;
   $('#existing-result').textContent = '整理しています…';
-  const r = await api.organizeExisting();
+  let r;
+  try {
+    r = await api.organizeExisting();
+  } finally {
+    if (run === batchRun) batchActive = false;
+  }
+  if (r.running) return showToast('いま整理しています。終わるまでお待ちください');
   const msg = r.found === 0 ? '整理する画像はありませんでした' : `${r.ok} 枚を整理しました${r.skipped ? `（上限のため ${r.skipped} 枚はそのまま）` : ''}`;
   $('#existing-result').textContent = msg;
   showToast(msg);
   refreshList();
+}
+
+// 整理のたびに一覧を作り直すと重いので、続けて来たときはまとめて 1 回にする
+let organizedTimer = null;
+function refreshSoon() {
+  clearTimeout(organizedTimer);
+  organizedTimer = setTimeout(() => refreshList(), 150);
 }
 
 // 直近のスクショを呼び出す（グローバルショートカット）
@@ -853,13 +873,21 @@ function bind() {
     applyState(s);
     if (totalChanged) refreshList();
   });
+  api.onBatchProgress(({ done, total }) => {
+    if (!batchActive) return; // 返事の後に遅れて届いた分は捨てる
+    const text = `整理しています… ${done} / ${total}`;
+    $('#existing-result').textContent = text;
+    if (done < total) showToast(text);
+  });
   api.onOrganized((item) => {
+    // まとめて整理しているときは 1 枚ずつのお知らせは出さない（進み具合と最後の集計だけ）
+    if (item.manual) return refreshSoon();
     showToast(`「${item.name}」に整理しました${item.duplicate ? '（重複）' : ''}`, async () => {
       const r = await api.undo(item.id);
       showToast(r.ok ? '元の場所・元の名前に戻しました' : r.error);
       refreshList();
     });
-    refreshList();
+    refreshSoon();
   });
   api.onSummonLatest(summonLatest);
 }
