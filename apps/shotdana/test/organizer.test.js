@@ -189,3 +189,22 @@ test('編集した画像は隣に保存され、元に戻すと消える。お�
   assert.equal(trashed.length, 1);
   t.cleanup();
 });
+
+test('処理中のファイルは isBusy で分かる（見張りと一括処理の二重処理を防ぐ）', async () => {
+  const t = setup();
+  const { createOrganizer: mk, listImages } = require('../src/organizer');
+  let release;
+  const org = mk({ data: t.data, ocr: { recognize: () => new Promise((r) => { release = r; }) }, now: () => new Date(2026, 11, 1) });
+  const f = path.join(t.watchDir, 'Screenshot a.png');
+  fs.writeFileSync(f, 'x');
+  fs.writeFileSync(path.join(t.watchDir, 'memo.txt'), 'x');
+  assert.deepEqual(listImages(t.watchDir), [f]);
+  const p = org.organize(f);
+  assert.equal(org.isBusy(f), true);
+  assert.equal((await org.organize(f)).reason, 'busy');
+  release('');
+  assert.equal((await p).ok, true);
+  assert.equal(org.isBusy(f), false);
+  assert.equal(t.data.items.length, 1);
+  t.cleanup();
+});

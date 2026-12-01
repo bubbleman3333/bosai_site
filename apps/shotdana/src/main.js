@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const core = require('./core');
 const store = require('./store');
 const { createOcr } = require('./ocr');
-const { createWatcher, createOrganizer } = require('./organizer');
+const { createWatcher, createOrganizer, listImages } = require('./organizer');
 
 // テスト時は SHOTDANA_USER_DATA で保存先を分ける
 if (process.env.SHOTDANA_USER_DATA) app.setPath('userData', process.env.SHOTDANA_USER_DATA);
@@ -30,6 +30,7 @@ let organizer = null;
 let working = 0;
 let shortcutOk = false;
 let notifyBatch = [];
+let batchRunning = false;
 let notifyTimer = null;
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -229,8 +230,19 @@ function summonLatest() {
 }
 
 // 通知はまとめて 1 回（「3 枚整理しました」）。画面を見ているときは出さない
+// Linux の通知は D-Bus への同期呼び出しで、通知の仕組みが無い環境（CI など）ではメインスレッド（＝画面の入力処理）を
+// 長く止めることがある。デスクトップのセッション（D-Bus のアドレスがある）でだけ出す。
+function notificationsUsable() {
+  if (process.env.SHOTDANA_NO_NOTIFY) return false;
+  if (process.platform === 'linux') {
+    const bus = process.env.DBUS_SESSION_BUS_ADDRESS || '';
+    if (!bus || bus.startsWith('disabled')) return false;
+  }
+  return Notification.isSupported();
+}
+
 function queueNotify(item) {
-  if (!data.settings.notify || !Notification.isSupported()) return;
+  if (!data.settings.notify || !notificationsUsable()) return;
   notifyBatch.push(item);
   clearTimeout(notifyTimer);
   notifyTimer = setTimeout(() => {
@@ -345,11 +357,7 @@ const ids = (v) => (Array.isArray(v) ? v : [v]).map(String).slice(0, 5000);
 
 // 見張るフォルダの画像を最大 n 枚、実際には動かさずに読み取って名前を試す
 async function dryRun(rules, n = 4) {
-  const tmp = createWatcher({ filter: watchFilter, onFile: () => {} });
-  if (!fs.existsSync(data.settings.watchDir)) return [];
-  tmp.start(data.settings.watchDir);
-  const files = tmp.existing().slice(0, n);
-  tmp.stop();
+  const files = listImages(data.settings.watchDir, watchFilter).slice(0, n);
   const out = [];
   for (const f of files) {
     let text = '';
@@ -453,16 +461,25 @@ function registerIpc() {
     else icon = icon.resize({ width: 96 });
     e.sender.startDrag({ file: i.path, icon });
   });
+  // 見張るフォルダに今ある画像をまとめて整理する。二重に押されても 1 回だけ。
+  // 見張り側が同じ画像を拾わないよう、先に「見た」ことにしてから 1 枚ずつ処理する。
   ipcMain.handle('organize-existing', async () => {
+    if (batchRunning) return { ok: 0, skipped: 0, found: 0, running: true };
     if (!fs.existsSync(data.settings.watchDir)) return { ok: 0, skipped: 0, found: 0 };
-    const tmp = createWatcher({ filter: watchFilter, onFile: () => {} });
-    tmp.start(data.settings.watchDir);
-    const files = tmp.existing();
-    tmp.stop();
-    let ok = 0, skipped = 0;
-    for (const f of files) {
-      const r = await organize(f, { manual: true });
-      if (r.ok) ok++; else if (r.reason === 'quota') skipped++;
+    batchRunning = true;
+    const files = listImages(data.settings.watchDir, watchFilter);
+    for (const f of files) watcher.ignore(path.basename(f));
+    let ok = 0, skipped = 0, done = 0;
+    try {
+      for (const f of files) {
+        if (organizer.isBusy(f)) { done++; continue; } // 見張り側がすでに処理中
+        const r = await organize(f, { manual: true });
+        if (r.ok) ok++; else if (r.reason === 'quota') skipped++;
+        done++;
+        send('batch-progress', { done, total: files.length });
+      }
+    } finally {
+      batchRunning = false;
     }
     return { ok, skipped, found: files.length };
   });
@@ -510,6 +527,11 @@ function watchFilter(name) {
   return !data.settings.onlyScreenshots || core.looksLikeScreenshot(name);
 }
 
+// 見張り用: 一括処理などで処理中のファイルは拾わない
+function watchOnlyNew(name) {
+  return watchFilter(name) && !organizer?.isBusy(path.join(data.settings.watchDir, name));
+}
+
 app.whenReady().then(() => {
   data = store.load(DATA_FILE(), defaultDirs());
   if (process.env.SHOTDANA_SKIP_GUIDE) data.settings.onboarded = true;
@@ -535,7 +557,7 @@ app.whenReady().then(() => {
     return new Response(buf, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=86400' } });
   });
 
-  watcher = createWatcher({ filter: watchFilter, onFile: (f) => { organize(f); } });
+  watcher = createWatcher({ filter: watchOnlyNew, onFile: (f) => { organize(f); } });
   organizer = createOrganizer({
     data,
     ocr,
@@ -543,8 +565,8 @@ app.whenReady().then(() => {
     fingerprint,
     onChange: () => {},
     onOrganized: (item) => {
-      send('organized', { id: item.id, name: item.name, path: item.path, tags: item.tags, duplicate: !!item.duplicateOf });
-      queueNotify(item);
+      send('organized', { id: item.id, name: item.name, path: item.path, tags: item.tags, duplicate: !!item.duplicateOf, manual: !!item.manual });
+      if (!item.manual) queueNotify(item);
     },
   });
 

@@ -29,8 +29,10 @@ function langData(lang) {
 }
 const REAL_OCR = !!(langData('jpn') && langData('eng'));
 
-async function launch({ mock = true, guide = false } = {}) {
-  const env = { ...process.env, SHOTDANA_USER_DATA: userData, SHOTDANA_WATCH_DIR: watchDir, SHOTDANA_OUTPUT_DIR: outputDir, SHOTDANA_SHOW_ON_START: '1' };
+async function launch({ mock = true, guide = false, ocrDelay } = {}) {
+  // 通知は OS の仕組み（Linux は D-Bus）次第なので、テストでは出さない
+  const env = { ...process.env, SHOTDANA_USER_DATA: userData, SHOTDANA_WATCH_DIR: watchDir, SHOTDANA_OUTPUT_DIR: outputDir, SHOTDANA_SHOW_ON_START: '1', SHOTDANA_NO_NOTIFY: '1' };
+  if (ocrDelay) env.SHOTDANA_OCR_DELAY = String(ocrDelay);
   if (!guide) env.SHOTDANA_SKIP_GUIDE = '1';
   else delete env.SHOTDANA_SKIP_GUIDE;
   if (mock || !REAL_OCR) {
@@ -192,6 +194,11 @@ test('絞り込み（タグ・期間・フォルダ・お気に入り）とキ�
   await expect(shots()).toHaveCount(1);
   await page.click('[data-lib=all]');
   await expect(shots()).toHaveCount(5);
+  // カードはホバーしても位置が変わらない（ポインタが端にあっても揺れない）
+  const before = await shots().nth(2).boundingBox();
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height - 1);
+  await page.waitForTimeout(300);
+  expect(await shots().nth(2).boundingBox()).toEqual(before);
   await shots().first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(shots().nth(1)).toBeFocused();
@@ -369,6 +376,27 @@ test('名前の規則・プレビュー・再起動後も残る・ショート�
   await expect(shots()).toHaveCount(2);
   await page.click('#tab-settings');
   await expect(page.locator('#name-rule')).toHaveValue('{文字}_{年}{月}{日}');
+});
+
+test('遅い PC: まとめて整理している最中に新しいスクショが来ても、二重に扱わず最後に集計を出す', async () => {
+  for (let i = 0; i < 6; i++) fs.copyFileSync(path.join(FIX, i % 2 ? 'chat.png' : 'meeting.png'), path.join(watchDir, `Screenshot 2026-11-30 at 9.0${i}.00 AM.png`));
+  await launch({ ocrDelay: 700 });
+  await page.click('#organize-existing-empty');
+  // 一括処理の途中で、新しいスクショが 2 枚届く
+  await expect(page.locator('#toast')).toContainText('整理しています… 1 / 6', { timeout: 15_000 });
+  drop('invoice.png', 'Screenshot 2026-12-01 at 1.00.00 PM.png');
+  drop('error.png', 'Screenshot 2026-12-01 at 1.00.05 PM.png');
+  await expect(page.locator('#toast')).toContainText('6 枚を整理しました', { timeout: 30_000 });
+  await expect(shots()).toHaveCount(8, { timeout: 30_000 });
+  expect(fs.readdirSync(watchDir)).toEqual([]);
+  // 同じ画像が二重に整理されていない（整理の操作は 8 件、ファイルも 8 枚）
+  const ops = await page.evaluate(() => window.shotdana.history());
+  expect(ops.filter((o) => o.kind === 'organize').length).toBe(8);
+  const files = fs.readdirSync(outputDir, { recursive: true }).filter((f) => f.endsWith('.png'));
+  expect(files.length).toBe(8);
+  // 二重押しは 1 回だけ
+  const r = await page.evaluate(() => Promise.all([window.shotdana.organizeExisting(), window.shotdana.organizeExisting()]));
+  expect(r.filter((x) => x.running).length).toBeLessThanOrEqual(1);
 });
 
 test('無料版は 1 日 20 枚まで。「今ある画像も整理」と上限のお知らせ', async () => {
