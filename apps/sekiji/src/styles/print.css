@@ -1,0 +1,136 @@
+/*
+ * 印刷物の紙面（mm 指定）。画面のプレビューと印刷で同じものを使う。
+ * ダークモードでも紙は白（テンプレートの紙の色）・文字はテンプレートの色のまま。
+ */
+#print-root { display: none; }
+.print-doc { color-scheme: light; }
+.page {
+  position: relative;
+  overflow: hidden;
+  background: var(--p-paper, #fff);
+  color: var(--p-ink, #000);
+  font-family: var(--p-font, serif);
+  line-height: 1.3;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  flex: none;
+}
+.page-in { position: absolute; inset: 0; }
+.page .box { position: absolute; }
+.ornament { position: absolute; left: 0; top: 0; pointer-events: none; }
+.fold-mark { position: absolute; width: 0; height: 4mm; border-left: 0.2mm solid var(--p-line); }
+
+/* 表紙 */
+.cover-in { position: absolute; inset: 14% 10%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8em; text-align: center; }
+.cover-in p { margin: 0; }
+.cv-heading { color: var(--p-accent); font-weight: 700; letter-spacing: 0.1em; line-height: 1.2; }
+.cv-names { font-weight: 700; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2em 0.6em; }
+.cv-amp { color: var(--p-accent); font-weight: 400; }
+.cv-date, .cv-place { color: var(--p-ink); }
+.cover.is-v .cover-in { writing-mode: vertical-rl; flex-direction: column; }
+.cover.is-v .cv-names { flex-direction: column; }
+.back { border: 0; }
+
+/* あいさつ文 */
+.greeting { display: flex; align-items: center; justify-content: center; }
+.gr-in p { margin: 0 0 0.35em; }
+.gr-in .gr-sign { margin-top: 1em; text-align: right; font-weight: 700; }
+.greeting.is-v .gr-in { writing-mode: vertical-rl; height: 100%; line-height: 1.9; }
+.greeting.is-v .gr-in p { margin: 0 0 0 0.35em; }
+.greeting.is-v .gr-sign { margin: 0 1em 0 0; text-align: end; }
+
+/* プロフィール */
+.profile { display: flex; flex-direction: column; gap: 4mm; padding: 6mm 4mm; }
+.pf-h { margin: 0; text-align: center; color: var(--p-accent); letter-spacing: 0.15em; font-weight: 700; }
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; flex: 1; }
+.pf-item { border-top: 0.3mm solid var(--p-accent); padding-top: 3mm; }
+.pf-item p { margin: 0 0 1.5mm; }
+.pf-name { font-weight: 700; font-size: 1.25em; }
+.pf-name small { color: var(--p-accent); font-size: 0.7em; }
+.pf-blank { color: var(--p-ink); border-bottom: 0.2mm dashed var(--p-line); }
+
+/* 1 枚もの・座席表の見出し */
+.one-head { display: flex; align-items: baseline; gap: 6mm; border-bottom: 0.4mm solid var(--p-accent); padding-bottom: 1.5mm; white-space: nowrap; overflow: hidden; }
+.oh-heading { font-size: 7mm; font-weight: 700; color: var(--p-accent); }
+.oh-names { font-size: 5mm; font-weight: 700; }
+.oh-date { font-size: 3.6mm; margin-left: auto; }
+
+/* 席次表の図 */
+.chart { overflow: hidden; }
+.c-takasago { position: absolute; top: 0; display: flex; align-items: center; justify-content: center; gap: 6mm; border: 0.3mm solid var(--p-accent); border-radius: 1.5mm; font-weight: 700; white-space: nowrap; }
+.c-tk-mark { color: var(--p-accent); font-size: 0.8em; }
+.c-table { position: absolute; }
+.c-col, .c-row { position: absolute; display: flex; }
+.c-col { flex-direction: column; justify-content: center; gap: 0.6mm; }
+.c-col.left { align-items: flex-end; text-align: right; }
+.c-col.right { align-items: flex-start; text-align: left; }
+.c-row { flex-direction: row; justify-content: center; gap: 0.6mm; }
+.c-row.top { align-items: flex-end; }
+.c-row.bottom { align-items: flex-start; }
+.c-mark { position: absolute; display: flex; align-items: center; justify-content: center; border: 0.35mm solid var(--p-accent); color: var(--p-accent); font-weight: 700; text-align: center; line-height: 1; overflow: hidden; }
+.c-mark.kind-round { border-radius: 50%; }
+.c-mark.kind-rect, .c-mark.kind-u { border-radius: 1mm; }
+.entry { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.c-col.left .entry { align-items: flex-end; }
+.c-row .entry { flex: 1 1 0; align-items: center; text-align: center; }
+.e-title { display: flex; flex-direction: column; color: var(--p-ink); opacity: 0.82; line-height: 1.15; white-space: nowrap; }
+.e-name { font-weight: 700; white-space: nowrap; line-height: 1.2; }
+.e-honor { font-weight: 400; margin-left: 0.15em; }
+.entry.is-v { writing-mode: vertical-rl; flex-direction: column; align-items: flex-start; height: 100%; max-height: 100%; }
+.entry.is-v .e-title { flex-direction: row; }
+.c-row .entry.is-v { flex: 0 1 auto; }
+
+/* 座席表 */
+.z-main, .z-door, .z-table { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; }
+.z-main { border: 0.35mm solid var(--p-accent); color: var(--p-accent); border-radius: 1mm; font-size: 3.6mm; }
+.z-door { width: 16mm; height: 4mm; font-size: 3mm; border-top: 0.6mm solid var(--p-accent); }
+.z-table { border: 0.35mm solid var(--p-line); background: color-mix(in srgb, var(--p-accent) 6%, transparent); color: var(--p-accent); }
+.z-table.kind-round { border-radius: 50%; }
+.z-table.kind-rect { border-radius: 1mm; }
+.z-table.kind-u { border: 0; background: transparent; }
+.z-table.kind-u::before { content: ''; position: absolute; inset: 0; border: 3mm solid color-mix(in srgb, var(--p-accent) 8%, transparent); border-bottom: 0; outline: 0.35mm solid var(--p-line); }
+.z-seat { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+.z-seat.empty::before { content: ''; width: 2mm; height: 2mm; border-radius: 50%; border: 0.25mm solid var(--p-line); }
+.z-name { font-weight: 700; }
+.z-title { opacity: 0.8; }
+
+/* 席札・エスコートカード */
+.card-cell { position: absolute; outline: 0.15mm solid #c9c9c9; outline-offset: -0.075mm; }
+.fold-line { position: absolute; left: 0; right: 0; border-top: 0.25mm dashed #9a9a9a; }
+.card-face { position: absolute; left: 0; right: 0; top: 0; }
+.card-face.back { transform: rotate(180deg); }
+.cf { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2mm; text-align: center; padding: 4mm 6mm; }
+.cf .ornament { z-index: 0; }
+.cf > span, .cf > p { position: relative; z-index: 1; }
+.cf p { margin: 0; display: flex; flex-direction: column; color: var(--p-accent); }
+.cf-title { color: var(--p-ink); opacity: 0.85; white-space: nowrap; }
+.cf-name { font-weight: 700; white-space: nowrap; letter-spacing: 0.05em; }
+.cf-name small { font-weight: 400; }
+.cf-lead { font-size: 2.6mm; color: var(--p-accent); letter-spacing: 0.1em; }
+.cf-table { color: var(--p-accent); font-weight: 700; }
+.cf.v { flex-direction: row-reverse; writing-mode: vertical-rl; }
+.cf.v .cf-title, .cf.v .cf-name { writing-mode: vertical-rl; }
+
+/* 受付名簿 */
+.meibo { font-family: 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', Meiryo, sans-serif; color: #000; font-size: 3mm; }
+.mb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; border-bottom: 0.4mm solid #000; padding-bottom: 1.5mm; margin-bottom: 2mm; }
+.mb-head strong { font-size: 5mm; }
+.meibo table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.meibo th, .meibo td { border: 0.2mm solid #888; padding: 0 1.2mm; height: 8mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
+.meibo thead th { background: #eee; height: 6mm; font-size: 2.6mm; }
+.meibo .mb-check { width: 9mm; text-align: center; font-size: 4mm; }
+.meibo thead .mb-check { font-size: 2.6mm; }
+.meibo .mb-name { font-weight: 700; font-size: 3.4mm; }
+.meibo .mb-table { font-weight: 700; text-align: center; }
+.meibo .mb-gyou th { background: #f3f3f3; height: 6mm; font-size: 3mm; }
+.meibo th:nth-child(2) { width: 34mm; }
+.meibo th:nth-child(3) { width: 30mm; }
+
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body > :not(#print-root) { display: none !important; }
+  #print-root { display: block !important; }
+  .ad-slot, .adsbygoogle, #rt, .toast, dialog { display: none !important; }
+  #print-root .page { box-shadow: none; break-after: page; page-break-after: always; margin: 0; }
+  #print-root .page:last-child { break-after: auto; page-break-after: auto; }
+}
