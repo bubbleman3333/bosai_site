@@ -39,6 +39,7 @@ const LANDING_SOURCES: Record<string, string> = {
   keigo: 'keigo/src/site.ts',
   drill: 'drill/src/site.ts',
   kinmu: 'kinmu/src/site.ts',
+  atena: 'atena/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -191,6 +192,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     keigo: 'keigo/src/otherTools.ts',
     drill: 'drill/src/otherTools.ts',
     kinmu: 'kinmu/src/otherTools.ts',
+    atena: 'atena/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
