@@ -9,10 +9,11 @@ async function check(page: Page, label: string) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`axe（${scheme}）: 全ツール・切り替え・ダイアログ・ランディング・規約`, async ({ page }) => {
+    test.setTimeout(120_000);
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('./');
     await check(page, 'トップ');
-    for (const t of ['割引・値引き', '給与の手取り', 'ローン返済', '積立・複利', '時給・月給・日割り', '％の計算', '単価比較', '割り勘']) {
+    for (const t of ['割引・値引き', '給与の手取り', 'ローン返済', '積立・複利', '時給・月給・日割り', '％の計算', '単価比較', '割り勘', '年末の税金']) {
       await openTool(page, t);
       await page.locator('details.more, details.table-block').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
       await check(page, t);
@@ -27,6 +28,11 @@ for (const scheme of ['light', 'dark'] as const) {
     await check(page, '目標積立');
     await page.goto('./hiwari/');
     await check(page, '日割り');
+    for (const path of ['furusato-nozei/?t=zeikin&mode=furusato&don=100000', 'nenmatsu-chousei/?t=zeikin&mode=nenmatsu&lg=100000', 'iryouhi-koujo/?t=zeikin&mode=iryouhi&otc=60000', 'jutaku-loan-koujo/?t=zeikin&mode=jutaku&jin=loan']) {
+      await page.goto(`./${path}`);
+      await page.locator('details.more, details.table-block, details.basis').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
+      await check(page, path);
+    }
     await page.goto('./waribiki-gyakusan/');
     await check(page, '元値の逆算');
     await page.getByRole('button', { name: /^履歴（/ }).click();
