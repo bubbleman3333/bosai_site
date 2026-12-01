@@ -41,6 +41,7 @@ const LANDING_SOURCES: Record<string, string> = {
   kinmu: 'kinmu/src/site.ts',
   atena: 'atena/src/site.ts',
   noshi: 'noshi/src/site.ts',
+  kagi: 'kagi/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -195,6 +196,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     kinmu: 'kinmu/src/otherTools.ts',
     atena: 'atena/src/otherTools.ts',
     noshi: 'noshi/src/otherTools.ts',
+    kagi: 'kagi/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
