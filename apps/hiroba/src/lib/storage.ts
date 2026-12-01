@@ -58,10 +58,10 @@ function readList<T>(key: string, ok: (x: T) => boolean, s?: Store | null): T[] 
 
 export const loadEvents = (s?: Store | null) =>
   readList<EventRecord>(KEYS.events, (r) => !!r.def && typeof r.def.id === 'string' && Array.isArray(r.answers) && Array.isArray(r.def.candidates), s).map((r) => ({
-    invitees: [],
-    decided: null,
-    paid: {},
     ...r,
+    invitees: Array.isArray(r.invitees) ? r.invitees : [],
+    decided: typeof r.decided === 'number' ? r.decided : null,
+    paid: r.paid && typeof r.paid === 'object' ? r.paid : {},
   }));
 export const saveEvents = (list: EventRecord[], s?: Store | null) => setItem(KEYS.events, JSON.stringify(list), s === undefined ? safeStorage() : s);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIcs, foldLine, jstToUtc, safeFileName } from '../src/lib/ics.ts';
+import { buildIcs, foldLine, jstToUtc, fileName } from '../src/lib/ics.ts';
 import { recordCsv, cell } from '../src/lib/csv.ts';
 import { announceText, answerReplyText, inviteText, lineShareUrl, reminderText, summaryText } from '../src/lib/text.ts';
 import { dateRange, daysUntil, monthGrid, shortJa, todayJst, weekdayOf } from '../src/lib/date.ts';
@@ -61,7 +61,8 @@ describe('.ics', () => {
   it('長い行は 75 バイトで折り返す', () => {
     const f = foldLine('DESCRIPTION:' + 'あ'.repeat(60));
     for (const l of f.split('\r\n')) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75);
-    expect(safeFileName('a/b:c', 'ics')).toBe('abc.ics');
+    expect(fileName('2026-12-19', 'ics')).toBe('hiroba_2026-12-19.ics');
+    expect(fileName('忘年会', 'csv')).toBe('hiroba_event.csv');
   });
 });
 

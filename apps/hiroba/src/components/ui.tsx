@@ -1,6 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
+/** 共有 URL の土台（ランディングページで作っても、アプリのトップの URL にそろえる） */
+export const appRoot = () => `${location.origin}${import.meta.env.BASE_URL}`;
+
 /** クリップボードへコピー（使えない環境では選択して execCommand） */
 export async function copyText(text: string): Promise<boolean> {
   try {
@@ -42,7 +45,7 @@ export const toast = (msg: string) => toastFn?.(msg);
 /** 画面下のお知らせ（読み上げにも伝わる） */
 export function Toaster() {
   const [msg, setMsg] = useState('');
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
     toastFn = (m) => {
       setMsg('');

@@ -3,7 +3,7 @@ import { daysUntil, longJa, shortJa, timeRange } from './date.ts';
 import { attendanceOf, attendanceSummary, ranking, type SortMode } from './tally.ts';
 import type { Answer, Candidate, EventDef, EventRecord } from './types.ts';
 
-export const MARK_LABEL = ['×', '△', '○'] as const;
+export const MARK_LABEL: readonly string[] = ['×', '△', '○'];
 export const STATUS_LABEL = { yes: '参加', no: '不参加', maybe: '未定' } as const;
 
 export function candidateLabel(c: Candidate, long = false): string {

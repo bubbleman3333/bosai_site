@@ -66,8 +66,11 @@ export function buildIcs(e: IcsInput, now = new Date()): string {
   return lines.map(foldLine).join('\r\n') + '\r\n';
 }
 
-export function safeFileName(title: string, ext: string, suffix = ''): string {
-  // eslint-disable-next-line no-control-regex
-  const b = title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 40) || 'hiroba';
-  return `${b}${suffix}.${ext}`;
+/**
+ * 保存するファイル名。ブラウザによっては日本語のファイル名が「download」になるため、英数字だけにする。
+ * 例: hiroba_20261219.ics / hiroba_Abc12345.csv
+ */
+export function fileName(key: string, ext: string, suffix = ''): string {
+  const k = key.replace(/[^A-Za-z0-9-]/g, '').slice(0, 40) || 'event';
+  return `hiroba_${k}${suffix}.${ext}`;
 }
