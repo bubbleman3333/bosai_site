@@ -1,0 +1,17 @@
+{
+  "name": "Noshi（のし）ご祝儀・香典・のし・お返しの便利帳",
+  "short_name": "Noshi",
+  "description": "ご祝儀・香典などの金額の目安、大字（壱萬圓）の書き方と表書き、のし紙の無料印刷、内祝い・香典返しの計算と記録帳",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ec",
+  "theme_color": "#9b2335",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
