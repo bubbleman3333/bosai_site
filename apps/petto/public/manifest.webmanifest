@@ -1,0 +1,17 @@
+{
+  "name": "Petto（ぺっと）犬・猫の年齢・ごはん・お世話の記録",
+  "short_name": "Petto",
+  "description": "犬・猫の年齢換算、ごはんの量、体重グラフ、お世話のチェック、ワクチンの次回日。データは端末の中だけ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f4",
+  "theme_color": "#2f6f5e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
