@@ -11,7 +11,7 @@ export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "mojikazoe", label: "文字数カウント＆文章チェック", name: "Mojikazoe", desc: "打った文章の文字数・行数・読みやすさをチェック" },
-  { id: "hizuke", label: "日付・年齢・和暦の計算", name: "Hizuke", desc: "日数・年齢・和暦をすばやく計算" },
+  { id: "tokei", label: "タイマー・ストップウォッチ・時計", name: "Tokei", desc: "練習時間をタイマーで区切って、ポモドーロでも" },
   { id: "kujibiki", label: "抽選・ルーレット・チーム分け", name: "Kujibiki", desc: "タイピング大会の順番決めやチーム分けに" },
 ];
 

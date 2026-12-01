@@ -60,7 +60,7 @@ describe('search', () => {
     expect(keys('年齢')[0]).toBe('hizuke/nenrei/');
     expect(keys('ポモドーロ').slice(0, 3)).toEqual(expect.arrayContaining(['komado']));
     expect(keys('立て替え')[0]).toBe('tatekae');
-    expect(keys('メルカリ')).toEqual(expect.arrayContaining(['chijimi/mercari/', 'tedori']));
+    expect(keys('メルカリ')).toEqual(expect.arrayContaining(['chijimi/mercari/', 'tedori/mercari-tesuryo/', 'tedori-ext']));
   });
 
   it('デスクトップアプリはダウンロードの案内へ、カテゴリはカテゴリページへ', () => {
@@ -69,9 +69,10 @@ describe('search', () => {
   });
 
   it('近日公開は soon の印がつく', () => {
-    const hit = search(index, 'tedori')[0];
-    expect(hit.key).toBe('tedori');
-    expect(hit.soon).toBe(true);
+    const ext = search(index, 'chrome 拡張').find((h) => h.key === 'tedori-ext')!;
+    expect(ext.soon).toBe(true);
+    expect(search(index, 'tedori').find((h) => h.key === 'tedori')!.soon).toBe(false);
+    expect(search(index, 'tedori').find((h) => h.key === 'tedori')!.href).toBe('/bosai_site/tedori/');
     expect(search(index, 'tojiru')[0].soon).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [['mojikazoe', '文字数カウント＆文章チェック'], ['hizuke', '日付・年齢・和暦の計算'], ['kujibiki', '抽選・ルーレット・チーム分け']];
+const RELATED = [['mojikazoe', '文字数カウント＆文章チェック'], ['tokei', 'タイマー・ストップウォッチ・時計'], ['kujibiki', '抽選・ルーレット・チーム分け']];
 
 for (const path of ['./', 'romaji/', 'terms/']) {
   test(`ほかの無料ツール（${path}）: フッターから Dougubako と関連ツールへリンクしている`, async ({ page }) => {

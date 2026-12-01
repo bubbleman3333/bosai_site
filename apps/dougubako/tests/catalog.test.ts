@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '../src/data/categories.ts';
 import { COMBOS } from '../src/data/combos.ts';
-import { TOOLS, toolById, type Tool } from '../src/data/tools.ts';
+import { TOOLS, toolById, toolDir, type Tool } from '../src/data/tools.ts';
 
 const APPS = resolve(import.meta.dirname, '../..');
 const REPO = resolve(APPS, '..');
@@ -28,6 +28,7 @@ const LANDING_SOURCES: Record<string, string> = {
   iro: 'iro/src/site.ts',
   tatan: 'tatan/src/site.ts',
   tokei: 'tokei/src/site.ts',
+  tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
 
@@ -37,11 +38,21 @@ describe('公開中の Web ツール', () => {
   // GitHub Pages への配置は .github/workflows/hourly.yml の「for app in ...」で apps/<id>/dist を dist/<id> にコピーしている
   const workflow = readFileSync(resolve(REPO, '.github/workflows/hourly.yml'), 'utf8');
   // guide（記事サイト）はツールではないので一覧の対象外
-  const deployed = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
+  const loop = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
+  // ループの外で配置しているもの（apps/<dir>/dist → dist/<id>）
+  const outside = [...workflow.matchAll(/cp -r apps\/([a-z0-9-]+)\/dist dist\/([a-z0-9-]+)/g)].map((m) => ({ dir: m[1], id: m[2] }))
+    .filter((o) => o.id !== 'tools');
+  const deployed = [...loop, ...outside.map((o) => o.id)];
 
-  it.each(web.map((t) => [t.id, t] as const))('%s は apps/ にあり、/bosai_site/<id>/ に配置されている', (id) => {
-    expect(existsSync(resolve(APPS, id, 'package.json'))).toBe(true);
-    expect(deployed).toContain(id);
+  it.each(web.map((t) => [t.id, t] as const))('%s は apps/ にあり、/bosai_site/<id>/ に配置されている', (id, t: Tool) => {
+    expect(existsSync(resolve(APPS, toolDir(t), 'package.json'))).toBe(true);
+    if (t.dir) expect(outside).toContainEqual({ dir: t.dir, id });
+    else expect(loop).toContain(id);
+  });
+
+  it('Tedori: Web 版（/tedori/）と Chrome 拡張は別の id で、拡張は近日公開', () => {
+    expect(toolById('tedori')).toMatchObject({ kind: 'web', status: 'live', dir: 'tedori-web' });
+    expect(toolById('tedori-ext')).toMatchObject({ kind: 'extension', status: 'soon', name: 'Tedori' });
   });
 
   it('配置されている Web アプリはすべて一覧に載っている', () => {
@@ -90,7 +101,7 @@ describe('公開中の Web ツール', () => {
 describe('近日公開のツール', () => {
   const soon = TOOLS.filter((t) => t.status === 'soon');
   it.each(soon.map((t) => [t.id, t] as const))('%s はまだ公開されていない（公開したら status を live にする）', (_id, t: Tool) => {
-    const dir = t.kind === 'extension' ? 'chrome-ext' : t.id;
+    const dir = t.kind === 'extension' ? 'chrome-ext' : toolDir(t);
     if (t.kind === 'web') expect(existsSync(resolve(APPS, dir, 'dist')) && existsSync(resolve(APPS, dir, 'src/site.ts')) && t.landings.length > 0).toBe(false);
     expect(t.landings).toEqual([]);
   });
@@ -158,6 +169,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     iro: 'iro/src/otherTools.ts',
     tatan: 'tatan/src/otherTools.ts',
     tokei: 'tokei/src/otherTools.ts',
+    tedori: 'tedori-web/src/otherTools.ts',
   };
 
   it('公開中の Web ツールすべてにある（tojiru は別の作業で足す）', () => {

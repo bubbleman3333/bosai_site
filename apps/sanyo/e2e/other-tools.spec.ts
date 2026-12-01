@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [["tatekae", "割り勘・立替の精算"], ["freelance-docs", "請求書・見積書の作成"], ["hizuke", "日付・年齢・和暦の計算"]];
+const RELATED = [["tedori", "フリマの手数料・利益計算"], ["hakaru", "単位・サイズの換算"], ["tatekae", "割り勘・立替の精算"]];
 
 test('ほかの無料ツール: フッターとページ下部から Dougubako と関連ツールへリンクしている', async ({ page }) => {
   await page.goto('./shohizei/');

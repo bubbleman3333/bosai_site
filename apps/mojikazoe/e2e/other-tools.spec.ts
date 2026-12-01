@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [["hizuke", "日付・年齢・和暦の計算"], ["sanyo", "お金の計算まとめ"], ["chijimi", "画像の圧縮・変換"]];
+const RELATED = [["tatan", "タイピング練習"], ["hizuke", "日付・年齢・和暦の計算"], ["chijimi", "画像の圧縮・変換"]];
 
 test('ほかの無料ツール: フッターとページ下部から Dougubako と関連ツールへリンクしている', async ({ page }) => {
   await page.goto('./x-moji-count/');

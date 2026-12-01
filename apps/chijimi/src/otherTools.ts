@@ -10,9 +10,9 @@ export const DEFAULT_APPS_ROOT = '/bosai_site/';
 export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
-  { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
+  { id: "iro", label: "カラーコードと配色", name: "Iro", desc: "画像から色を抽出、カラーコード変換・配色" },
   { id: "tojiru", label: "PDF の結合・分割", name: "Tojiru", desc: "結合・分割・回転・画像⇔PDF の変換" },
-  { id: "mojikazoe", label: "文字数カウント＆文章チェック", name: "Mojikazoe", desc: "文字数・原稿用紙の枚数・SNS の残り文字数" },
+  { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -34,8 +34,8 @@ export const COMBOS: Combo[] = [
     steps: [
       { tool: 'chijimi', path: 'mercari/', note: '写真を正方形にそろえる' },
       { tool: 'chijimi', path: 'exif-sakujo/', note: '写真の位置情報を消す' },
-      { tool: 'sanyo', path: 'waribiki/', note: '値下げ後の価格を計算' },
-      { tool: 'sanyo', path: 'percent/', note: '手数料を引いた利益率を確認' },
+      { tool: 'tedori', path: 'hikaku/', note: '手数料と送料を引いた手取りを 3 サービスで比べる' },
+      { tool: 'tedori', path: 'nesage/', note: 'いくらまで値下げしても黒字かを確認' },
     ],
   },
   {

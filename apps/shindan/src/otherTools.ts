@@ -10,9 +10,9 @@ export const DEFAULT_APPS_ROOT = '/bosai_site/';
 export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
-  { id: "hizuke", label: "日付・年齢・和暦の計算", name: "Hizuke", desc: "日数・営業日・締め切り・年齢・和暦" },
-  { id: "tatekae", label: "割り勘・立替の精算", name: "Tatekae", desc: "旅行・飲み会の立て替えを最少の送金回数で精算" },
-  { id: "chijimi", label: "画像の圧縮・変換", name: "Chijimi", desc: "圧縮・リサイズ・HEIC→JPG・位置情報の削除" },
+  { id: "kujibiki", label: "抽選・ルーレット・チーム分け", name: "Kujibiki", desc: "推し仲間との順番決め・チーム分けに" },
+  { id: "tatan", label: "タイピング練習", name: "Tatan", desc: "推しの名前でも練習できる、タイピング練習" },
+  { id: "hiroba", label: "日程調整と出欠", name: "Hiroba", desc: "候補日の ○△× と出欠を登録なしで集計" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

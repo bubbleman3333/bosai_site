@@ -53,7 +53,7 @@ OGP 画像は記事ごと（`public/og/<slug>.png`、1200×630）。無い記事
 記事の `tool:<アプリ>/<ページ>` は `src/data/tools.ts` で解決し、`tests/links.test.ts` が各アプリのソース（sitemap の生成元: `apps/<id>/src/site.ts` の `ALL_PAGES`、`freelance-docs/scripts/pages.mjs`、`dougubako` のカテゴリなど）と照合します。
 ツール側で用途別ページが消えたり名前が変わったりすると、このテストが落ちます。存在しない宛先・外部リンク・`article:` の誤りはビルドも止めます。
 
-## 記事一覧（37 本）
+## 記事一覧（44 本）
 
 | カテゴリ | スラッグ | タイトル | 狙う検索語 |
 |---|---|---|---|
@@ -63,6 +63,7 @@ OGP 画像は記事ごと（`public/og/<slug>.png`、1200×630）。無い記事
 | bunsho | `x-mojisu-kazoekata` | X（旧Twitter）の文字数の数え方｜全角140字・半角280字とURLは23 | X 文字数 数え方 / ツイッター 文字数 半角 |
 | desktop | `clipboard-rireki-tsukaikata` | クリップボード履歴の使い方｜Windows は Win+V・Mac は Spotlight | クリップボード 履歴 Windows / クリップボード 履歴 Mac |
 | desktop | `pomodoro-yarikata` | ポモドーロ・テクニックのやり方｜25分集中+5分休憩の手順と続けるコツ | ポモドーロ テクニック やり方 / ポモドーロ 25分 5分 |
+| desktop | `romaji-typing-renshu` | ローマ字入力のタイピング練習法｜ホームポジションから速く正確に打つコツ | タイピング 練習 方法 / ローマ字入力 練習 |
 | desktop | `screenshot-seiri-houhou` | スクリーンショットの整理方法｜保存先の変更とファイル名・フォルダのルール | スクショ 整理 方法 / スクリーンショット 保存先 変更 |
 | gazou-pdf | `gazou-200kb-ika` | 画像を200KB以下にする方法｜100KB・1MB以下の容量指定と画素数の目安 | 画像 200KB 以下 / 画像 容量 指定 |
 | gazou-pdf | `heic-jpg-henkan` | HEICをJPGに変換する方法｜開けないときの対処（Windows・Mac・iPhone） | HEIC JPG 変換 / HEIC 開けない |
@@ -72,14 +73,20 @@ OGP 画像は記事ごと（`public/og/<slug>.png`、1200×630）。無い記事
 | gazou-pdf | `pdf-yoryo-chiisaku` | PDFの容量を小さくする方法｜重くなる原因と無料で圧縮する手順 | PDF 容量 小さくする / PDF 圧縮 無料 |
 | gazou-pdf | `qr-insatsu-size` | QR コードの印刷サイズの最小は？セルの大きさ・余白・誤り訂正の目安 | QR コード 印刷 サイズ 最小 / QR コード 余白 クワイエットゾーン |
 | gazou-pdf | `qr-yomitori-pc` | QR コードをパソコンで読み取る方法｜画像・スクショから読み取る手順 | QRコード 読み取り パソコン / QR コード 画像から読み取り |
+| gazou-pdf | `color-code-yomikata` | カラーコードの読み方とコントラスト比｜HEX・RGB の変換と読みやすい配色の基準 | カラーコード 読み方 / HEX RGB 変換 / コントラスト比 基準 |
 | gazou-pdf | `shashin-ichijouhou-kesu` | 写真の位置情報を消す方法｜EXIF・GPSの削除（iPhone・Android・PC） | 写真 位置情報 消す / EXIF 削除 |
 | gazou-pdf | `wifi-qr-tsukurikata` | Wi-Fi の QR コードの作り方｜読み取るだけで接続・書式と記号の注意点 | QR コード Wi-Fi 作り方 / Wi-Fi QR コード 作成 |
 | keisan | `eigyoubi-kazoekata` | 営業日の数え方｜「3営業日後」はいつ？土日祝・年末年始の扱い | 営業日 数え方 / 3営業日後 いつ / 営業日以内 起算日 |
 | keisan | `mannenrei-keisan` | 満年齢の計算方法｜4月1日生まれが早生まれになる理由と数え年 | 満年齢 計算方法 / 4月1日生まれ 早生まれ なぜ / 満年齢 数え年 違い |
 | keisan | `nissu-keisan-shonichi` | 日数計算の方法｜初日を含む・含まない？民法の期間の数え方 | 日数計算 初日 含む / 期間 計算 民法 / 何日間 数え方 |
 | keisan | `wareki-seireki-hayamihyou` | 和暦と西暦の換算方法と早見表｜令和・平成は何を足す？引く？ | 和暦 早見表 令和 / 令和 西暦 変換 計算 / 平成 西暦 換算 |
+| kurashi | `kouhei-na-chusen-houhou` | 公平な抽選・くじ引きのやり方｜ルーレットやチーム分けで不公平にならないコツ | 抽選 公平 やり方 / くじ引き ツール 無料 |
+| kurashi | `nittei-chousei-yarikata` | 日程調整のやり方｜登録なしで候補日を集めて飲み会・会議の日を決める手順 | 日程調整 やり方 / 日程調整 登録なし |
+| kurashi | `tabata-interval-timer` | タバタ式トレーニングとインターバルタイマーの使い方｜20秒×8セットの時間の組み方 | タバタ式 やり方 / インターバルタイマー 使い方 |
+| kurashi | `tsubo-heibei-kanzan` | 坪と平米（㎡）の換算方法｜1坪は何平米？畳・坪単価の計算もわかりやすく | 坪 平米 換算 / 1坪 何平米 |
 | kurashi | `dousei-seikatsuhi-wakekata` | 同棲・ルームシェアの生活費の分け方｜折半・収入比・項目別と家賃の日割り | 同棲 生活費 分け方 / ルームシェア 割り勘 |
 | kurashi | `oshikatsu-type-shindan` | 推し活のタイプ診断｜あなたの推し方を12のいきものに例えると？ | 推し活 タイプ 診断 / 推し方 タイプ |
+| okane | `furima-tesuryo-rieki-keisan` | フリマの手数料と利益の計算方法｜メルカリ・ラクマ・Yahoo!フリマの手取りを比べる | フリマ 手数料 計算 / メルカリ 利益 計算 |
 | okane | `oshikatsu-okane-kanri` | 推し活のお金の管理方法｜予算の立て方・％配分・遠征費の割り勘 | 推し活 お金 管理 / 推し活 予算 |
 | okane | `percent-keisan-houhou` | パーセントの計算方法｜割合・増加率・前年比・％ポイントの違い | パーセント 計算 方法 / 増加率 計算 |
 | okane | `ryokou-tatekae-seisan` | 旅行の立て替え精算のやり方｜記録の付け方と送金回数を減らす計算方法 | 旅行 立て替え 精算 方法 / 立替 精算 計算 |

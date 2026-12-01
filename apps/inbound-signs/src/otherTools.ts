@@ -11,8 +11,8 @@ export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "qrin", label: "QR コードの作成・読み取り", name: "Qrin", desc: "URL・Wi-Fi・名刺の QR コード" },
+  { id: "hakaru", label: "単位・サイズの換算", name: "Hakaru", desc: "海外のお客さま向けに、靴・服のサイズや単位を換算" },
   { id: "chijimi", label: "画像の圧縮・変換", name: "Chijimi", desc: "圧縮・リサイズ・HEIC→JPG・位置情報の削除" },
-  { id: "freelance-docs", label: "請求書・見積書の作成", name: "フリーランス取引書類キット", desc: "インボイス対応の請求書・領収書を PDF に" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

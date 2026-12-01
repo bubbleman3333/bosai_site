@@ -77,7 +77,7 @@ VITE_SITE_URL=https://bubbleman3333.github.io/bosai_site/tokei/ VITE_CONTACT_EMA
 - `src/components/` — 各画面（タイマー・ストップウォッチ・インターバル・プレゼン・時計・設定・全画面）と広告枠
 - `src/site.ts` — ランディング・SEO の文言とビルド時の HTML 生成（`vite.config.ts` から使う）
 - `src/retention/` — 「もっと便利に」の欄と Service Worker の登録（全アプリ共通の core・mount・style。`config.ts` だけこのアプリ用）
-- `src/otherTools.ts` — 「ほかの無料ツール」（Dougubako・hizuke・kujibiki・mojikazoe）
+- `src/otherTools.ts` — 「ほかの無料ツール」（Dougubako・hizuke・kujibiki・tatan）
 
 ## テスト
 

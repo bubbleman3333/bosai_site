@@ -82,7 +82,9 @@ test.describe('カテゴリページ', () => {
     const sanyo = page.locator('article#sanyo');
     await expect(sanyo.getByRole('link', { name: '税込・税抜の計算' })).toHaveAttribute('href', '/bosai_site/sanyo/zeikomi-zeinuki/');
     await expect(page.locator('article#tatekae').getByRole('link', { name: '割り勘・立替の精算' })).toHaveAttribute('href', '/bosai_site/tatekae/');
-    await expect(page.locator('article#tedori')).toContainText('近日公開');
+    await expect(page.locator('article#tedori').getByRole('link', { name: 'メルカリの手数料計算' })).toHaveAttribute('href', '/bosai_site/tedori/mercari-tesuryo/');
+    await expect(page.locator('article#tedori')).not.toContainText('近日公開');
+    await expect(page.locator('article#tedori-ext')).toContainText('近日公開');
   });
 
   test('トップのカテゴリの見出しからカテゴリページへ移動できる', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [["chijimi", "画像の圧縮・変換"], ["inbound-signs", "多言語の貼り紙・アレルギー表示"], ["freelance-docs", "請求書・見積書の作成"]];
+const RELATED = [["chijimi", "画像の圧縮・変換"], ["kujibiki", "抽選・ルーレット・チーム分け"], ["inbound-signs", "多言語の貼り紙・アレルギー表示"]];
 
 test('ほかの無料ツール: フッターとページ下部から Dougubako と関連ツールへリンクしている', async ({ page }) => {
   await page.goto('./wifi/');

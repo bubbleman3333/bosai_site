@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターにある（このアプリは用途別ページがないのでフッターだけ）
-const RELATED = [["qrin", "QR コードの作成・読み取り"], ["chijimi", "画像の圧縮・変換"], ["freelance-docs", "請求書・見積書の作成"]];
+const RELATED = [["qrin", "QR コードの作成・読み取り"], ["hakaru", "単位・サイズの換算"], ["chijimi", "画像の圧縮・変換"]];
 
 test('ほかの無料ツール: フッターから Dougubako と関連ツールへリンクしている', async ({ page }) => {
   await page.goto('./');

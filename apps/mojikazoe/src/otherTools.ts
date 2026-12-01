@@ -10,8 +10,8 @@ export const DEFAULT_APPS_ROOT = '/bosai_site/';
 export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
+  { id: "tatan", label: "タイピング練習", name: "Tatan", desc: "書いた文章をそのままタイピング練習に。速度測定も" },
   { id: "hizuke", label: "日付・年齢・和暦の計算", name: "Hizuke", desc: "日数・営業日・締め切り・年齢・和暦" },
-  { id: "sanyo", label: "お金の計算まとめ", name: "Sanyo", desc: "消費税・割引・手取り・ローン・割り勘" },
   { id: "chijimi", label: "画像の圧縮・変換", name: "Chijimi", desc: "圧縮・リサイズ・HEIC→JPG・位置情報の削除" },
 ];
 

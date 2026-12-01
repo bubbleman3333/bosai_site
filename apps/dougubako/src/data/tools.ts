@@ -1,7 +1,9 @@
 /**
  * ツールの一覧（ハブのデータの本体）。ビルド時の静的ページ生成と、ブラウザの検索の両方が読む。
  *
- * - id は apps/<id>/ のディレクトリ名で、公開 URL は <アプリのルート>/<id>/。
+ * - id は公開 URL のディレクトリ名（<アプリのルート>/<id>/）。ソースは apps/<id>/。違う場合だけ dir に書く
+ *   （例: Tedori の Web 版は apps/tedori-web を /tedori/ に配置）。
+ * - 同じ名前の Web 版と Chrome 拡張は、別の id にする（拡張は <名前>-ext。URL・お気に入り・検索のキーが衝突しない）。
  * - landings は各アプリの「用途別ランディングページ」。path は各アプリの site.ts（LANDINGS）などと同じ値。
  *   tests/catalog.test.ts が各アプリのソースを読んで、ここにあるパスが実在するか・漏れがないかを確かめる。
  * - 新しいツールを足すときは、ここに 1 件足すだけで一覧・カテゴリ・検索・sitemap・構造化データに反映される。
@@ -27,6 +29,8 @@ export type DesktopInfo = {
 
 export type Tool = {
   id: string;
+  /** ソースのディレクトリ（apps/<dir>/）。id と違うときだけ */
+  dir?: string;
   /** 英字の名前（ブランド） */
   name: string;
   /** よみ */
@@ -397,6 +401,30 @@ export const TOOLS: Tool[] = [
     since: '2026-12-01T09:30:00Z',
   },
   {
+    id: 'tedori',
+    dir: 'tedori-web',
+    name: 'Tedori',
+    kana: 'てどり',
+    label: 'フリマの手数料・利益計算',
+    description: 'メルカリ・ラクマ・Yahoo!フリマの販売手数料と送料を引いた手取り・利益を計算。3 サービスの比較、目標利益からの逆算、値下げの下限、まとめて計算と CSV。',
+    kind: 'web',
+    status: 'live',
+    categories: ['okane', 'keisan'],
+    keywords: ['フリマ', 'メルカリ', 'ラクマ', 'Yahoo!フリマ', 'PayPayフリマ', '手数料', '販売手数料', '手取り', '利益', '利益率', '送料', '出品', 'せどり', '転売'],
+    landings: [
+      { path: 'mercari-tesuryo/', name: 'メルカリの手数料計算', keywords: [] },
+      { path: 'rakuma-tesuryo/', name: 'ラクマの手数料計算', keywords: ['楽天'] },
+      { path: 'yahoo-flea-tesuryo/', name: 'Yahoo!フリマの手数料計算', keywords: ['ヤフーフリマ'] },
+      { path: 'rieki-keisan/', name: 'フリマの利益計算', keywords: [] },
+      { path: 'hikaku/', name: 'フリマアプリの手数料比較', keywords: [] },
+      { path: 'gyakusan/', name: '販売価格の逆算', keywords: ['目標利益'] },
+      { path: 'soryo-hikaku/', name: 'フリマの送料比較', keywords: ['らくらくメルカリ便', 'ゆうゆうメルカリ便', 'ネコポス'] },
+      { path: 'nesage/', name: '値下げシミュレーション', keywords: ['値下げ交渉'] },
+      { path: 'matome-keisan/', name: 'まとめて利益計算（複数商品）', keywords: ['CSV'] },
+    ],
+    since: '2026-12-01T12:19:14Z',
+  },
+  {
     id: 'tatekae',
     name: 'Tatekae',
     kana: 'たてかえ',
@@ -483,11 +511,11 @@ export const TOOLS: Tool[] = [
     },
   },
   {
-    id: 'tedori',
+    id: 'tedori-ext',
     name: 'Tedori',
     kana: 'てどり',
     label: 'フリマの手取り・利益計算（Chrome 拡張）',
-    description: 'メルカリ・ラクマ・Yahoo!フリマの手数料と送料を引いた手取り・利益・利益率を、ツールバーから 1 クリックで。',
+    description: 'Web 版と同じ計算を、Chrome のツールバーから 1 クリックで。メルカリ・ラクマ・Yahoo!フリマの手取り・利益・利益率を出品中の画面のまま確かめられます。',
     kind: 'extension',
     status: 'soon',
     categories: ['okane'],
@@ -497,5 +525,7 @@ export const TOOLS: Tool[] = [
   },
 ];
 
+/** ソースのディレクトリ（apps/<dir>/） */
+export const toolDir = (t: Tool) => t.dir ?? t.id;
 export const liveTools = () => TOOLS.filter((t) => t.status === 'live');
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

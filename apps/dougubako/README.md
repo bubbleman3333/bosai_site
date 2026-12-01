@@ -22,7 +22,7 @@
 |---|---|---|
 | `/tools/` | 検索・お気に入り・新着・カテゴリ別の一覧・組み合わせ・FAQ | WebSite（SearchAction `?q=`）・ItemList・FAQPage |
 | `/tools/bunsho/` `keisan/` `gazou-pdf/` `okane/` `shigoto/` `kurashi/` | カテゴリ別。各ツールの全用途別ページへのリンク | BreadcrumbList・ItemList |
-| `/tools/desktop/` | Hikidashi・Shotdana・Komado のダウンロード（OS 別）と警告の開き方、Tedori（近日公開） | BreadcrumbList・ItemList・SoftwareApplication |
+| `/tools/desktop/` | Hikidashi・Shotdana・Komado のダウンロード（OS 別）と警告の開き方、Tedori の Chrome 拡張（近日公開） | BreadcrumbList・ItemList・SoftwareApplication |
 | `/tools/terms/` `privacy/` | 利用規約・プライバシーポリシー（運営者名は【運営者名】のまま） | — |
 
 すべてのページに canonical・OGP（`og.png`）・description を入れ、`sitemap.xml` と `robots.txt` を書き出します。
@@ -67,6 +67,8 @@ rm -rf dist/tools && cp -r apps/dougubako/dist dist/tools
 `src/data/tools.ts` に 1 件足すだけで、一覧・カテゴリ・検索・新着・sitemap・構造化データに反映されます。
 
 - 公開前のものは `status: 'soon'`（「近日公開」と表示。リンクはハブ内の紹介へ）。公開したら `'live'` にして `landings` を足す
+- `id` は公開 URL のディレクトリ名（`/bosai_site/<id>/`）。ソースのディレクトリ（`apps/<dir>/`）が違うときだけ `dir` を書く（例: Tedori の Web 版は `id: 'tedori'`・`dir: 'tedori-web'`。`hourly.yml` のループの外で `apps/tedori-web/dist` を `dist/tedori` にコピーしている）
+- 同じ名前の Web 版と Chrome 拡張は別の `id` にする（拡張は `tedori-ext`）。カードの `id`・お気に入り・検索のキーが衝突しない
 - 用途別ページ（`landings`）は各アプリの `site.ts` の `LANDINGS` と**過不足なく一致**させる。`tests/catalog.test.ts` が各アプリのソースを読みこんで確かめ、`hourly.yml` の配置対象に入っているかも見ます
 - 組み合わせは `src/data/combos.ts`、カテゴリは `src/data/categories.ts`
 
@@ -77,12 +79,12 @@ rm -rf dist/tools && cp -r apps/dougubako/dist dist/tools
 
 ## 各アプリからのリンク
 
-公開中の Web ツール 9 つのフッター（と用途別ページの下部）に「ほかの無料ツール」として、Dougubako と関連ツール 2〜3 個へのリンクがあります。
+公開中の Web ツール（Tojiru を除く 16 個）のフッター（と用途別ページの下部）に「ほかの無料ツール」として、Dougubako と関連ツール 2〜3 個へのリンクがあります。
 一覧は各アプリの `otherTools.ts`（freelance-docs は `src/config/otherTools.ts`）で、リンク先はビルド時の `VITE_APPS_ROOT`（既定 `/bosai_site/`）から組み立てます。
 `tests/catalog.test.ts` が、そのリンク先が公開中のツールで、名前がこのハブと同じかを確かめます（Tojiru 自身のリンクは Tojiru の作業で足す）。
 
 ## 残っていること
 
-- Tedori（Chrome 拡張）は公開されたら `status: 'live'` に
+- Tedori の Chrome 拡張（`tedori-ext`）は公開されたら `status: 'live'` に（Web 版 `tedori` は公開済み）
 - Tojiru のフッターへの「ほかの無料ツール」（Tojiru は別セッションの担当）
 - 規約の運営者名（【運営者名】）

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [['hiroba', '日程調整と出欠'], ['tatekae', '割り勘・立替の精算'], ['qrin', 'QR コードの作成・読み取り']];
+const RELATED = [['hiroba', '日程調整と出欠'], ['tatekae', '割り勘・立替の精算'], ['tokei', 'タイマー・ストップウォッチ・時計']];
 
 for (const path of ['./', 'chusen/', 'terms/']) {
   test(`ほかの無料ツール（${path}）: フッターから Dougubako と関連ツールへリンクしている`, async ({ page }) => {

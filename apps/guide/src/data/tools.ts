@@ -2,6 +2,7 @@
  * 記事から誘導するツール（apps/<id>/）と、その用途別ページ。リンク `tool:<id>/<path>` の解決とカードの表示に使う。
  * - path は各アプリの site.ts（ALL_PAGES / LANDINGS）などと同じ値。tests/links.test.ts が各アプリのソースと照合する。
  * - id "tools" はツールの入口（apps/dougubako、公開パス /tools/）。
+ * - id は公開パスのディレクトリ名。Tedori の Web 版はソースが apps/tedori-web、公開パスが /tedori/。
  */
 export type ToolPage = { path: string; name: string };
 export type GuideTool = { id: string; name: string; label: string; pages: ToolPage[] };
@@ -258,6 +259,22 @@ export const TOOLS: GuideTool[] = [
       { path: 'offkai/', name: 'オフ会・イベントの日程調整' },
       { path: 'kanji-tool/', name: '幹事の便利ツール' },
       { path: 'tsukaikata/', name: '使い方（回答の集め方）' },
+    ],
+  },
+  {
+    id: 'tedori',
+    name: 'Tedori',
+    label: 'フリマの手数料・利益計算',
+    pages: [
+      { path: 'mercari-tesuryo/', name: 'メルカリの手数料計算' },
+      { path: 'rakuma-tesuryo/', name: 'ラクマの手数料計算' },
+      { path: 'yahoo-flea-tesuryo/', name: 'Yahoo!フリマの手数料計算' },
+      { path: 'rieki-keisan/', name: 'フリマの利益計算' },
+      { path: 'hikaku/', name: 'フリマアプリの手数料比較' },
+      { path: 'gyakusan/', name: '販売価格の逆算' },
+      { path: 'soryo-hikaku/', name: 'フリマの送料比較' },
+      { path: 'nesage/', name: '値下げシミュレーション' },
+      { path: 'matome-keisan/', name: 'まとめて利益計算（複数商品）' },
     ],
   },
   {
