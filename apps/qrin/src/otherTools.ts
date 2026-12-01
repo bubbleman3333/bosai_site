@@ -11,8 +11,8 @@ export const HUB_DIR = 'tools/';
 
 export const OTHER_TOOLS: OtherTool[] = [
   { id: "chijimi", label: "画像の圧縮・変換", name: "Chijimi", desc: "圧縮・リサイズ・HEIC→JPG・位置情報の削除" },
+  { id: "tojiru", label: "PDF の結合・分割", name: "Tojiru", desc: "結合・分割・回転・画像⇔PDF の変換" },
   { id: "inbound-signs", label: "多言語の貼り紙・アレルギー表示", name: "多言語掲示物メーカー", desc: "店頭の掲示を 7 言語で" },
-  { id: "freelance-docs", label: "請求書・見積書の作成", name: "フリーランス取引書類キット", desc: "インボイス対応の請求書・領収書を PDF に" },
 ];
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // 「ほかの無料ツール」: 全ツールの入口（Dougubako）と関連ツールへのリンクが、フッターとページ下部にある
-const RELATED = [["sanyo", "お金の計算まとめ"], ["hizuke", "日付・年齢・和暦の計算"], ["qrin", "QR コードの作成・読み取り"]]
+const RELATED = [["sanyo", "お金の計算まとめ"], ["hizuke", "日付・年齢・和暦の計算"], ["tojiru", "PDF の結合・分割"]]
 
 test('ほかの無料ツール: フッターとページ下部から Dougubako と関連ツールへリンクしている', async ({ page }) => {
   await page.goto('./seikyusho/')

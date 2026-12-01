@@ -3,6 +3,7 @@
  * DOM に触れない純粋なデータと関数だけ。
  * 連絡先メールアドレスはソースに書かず、ビルド時の環境変数 VITE_CONTACT_EMAIL から渡す。
  */
+import { DEFAULT_APPS_ROOT, otherToolsSectionHtml, withOtherTools } from './otherTools.ts';
 export const APP_NAME = 'Tojiru';
 export const APP_NAME_JA = 'とじる';
 export const SITE_NAME = `${APP_NAME}（${APP_NAME_JA}）`;
@@ -517,7 +518,7 @@ export function heroHtml(p: Page, base: string): string {
 }
 
 /** 説明・使い方・FAQ・用途別リンク（JS なしでも読める静的 HTML） */
-export function seoBodyHtml(p: Page, base: string): string {
+function seoBodyCore(p: Page, base: string): string {
   const sections = p.sections
     .map((s, i) => `<section class="seo-block" aria-labelledby="sec-${i}-h"><h2 id="sec-${i}-h">${esc(s.h)}</h2>${s.body.length > 3 && s.body.every((b) => b.length < 60) ? `<ul>${s.body.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : s.body.map((b) => `<p>${esc(b)}</p>`).join('')}</section>`)
     .join('\n');
@@ -546,7 +547,7 @@ export function seoBodyHtml(p: Page, base: string): string {
 }
 
 /** 全ページ共通のフッター */
-export function footerHtml(base: string, email: string, year: number): string {
+function footerCore(base: string, email: string, year: number): string {
   const mail = mailtoHref(email, MAIL_SUBJECT);
   const contact = mail ? `<a href="${esc(mail)}">お問い合わせ</a>` : '<span>お問い合わせ（準備中）</span>';
   return `<footer class="site-footer">
@@ -569,10 +570,20 @@ export function contactHtml(email: string): string {
 }
 
 /** ページの HTML（テンプレートのプレースホルダーを埋める） */
-export function renderPage(template: string, p: Page, o: { siteUrl: string; base: string; noindex: boolean }): string {
+export function renderPage(template: string, p: Page, o: { siteUrl: string; base: string; noindex: boolean; appsRoot?: string }): string {
   return template
     .replace('<!--HEAD-->', headHtml({ siteUrl: o.siteUrl, path: p.path, title: p.title, description: p.description, noindex: o.noindex, page: p }))
     .replace('<!--HERO-->', heroHtml(p, o.base))
-    .replace('<!--SEO_BODY-->', seoBodyHtml(p, o.base))
+    .replace('<!--SEO_BODY-->', seoBodyHtml(p, o.base, o.appsRoot))
     .replace(/data-page="[^"]*"/, `data-page="${p.id}"`);
+}
+
+/** 説明セクション＋ページ下部の「ほかの無料ツール」 */
+export function seoBodyHtml(p: Page, base: string, appsRoot: string = DEFAULT_APPS_ROOT): string {
+  return `${seoBodyCore(p, base)}\n${otherToolsSectionHtml(appsRoot)}`;
+}
+
+/** 全ページ共通のフッター（先頭に「ほかの無料ツール」） */
+export function footerHtml(base: string, email: string, year: number, appsRoot: string = DEFAULT_APPS_ROOT): string {
+  return withOtherTools(footerCore(base, email, year), appsRoot);
 }

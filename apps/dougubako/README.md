@@ -77,12 +77,11 @@ rm -rf dist/tools && cp -r apps/dougubako/dist dist/tools
 
 ## 各アプリからのリンク
 
-公開中の Web ツール 9 つのフッター（と用途別ページの下部）に「ほかの無料ツール」として、Dougubako と関連ツール 2〜3 個へのリンクがあります。
+公開中の Web ツール 10 個のフッター（と用途別ページの下部）に「ほかの無料ツール」として、Dougubako と関連ツール 2〜3 個へのリンクがあります。
 一覧は各アプリの `otherTools.ts`（freelance-docs は `src/config/otherTools.ts`）で、リンク先はビルド時の `VITE_APPS_ROOT`（既定 `/bosai_site/`）から組み立てます。
-`tests/catalog.test.ts` が、そのリンク先が公開中のツールで、名前がこのハブと同じかを確かめます（Tojiru 自身のリンクは Tojiru の作業で足す）。
+`tests/catalog.test.ts` が、そのリンク先が公開中のツールで、名前がこのハブと同じかを確かめます。
 
 ## 残っていること
 
 - Tedori（Chrome 拡張）は公開されたら `status: 'live'` に
-- Tojiru のフッターへの「ほかの無料ツール」（Tojiru は別セッションの担当）
 - 規約の運営者名（【運営者名】）

@@ -145,10 +145,11 @@ describe('各アプリの「ほかの無料ツール」', () => {
     'freelance-docs': 'freelance-docs/src/config/otherTools.ts',
     'inbound-signs': 'inbound-signs/src/otherTools.ts',
     shindan: 'shindan/src/otherTools.ts',
+    tojiru: 'tojiru/src/otherTools.ts',
   };
 
-  it('公開中の Web ツールすべてにある（tojiru は別の作業で足す）', () => {
-    expect(Object.keys(FILES).sort()).toEqual(web.map((t) => t.id).filter((id) => id !== 'tojiru').sort());
+  it('公開中の Web ツールすべてにある', () => {
+    expect(Object.keys(FILES).sort()).toEqual(web.map((t) => t.id).sort());
   });
 
   it.each(Object.entries(FILES))('%s: リンク先は公開中の別のツールで、名前はハブと同じ。入口は tools/', async (id, file) => {
