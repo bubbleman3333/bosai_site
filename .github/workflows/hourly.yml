@@ -60,13 +60,21 @@ jobs:
         env:
           PAGES_ROOT: https://bubbleman3333.github.io/bosai_site
         run: |
+          # 検索エンジンに載せる設定（robots: index, sitemap.xml を出す）でビルドする。
+          (cd apps/freelance-docs && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="$PAGES_ROOT/freelance-docs" VITE_NOINDEX=false npm run build)
+          (cd apps/inbound-signs && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="$PAGES_ROOT/inbound-signs" VITE_ALLOW_INDEXING=true npm run build)
+          # shindan は VITE_SITE_URL がオリジン、VITE_BASE がパス（canonical = 両者の連結）
+          (cd apps/shindan && npm ci --no-audit --no-fund && \
+            VITE_SITE_URL="https://bubbleman3333.github.io" VITE_BASE="/bosai_site/shindan/" npm run build)
           for app in freelance-docs inbound-signs shindan; do
-            (cd apps/$app && npm ci --no-audit --no-fund && \
-              VITE_SITE_URL="$PAGES_ROOT/$app" VITE_BASE="/bosai_site/$app/" npm run build)
             rm -rf "dist/$app" && cp -r "apps/$app/dist" "dist/$app"
           done
           mkdir -p dist/tedori
           cp apps/chrome-ext/store/privacy-policy.html dist/tedori/privacy.html
+          # Search Console に登録するサイトマップの索引と、IndexNow の鍵ファイル
+          cp seo/* dist/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -82,3 +90,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # main への push（アプリの更新）のときだけ、Bing などに IndexNow で更新を知らせる。
+      - name: IndexNow で更新を通知
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          R=https://bubbleman3333.github.io/bosai_site
+          curl -sS -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d '{"host":"bubbleman3333.github.io","key":"b1556fcc3bdf99464ff8358a0b455a3d","keyLocation":"'$R'/b1556fcc3bdf99464ff8358a0b455a3d.txt","urlList":["'$R'/freelance-docs/","'$R'/inbound-signs/","'$R'/shindan/","'$R'/shindan/types/"]}' \
+            -w '\nHTTP %{http_code}\n'
