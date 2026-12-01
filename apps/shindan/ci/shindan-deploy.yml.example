@@ -1,0 +1,46 @@
+# 推し活いきもの診断を Cloudflare Pages へデプロイする（雛形）。
+# 使い方: .github/workflows/shindan-deploy.yml としてコピーし、次を設定する。
+#   Settings → Secrets and variables → Actions
+#     Secrets:   CLOUDFLARE_API_TOKEN（Pages の編集権限）、CLOUDFLARE_ACCOUNT_ID
+#     Variables: VITE_SITE_URL ほか（DEPLOY.md の環境変数の表）、CF_PAGES_PROJECT（Pages のプロジェクト名）
+# ※ Cloudflare Pages の Git 連携でデプロイする場合、このワークフローは不要。
+name: shindan-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/shindan/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/shindan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/shindan/.node-version
+          cache: npm
+          cache-dependency-path: apps/shindan/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_BASE: ${{ vars.VITE_BASE }}
+          VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}
+          VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
+          VITE_GA_ID: ${{ vars.VITE_GA_ID }}
+          VITE_PLAUSIBLE_DOMAIN: ${{ vars.VITE_PLAUSIBLE_DOMAIN }}
+          VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
+          VITE_ADSENSE_SLOT_TOP: ${{ vars.VITE_ADSENSE_SLOT_TOP }}
+          VITE_ADSENSE_SLOT_RESULT: ${{ vars.VITE_ADSENSE_SLOT_RESULT }}
+          VITE_AMAZON_TAG: ${{ vars.VITE_AMAZON_TAG }}
+          VITE_RAKUTEN_AFF_ID: ${{ vars.VITE_RAKUTEN_AFF_ID }}
+      - run: CHECK_SITE_URL=1 npm run check:dist
+      - run: npx wrangler pages deploy dist --project-name "${{ vars.CF_PAGES_PROJECT }}" --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

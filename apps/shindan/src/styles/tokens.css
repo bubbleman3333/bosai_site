@@ -1,0 +1,21 @@
+:root {
+  --c-bg: #FFF5FB;
+  --c-surface: #FFFFFF;
+  --c-ink: #2B1B4A;
+  --c-ink-soft: #6B5A8E;
+  --c-line: #F3D6EC;
+  --c-pink: #FF5FA2;
+  --c-purple: #8B5CF6;
+  --c-purple-deep: #6D3FE0;
+  --c-yellow: #FFD84D;
+  --c-mint: #5EE6C5;
+  --g-brand: linear-gradient(135deg, #FF7EB6 0%, #B36BFF 55%, #7C5CFF 100%);
+  --el-go: #FF6B6B;
+  --el-say: #FFC531;
+  --el-dig: #8B5CF6;
+  --el-buy: #FF5FA2;
+  --radius-lg: 28px;
+  --radius-md: 16px;
+  --shadow-pop: 0 6px 0 rgba(43,27,74,.12);
+  --font: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
+}

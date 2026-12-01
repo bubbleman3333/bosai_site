@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "lang": "zh-Hans",
+    "name": "简体中文",
+    "reviewed": false
+  },
+  "signs": {
+    "no-shoes": {
+      "title": "请脱鞋",
+      "body": "请在此处脱鞋后进入。"
+    },
+    "use-slippers": {
+      "title": "请换穿拖鞋"
+    },
+    "no-smoking": {
+      "title": "店内禁止吸烟"
+    },
+    "smoking-area": {
+      "title": "吸烟区在这边"
+    },
+    "no-photo": {
+      "title": "禁止拍照"
+    },
+    "no-video": {
+      "title": "请勿录像或进行直播"
+    },
+    "no-outside-food": {
+      "title": "请勿携带外来食品和饮料"
+    },
+    "no-pets": {
+      "title": "请勿携带宠物入内"
+    },
+    "cash-only": {
+      "title": "仅收现金"
+    },
+    "cards-ok": {
+      "title": "可以使用信用卡"
+    },
+    "emoney-ok": {
+      "title": "可以使用电子钱包和二维码支付"
+    },
+    "pay-at-register": {
+      "title": "请在收银台结账"
+    },
+    "pay-at-table": {
+      "title": "请在座位上结账"
+    },
+    "no-tipping": {
+      "title": "无需支付小费"
+    },
+    "tax-free-no": {
+      "title": "本店不提供免税服务"
+    },
+    "table-charge": {
+      "title": "每位收取座位费（小菜费）{amount}日元",
+      "body": "入座后会自动送上一道小菜。"
+    },
+    "last-order": {
+      "title": "最后点餐时间：{time}"
+    },
+    "open-hours": {
+      "title": "营业时间 {open}–{close}"
+    },
+    "closed-today": {
+      "title": "今日休息"
+    },
+    "preparing": {
+      "title": "准备中"
+    },
+    "full": {
+      "title": "目前客满"
+    },
+    "reservation-only": {
+      "title": "仅限预约"
+    },
+    "one-order-each": {
+      "title": "每位请至少点一份餐点"
+    },
+    "ticket-first": {
+      "title": "请先购买餐券"
+    },
+    "queue-here": {
+      "title": "请在此排队等候"
+    },
+    "write-name": {
+      "title": "请写下姓名后稍候"
+    },
+    "time-limit": {
+      "title": "用餐时间限{minutes}分钟"
+    },
+    "self-water": {
+      "title": "饮用水请自助"
+    },
+    "toilet": {
+      "title": "洗手间"
+    },
+    "flush-paper": {
+      "title": "厕纸请直接冲入马桶",
+      "body": "请勿丢进垃圾桶。"
+    },
+    "flush-paper-only": {
+      "title": "除厕纸外请勿冲入任何物品"
+    },
+    "staff-only": {
+      "title": "非工作人员禁止入内"
+    },
+    "wifi": {
+      "title": "免费Wi-Fi 网络名称：{ssid} 密码：{password}"
+    },
+    "mind-step": {
+      "title": "小心台阶"
+    },
+    "mind-head": {
+      "title": "小心碰头"
+    },
+    "check-in-out": {
+      "title": "入住 {in}／退房 {out}"
+    },
+    "quiet-hours": {
+      "title": "{time}以后请保持安静"
+    },
+    "wash-before-bath": {
+      "title": "入浴前请先清洗身体"
+    },
+    "no-towel-in-bath": {
+      "title": "请勿将毛巾放入浴池"
+    },
+    "no-tattoo": {
+      "title": "有纹身的客人谢绝入浴"
+    },
+    "sort-trash": {
+      "title": "垃圾请分类丢弃"
+    },
+    "no-open-before-pay": {
+      "title": "结账前请勿拆开商品"
+    },
+    "ask-fitting": {
+      "title": "试穿时请告知店员"
+    },
+    "no-returns": {
+      "title": "恕不退换"
+    },
+    "do-not-touch": {
+      "title": "请勿触摸商品"
+    },
+    "no-bargaining": {
+      "title": "恕不议价"
+    }
+  },
+  "allergens": {
+    "shrimp": "虾",
+    "cashew": "腰果",
+    "crab": "蟹",
+    "walnut": "核桃",
+    "wheat": "小麦",
+    "buckwheat": "荞麦",
+    "egg": "鸡蛋",
+    "milk": "乳制品",
+    "peanut": "花生",
+    "almond": "巴旦木（扁桃仁）",
+    "abalone": "鲍鱼",
+    "squid": "鱿鱼",
+    "salmon-roe": "鲑鱼子",
+    "orange": "橙子",
+    "kiwi": "猕猴桃",
+    "beef": "牛肉",
+    "sesame": "芝麻",
+    "salmon": "三文鱼",
+    "mackerel": "鲭鱼",
+    "soybean": "大豆",
+    "chicken": "鸡肉",
+    "banana": "香蕉",
+    "pistachio": "开心果",
+    "pork": "猪肉",
+    "macadamia": "夏威夷果",
+    "peach": "桃子",
+    "yam": "山药",
+    "apple": "苹果",
+    "gelatin": "明胶"
+  },
+  "pictograms": {
+    "pork": "含猪肉",
+    "beef": "含牛肉",
+    "alcohol": "含酒精",
+    "seafood-stock": "使用鱼贝类高汤",
+    "raw": "含生食",
+    "spicy": "辣",
+    "vegetarian": "未使用肉类和鱼类",
+    "vegan": "未使用动物性食材",
+    "no-pork": "未使用猪肉及猪肉来源食材",
+    "no-alcohol": "未使用酒精（包括清酒和味醂）",
+    "no-gokun": "未使用五荤（葱、蒜、韭菜、藠头、细香葱）"
+  },
+  "viewer": {
+    "menuTitle": "菜单",
+    "language": "语言",
+    "allergensLabel": "过敏原",
+    "pictogramsLabel": "食材与烹饪说明",
+    "noAllergens": "店铺未为此菜品标记任何列出的过敏原",
+    "disclaimerTitle": "关于过敏原信息",
+    "disclaimer": "过敏原信息由店铺填写，最终确认由店铺负责。如有食物过敏，请在点餐前务必告知工作人员。由于同一厨房处理其他食材，可能混入微量过敏原。",
+    "askStaff": "如有食物过敏，请在点餐前告知工作人员。",
+    "machineNote": "译文为预先准备的固定用语，尚未经过母语人士审核。",
+    "invalidData": "此菜单链接已损坏或不完整。请询问工作人员。",
+    "price": "价格",
+    "yen": "{price}日元",
+    "taxIncluded": "含税",
+    "partNote": "这是菜单的第 {index} 部分（共 {count} 部分）。请扫描其他二维码查看其余内容。",
+    "jumpTo": "跳转到",
+    "myAllergens": "选择您关注的过敏原",
+    "contains": "含有：{names}",
+    "filterSummary": "标示了所选过敏原的菜品：{total} 道中有 {count} 道",
+    "filterNote": "没有标记的菜品也可能含有微量过敏原。点餐前请向工作人员确认。",
+    "dietNote": "“未使用”标示并不涵盖共用厨具或炸油的情况。",
+    "clearSelection": "清除",
+    "fxNote": "参考金额，按店铺设定的 {date} 汇率计算。请以日元付款。",
+    "currency": "货币"
+  }
+}

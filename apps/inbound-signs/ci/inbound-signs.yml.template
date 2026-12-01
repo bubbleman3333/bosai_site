@@ -1,0 +1,77 @@
+# GitHub Actions のワークフロー雛形（inbound-signs）。
+# このファイルは雛形です。拡張子を .template にして、誤って有効にならないようにしています。
+# 有効にするには、リポジトリ直下の .github/workflows/inbound-signs.yml にコピーしてください。
+#
+# 独立したリポジトリに移した場合の書き換え箇所:
+#   - on.*.paths: 'apps/inbound-signs/**' → '**'（または削除）
+#   - defaults.run.working-directory: apps/inbound-signs → .（または削除）
+#   - actions/setup-node の cache-dependency-path: apps/inbound-signs/package-lock.json → package-lock.json
+#
+# デプロイのジョブは入れていません（Cloudflare Pages の Git 連携に任せる。DEPLOY.md 参照）。
+
+name: inbound-signs
+
+on:
+  pull_request:
+    paths:
+      - 'apps/inbound-signs/**'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/inbound-signs/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inbound-signs-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/inbound-signs
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/inbound-signs/package-lock.json
+
+      - name: 依存のインストール
+        run: npm ci
+
+      - name: 型チェック
+        run: npm run typecheck
+
+      - name: 単体テスト（カバレッジの閾値つき）
+        run: npm run test:coverage
+
+      - name: ビルド
+        run: npm run build
+
+      - name: Playwright の Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: 日本語・絵文字・タイ語フォント
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji fonts-thai-tlwg
+
+      # 回帰スクリーンショット（@visual）はフォント構成に依存するので、既定では除外する
+      - name: E2E
+        run: npm run e2e -- --grep-invert @visual
+        env:
+          CI: 'true'
+
+      - name: E2E の結果（失敗時）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/inbound-signs/playwright-report
+          retention-days: 7

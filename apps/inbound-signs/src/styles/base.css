@@ -1,0 +1,425 @@
+/*
+ * 配色は PLAN.md 8.5 の和風トークンだけを使う（色の直書きはしない）。
+ * 生成りの地に墨の文字、朱が主役、藍は面積の小さい脇役（リンク・副ボタン）に限る。
+ * フォントはシステムフォントのみ。lang 属性ごとに CJK の字形を合わせる。
+ */
+:root {
+  --color-bg: #f7f3e8; /* 生成り */
+  --color-surface: #fffdf7; /* 白練 */
+  --color-ink: #2b2b2b; /* 墨 */
+  --color-ink-soft: #5e5a52; /* 鈍色 */
+  --color-line: #d9d0bc; /* 砂色 */
+  --color-primary: #c8371f; /* 朱 */
+  --color-primary-ink: #fffdf7;
+  --color-primary-soft: #f6ddd5; /* 薄朱 */
+  --color-accent: #1f3a5f; /* 藍 */
+  --sign-prohibit: #b7282e; /* 茜 */
+  --sign-caution: #e6a600; /* 山吹（地・帯のみ。文字には使わない） */
+  --sign-info: #1f3a5f; /* 藍 */
+  --sign-ok: #2f6b4f; /* 松葉 */
+  --color-danger: #b7282e; /* 茜 */
+  --color-warn: #8a6100; /* 黄土 */
+
+  /* トークンから派生させた補助色（新しい色相は足さない） */
+  --shadow: 0 2px 14px color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --accent-soft: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  --caution-soft: color-mix(in srgb, var(--sign-caution) 22%, var(--color-surface));
+  --ok-soft: color-mix(in srgb, var(--sign-ok) 10%, var(--color-surface));
+  --radius: 10px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  color: var(--color-ink);
+  line-height: 1.6;
+}
+:lang(zh-CN), :lang(zh-Hans) { font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'WenQuanYi Zen Hei', sans-serif; }
+:lang(zh-TW), :lang(zh-Hant) { font-family: system-ui, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'WenQuanYi Zen Hei', sans-serif; }
+:lang(ko) { font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'WenQuanYi Zen Hei', sans-serif; word-break: keep-all; }
+:lang(th) { font-family: system-ui, 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', 'Loma', sans-serif; word-break: normal; }
+:lang(vi) { font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif; }
+:lang(ja) { font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', 'IPAGothic', sans-serif; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); }
+h1, h2, h3 { line-height: 1.3; }
+a { color: var(--color-accent); }
+input, button, select { font: inherit; }
+.small { font-size: 0.85rem; color: var(--color-ink-soft); }
+.muted { color: var(--color-ink-soft); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ボタン: 主は朱、副は藍の枠と文字 */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.3em; justify-content: center;
+  padding: 0.5em 1em; border: 1px solid var(--color-accent); border-radius: 8px; background: var(--color-surface); color: var(--color-accent);
+  cursor: pointer; text-decoration: none; font-weight: 600;
+}
+.btn:hover { background: var(--accent-soft); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary, .btn-accent { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-ink); }
+.btn-primary:hover, .btn-accent:hover { background: color-mix(in srgb, var(--color-primary) 88%, var(--color-ink)); }
+.btn-danger { color: var(--color-danger); border-color: var(--color-danger); }
+.btn-danger:hover { background: var(--color-primary-soft); }
+.btn-small { padding: 0.2em 0.6em; font-size: 0.85rem; font-weight: 500; }
+.push-right { margin-left: auto; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.75rem 0; }
+
+/* ---------- 作成画面 ---------- */
+.app-header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem;
+  padding: 0.75rem 1.5rem; background: var(--color-surface);
+  border-bottom: 3px solid var(--color-primary); position: sticky; top: 0; z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 6px;
+  background: var(--color-primary); color: var(--color-primary-ink); font-weight: 800; font-size: 1.2rem;
+}
+.brand h1 { font-size: 1.2rem; margin: 0; }
+.brand-sub { margin: 0; font-size: 0.78rem; color: var(--color-ink-soft); }
+.tabs { display: flex; gap: 0.25rem; margin-left: auto; }
+.tabs a { padding: 0.5em 1em; border-radius: 8px; text-decoration: none; color: var(--color-ink); font-weight: 600; }
+.tabs a:hover { background: var(--color-primary-soft); }
+.tabs a.active { background: var(--color-primary); color: var(--color-primary-ink); }
+.app-main { padding: 1.25rem 1.5rem; max-width: 1400px; margin: 0 auto; }
+
+.panel { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.panel h2 { font-size: 1.1rem; margin: 0 0 0.75rem; padding-left: 0.6rem; border-left: 4px solid var(--color-primary); }
+.panel h3 { font-size: 1rem; margin: 0 0 0.5rem; }
+fieldset { border: 1px solid var(--color-line); border-radius: 8px; margin: 0.75rem 0; padding: 0.5rem 0.75rem; }
+legend { font-size: 0.85rem; color: var(--color-ink-soft); padding: 0 0.3em; }
+fieldset.seg { display: inline-flex; gap: 0.75rem; margin: 0; }
+fieldset.langs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+fieldset.vars { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem 1rem; }
+fieldset.vars label, .item-fields label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; color: var(--color-ink-soft); }
+fieldset.vars .small { grid-column: 1 / -1; margin: 0; }
+input[type='text'], input[type='search'], input[type='number'], input[type='time'], input:not([type]) {
+  padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); color: var(--color-ink); width: 100%;
+}
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--color-primary); }
+.review-mark {
+  display: inline-block; margin-left: 0.5em; padding: 0 0.45em; border-radius: 4px; border: 1px dashed var(--color-warn);
+  color: var(--color-warn); background: var(--color-surface); font-size: 0.72rem; font-weight: 600; vertical-align: middle; white-space: nowrap;
+  font-family: system-ui, sans-serif;
+}
+.sign-line { position: relative; }
+.sign-title .review-mark { position: absolute; right: 0; top: 0.8mm; font-size: 3.2mm; line-height: 1.4; margin: 0; }
+
+.sign-maker { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.sign-list {
+  background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); padding: 0.75rem;
+  max-height: calc(100vh - 110px); overflow: auto; position: sticky; top: 90px;
+}
+.sign-list h3 { font-size: 0.8rem; color: var(--color-ink-soft); margin: 0.9rem 0 0.3rem; letter-spacing: 0.05em; }
+.sign-list ul { list-style: none; margin: 0; padding: 0; }
+.sign-list .search input { width: 100%; }
+.sign-item {
+  width: 100%; display: flex; gap: 0.5em; align-items: center; text-align: left; padding: 0.35em 0.5em; margin: 1px 0;
+  border: 1px solid transparent; border-left: 4px solid var(--color-line); border-radius: 6px; background: none; color: var(--color-ink);
+  cursor: pointer; font-size: 0.9rem;
+}
+.sign-item:hover { background: var(--color-bg); }
+.sign-item.selected { background: var(--color-primary-soft); border-color: var(--color-primary-soft); font-weight: 700; }
+.sign-item.kind-prohibit { border-left-color: var(--sign-prohibit); }
+.sign-item.kind-caution { border-left-color: var(--sign-caution); }
+.sign-item.kind-info { border-left-color: var(--sign-info); }
+.sign-item.kind-ok { border-left-color: var(--sign-ok); }
+.kind-badge { font-size: 0.75rem; padding: 0.1em 0.5em; border-radius: 4px; color: var(--color-primary-ink); vertical-align: middle; }
+.kind-badge.kind-prohibit { background: var(--sign-prohibit); }
+.kind-badge.kind-caution { background: var(--sign-caution); color: var(--color-ink); }
+.kind-badge.kind-info { background: var(--sign-info); }
+.kind-badge.kind-ok { background: var(--sign-ok); }
+
+.preview-wrap { margin-top: 0.5rem; }
+.preview-label { font-size: 0.85rem; color: var(--color-ink-soft); margin: 0 0 0.4rem; }
+.preview-zoom { display: inline-block; box-shadow: var(--shadow); background: var(--color-surface); }
+
+/* ---------- 掲示物シート（印刷と同じ mm 単位で描画） ---------- */
+/* 白地に墨の文字。和の表現は種別の色帯と、内側の細い二重罫だけ。 */
+.sign-sheet {
+  --kind: var(--sign-info);
+  display: flex; flex-direction: column; align-items: stretch; overflow: hidden;
+  background: var(--color-surface); color: var(--color-ink);
+  border: 2.2mm solid var(--kind); border-radius: 3mm; text-align: center;
+  box-shadow: inset 0 0 0 1.4mm var(--color-surface), inset 0 0 0 1.7mm var(--kind), inset 0 0 0 2.2mm var(--color-surface), inset 0 0 0 2.4mm var(--kind);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.sign-sheet.kind-prohibit { --kind: var(--sign-prohibit); }
+.sign-sheet.kind-caution { --kind: var(--sign-caution); }
+.sign-sheet.kind-info { --kind: var(--sign-info); }
+.sign-sheet.kind-ok { --kind: var(--sign-ok); }
+.sign-sheet.kind-multi { --kind: var(--color-ink-soft); }
+.sign-icon { display: flex; justify-content: center; align-items: center; flex: none; }
+.sign-icon-circle {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  border: 1.6mm solid var(--kind); line-height: 1; background: var(--color-surface);
+}
+.kind-caution .sign-icon-circle { border-radius: 2mm; transform: rotate(45deg) scale(0.8); background: var(--sign-caution); border-color: var(--color-ink); }
+.kind-caution .sign-emoji { transform: rotate(-45deg); }
+.kind-ok .sign-icon-circle { background: var(--ok-soft); }
+.sign-emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; }
+/* 禁止は斜線つき（色が出なくても意味が通るように） */
+.sign-slash { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+.sign-slash::after {
+  content: ''; position: absolute; left: 50%; top: -5%; width: 1.6mm; height: 110%; background: var(--sign-prohibit);
+  transform: translateX(-50%) rotate(45deg);
+}
+.sign-lines { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.sign-sheet:not(.sign-multi) .sign-block { flex: none; }
+.sign-line { display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; border-top: 0.3mm solid var(--color-line); }
+.sign-line:first-child { border-top: none; }
+.sign-title { margin: 0; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; color: var(--color-ink); }
+.sign-body { margin: 0.6mm 0 0; line-height: 1.25; color: var(--color-ink-soft); overflow-wrap: anywhere; font-weight: 500; }
+.sign-line[lang='ko'] .sign-title, .sign-line[lang='ko'] .sign-body { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---------- メニュー作成 ---------- */
+.menu-maker { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 1.25rem; align-items: start; }
+.items { list-style: none; padding: 0; margin: 0.75rem 0 0; }
+.item-row { border: 1px solid var(--color-line); border-radius: var(--radius); padding: 0.75rem; margin-bottom: 0.75rem; background: var(--color-bg); }
+.item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+.item-no { font-weight: 700; color: var(--color-primary); }
+.item-tools { display: flex; gap: 0.3rem; }
+.item-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.5rem 0.75rem; }
+.item-fields em { font-style: normal; color: var(--color-danger); font-size: 0.75rem; margin-left: 0.3em; }
+.with-btn { display: flex; gap: 0.3rem; }
+.with-btn input { flex: 1; min-width: 0; }
+.field-msg { color: var(--color-warn); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.3rem 0; }
+.chip-check {
+  display: inline-flex; align-items: center; gap: 0.25em; padding: 0.2em 0.6em; border: 1px solid var(--color-line); border-radius: 999px;
+  background: var(--color-surface); color: var(--color-ink); font-size: 0.85rem; cursor: pointer; user-select: none;
+}
+.chip-check input { margin: 0; }
+.chip-check.on.tier-mandatory { background: var(--color-primary-soft); border-color: var(--color-danger); font-weight: 700; }
+.chip-check.on.tier-recommended { background: var(--caution-soft); border-color: var(--color-warn); font-weight: 700; }
+.chip-check.on.picto { background: var(--accent-soft); border-color: var(--color-accent); font-weight: 700; }
+.allergen-picker legend strong { color: var(--color-danger); }
+details summary { cursor: pointer; font-size: 0.85rem; color: var(--color-warn); margin-top: 0.3rem; }
+
+.disclaimer {
+  border: 1px solid var(--color-danger); border-left-width: 4px; background: var(--color-primary-soft); color: var(--color-ink);
+  border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.5rem 0; font-size: 0.9rem;
+}
+.disclaimer strong { color: var(--color-danger); }
+.disclaimer p { margin: 0.25rem 0 0; }
+.disclaimer--compact { font-size: 0.85rem; }
+.notice { background: var(--color-surface); border: 1px solid var(--color-line); border-left: 4px solid var(--color-warn); border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+.notice-error { background: var(--color-primary-soft); border-color: var(--color-danger); color: var(--color-ink); }
+
+.qr-panel .url-length { margin: 0.25rem 0 0.5rem; }
+.badge { display: inline-block; margin-left: 0.5em; padding: 0 0.5em; border-radius: 4px; font-size: 0.8rem; font-weight: 700; color: var(--color-primary-ink); }
+.badge-ok { background: var(--sign-ok); }
+.badge-warn { background: var(--color-warn); }
+.badge-too-long { background: var(--color-danger); }
+.qr-img { display: block; width: 180px; height: 180px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); }
+.qr-actions { display: flex; gap: 0.5rem; margin: 0.6rem 0; flex-wrap: wrap; }
+
+/* 印刷用メニュー */
+.menu-sheet { background: var(--color-surface); color: var(--color-ink); padding: 4mm; font-size: 3.4mm; }
+.menu-sheet-head { display: flex; justify-content: space-between; gap: 6mm; align-items: flex-start; border-bottom: 0.6mm solid var(--color-ink); padding-bottom: 3mm; margin-bottom: 3mm; }
+.menu-sheet-head h1 { font-size: 8mm; margin: 0; }
+.shop-en { margin: 0.5mm 0 0; font-size: 4.2mm; color: var(--color-ink-soft); }
+.menu-label { margin: 1.5mm 0 0; font-size: 3.2mm; color: var(--color-ink-soft); letter-spacing: 0.1em; }
+.menu-qr { margin: 0; text-align: center; flex: none; }
+.menu-qr img { display: block; }
+.menu-qr figcaption { font-size: 2.6mm; line-height: 1.3; }
+.menu-table { width: 100%; border-collapse: collapse; }
+.menu-table th { text-align: left; font-size: 2.8mm; color: var(--color-ink-soft); border-bottom: 0.3mm solid var(--color-ink-soft); padding: 1mm; }
+.menu-table td { vertical-align: top; padding: 2mm 1mm; border-bottom: 0.2mm solid var(--color-line); }
+.menu-table tr { break-inside: avoid; page-break-inside: avoid; }
+.menu-table .num { text-align: right; white-space: nowrap; }
+.dish-ja { font-size: 4.4mm; font-weight: 700; }
+.dish-sub { font-size: 3.1mm; color: var(--color-ink-soft); }
+.picto-row { display: flex; flex-wrap: wrap; gap: 1mm 3mm; margin-top: 1mm; font-size: 2.8mm; }
+.allergen-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1mm; }
+.allergen-chips .chip { border: 0.25mm solid var(--color-ink-soft); border-radius: 1mm; padding: 0 1.2mm; font-size: 2.8mm; }
+.allergen-chips .chip.tier-mandatory { border: 0.4mm solid var(--color-danger); font-weight: 700; }
+.menu-sheet-foot { margin-top: 4mm; padding-top: 2mm; border-top: 0.3mm solid var(--color-ink-soft); font-size: 2.7mm; color: var(--color-ink-soft); }
+.menu-sheet-foot p { margin: 0.6mm 0; }
+
+/* 料金・事前登録（薄朱の地） */
+.pricing { max-width: 1100px; margin: 1rem auto 0; padding: 1rem 1.5rem 1.25rem; background: var(--color-primary-soft); border-radius: var(--radius); }
+.pricing h2 { font-size: 1.2rem; margin-top: 0; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.plan { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); padding: 1rem 1.25rem; display: flex; flex-direction: column; }
+.plan h3 { margin: 0; }
+.plan-price { font-size: 1.5rem; font-weight: 800; margin: 0.3rem 0; }
+.plan ul { padding-left: 1.2em; flex: 1; }
+.plan--standard { border: 2px solid var(--color-primary); }
+.plan-current { color: var(--sign-ok); font-weight: 700; }
+.dialog {
+  border: none; border-top: 4px solid var(--color-primary); border-radius: 12px; padding: 1.5rem; max-width: 460px; width: calc(100% - 2rem);
+  background: var(--color-surface); color: var(--color-ink); box-shadow: 0 10px 40px color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+.dialog::backdrop { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.dialog h2 { margin-top: 0; font-size: 1.15rem; }
+
+.app-footer { max-width: 1100px; margin: 1.5rem auto 2rem; padding: 0 1.5rem; font-size: 0.9rem; }
+.machine-note { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 8px; padding: 0.5rem 0.9rem; }
+.source-note ul { margin: 0.25rem 0; padding-left: 1.2em; font-size: 0.85rem; }
+
+@media (max-width: 900px) {
+  .sign-maker, .menu-maker { grid-template-columns: 1fr; }
+  .sign-list { position: static; max-height: 320px; }
+  .tabs { margin-left: 0; }
+  .app-header { position: static; padding: 0.75rem 1rem; }
+  .app-main { padding: 1rem; }
+}
+
+/* ---------- 閲覧ページ（スマホ 360px 基準） ---------- */
+body.is-viewer { background: var(--color-bg); }
+.viewer { max-width: 640px; margin: 0 auto; padding: 0 0 2rem; color: var(--color-ink); }
+.v-header { background: var(--color-surface); border-bottom: 3px solid var(--color-primary); padding: 1rem 1rem 0.75rem; }
+.v-header h1 { margin: 0 0 0.6rem; font-size: 1.35rem; display: flex; flex-direction: column; }
+.v-shop-en { font-size: 0.95rem; font-weight: 500; color: var(--color-ink-soft); }
+.v-langs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.v-langs button {
+  border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); border-radius: 999px;
+  padding: 0.3em 0.8em; font-size: 0.9rem; cursor: pointer; min-height: 36px;
+}
+.v-langs button.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-ink); font-weight: 700; }
+.v-ask {
+  margin: 0.75rem 1rem; padding: 0.6rem 0.8rem; background: var(--color-primary-soft); border: 1px solid var(--color-primary);
+  border-left-width: 4px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+}
+.v-title { font-size: 1.05rem; margin: 1rem 1rem 0.4rem; color: var(--color-ink-soft); letter-spacing: 0.05em; }
+.v-items { list-style: none; margin: 0; padding: 0 0.75rem; }
+.v-item { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 12px; padding: 0.8rem 0.9rem; margin-bottom: 0.6rem; }
+.v-item-head { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
+.v-name-main { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.v-name-sub { margin: 0.1rem 0 0; color: var(--color-ink-soft); font-size: 0.88rem; overflow-wrap: anywhere; }
+.v-price { margin: 0; font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+.v-price small { font-weight: 500; color: var(--color-ink-soft); font-size: 0.72rem; }
+.v-label { margin: 0.55rem 0 0.2rem; font-size: 0.75rem; color: var(--color-ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.v-none { margin: 0; font-size: 0.85rem; color: var(--color-ink-soft); }
+.v-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.v-chip { background: var(--color-primary-soft); border: 1px solid var(--color-primary-soft); color: var(--color-ink); border-radius: 999px; padding: 0.15em 0.65em; font-size: 0.88rem; font-weight: 600; }
+.v-picto { background: var(--accent-soft); border-color: var(--color-line); color: var(--color-accent); }
+/* 宗教・食習慣で特に気にされる豚肉とアルコールは墨地で強調 */
+.v-picto-pork, .v-picto-alcohol { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
+.v-footer { margin: 1rem 0.75rem 0; font-size: 0.85rem; color: var(--color-ink-soft); }
+.v-disclaimer { background: var(--color-surface); border: 1px solid var(--color-danger); border-left-width: 4px; border-radius: 10px; padding: 0.6rem 0.9rem; color: var(--color-ink); }
+.v-disclaimer h3 { margin: 0 0 0.25rem; font-size: 0.9rem; color: var(--color-danger); }
+.v-disclaimer p { margin: 0; }
+.v-machine { color: var(--color-ink-soft); font-size: 0.8rem; }
+.viewer-error { padding: 2rem 1.25rem; }
+.viewer-error p { background: var(--color-surface); border: 1px solid var(--color-danger); border-radius: 8px; padding: 0.6rem 0.8rem; }
+
+/* ---------- 第2弾 F1: カテゴリと QR の分割 ---------- */
+.category-manager > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; cursor: pointer; list-style: none; }
+.category-manager > summary::-webkit-details-marker { display: none; }
+.category-manager > summary::before { content: '▸'; color: var(--color-primary); }
+.category-manager[open] > summary::before { content: '▾'; }
+.category-manager > summary h2 { display: inline; margin: 0; }
+.cat-list { list-style: none; margin: 0.75rem 0; padding: 0; display: grid; gap: 0.4rem; }
+.cat-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto; gap: 0.3rem; align-items: center; }
+.cat-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0.3rem; margin-top: 0.5rem; }
+.item-group { margin-top: 0.75rem; }
+.group-title { font-size: 0.95rem; margin: 0.5rem 0 0; padding: 0.2rem 0.6rem; background: var(--color-primary-soft); border-radius: 6px; }
+select { padding: 0.45em 0.6em; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); color: var(--color-ink); }
+.toggle { display: flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; margin: 0.25rem 0 0.5rem; }
+.qr-parts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.qr-part { margin: 0; padding: 0.5rem; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-surface); }
+.qr-label { font-weight: 700; color: var(--color-primary); margin-bottom: 0.25rem; }
+.qr-part .qr-img { width: 160px; height: 160px; }
+.qr-part .url-length { margin: 0.3rem 0 0; }
+
+.v-part { margin: 0.75rem 1rem 0; padding: 0.5rem 0.8rem; border: 1px solid var(--color-accent); border-left-width: 4px; border-radius: 8px; background: var(--accent-soft); font-weight: 600; font-size: 0.9rem; }
+.v-jump { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 1rem 0.5rem; }
+.v-jump a { padding: 0.25em 0.75em; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-accent); text-decoration: none; font-size: 0.88rem; min-height: 32px; display: inline-flex; align-items: center; }
+.v-cat { scroll-margin-top: 0.5rem; }
+.v-cat-title { margin: 1rem 1rem 0.4rem; padding-bottom: 0.2rem; border-bottom: 2px solid var(--color-primary); font-size: 1.05rem; }
+.v-cat-sub { font-size: 0.8rem; color: var(--color-ink-soft); font-weight: 500; }
+
+.menu-split-note { margin: 1.5mm 0 0; font-size: 3mm; }
+.menu-part { break-inside: auto; margin-top: 3mm; }
+.menu-part-head { display: flex; justify-content: flex-end; border-top: 0.4mm solid var(--color-ink-soft); padding-top: 2mm; break-after: avoid; }
+.menu-part-head .menu-qr { display: flex; gap: 2mm; align-items: center; width: auto !important; text-align: left; }
+.menu-qr .qr-label { display: block; font-size: 3.2mm; color: var(--color-primary); }
+.cat-row-print th { text-align: left; font-size: 3.6mm; padding: 2.5mm 1mm 1mm; border-bottom: 0.4mm solid var(--color-primary); color: var(--color-ink); }
+.cat-row-print .cat-en { font-weight: 500; color: var(--color-ink-soft); font-size: 3mm; }
+@media (max-width: 600px) {
+  .cat-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cat-add { grid-template-columns: 1fr; }
+}
+
+/* ---------- 第2弾 F2/F3: 掲示物のブロック・Wi-Fi QR・店名 ---------- */
+.sign-block { --kind: var(--sign-info); display: flex; flex-direction: column; align-items: stretch; min-height: 0; overflow: hidden; }
+.sign-block.kind-prohibit { --kind: var(--sign-prohibit); }
+.sign-block.kind-caution { --kind: var(--sign-caution); }
+.sign-block.kind-ok { --kind: var(--sign-ok); }
+.sign-block.is-row { flex-direction: row; align-items: center; gap: 3mm; }
+.sign-multi .sign-block + .sign-block { border-top: 0.5mm solid var(--color-line); padding-top: 1.5mm; }
+.sign-block.is-row .sign-icon { height: auto; align-self: center; }
+.sign-content { flex: 1; display: flex; flex-direction: row; align-items: center; gap: 3mm; min-height: 0; min-width: 0; height: 100%; }
+.sign-content .sign-lines { flex: 1; min-width: 0; height: 100%; }
+.sign-wifi-qr { margin: 0; flex: none; text-align: center; }
+.sign-wifi-qr img { display: block; }
+.sign-wifi-qr figcaption { color: var(--color-ink-soft); }
+.sign-shop { margin: 0; flex: none; display: flex; align-items: center; justify-content: center; color: var(--color-ink-soft); border-top: 0.3mm solid var(--color-line); font-weight: 600; overflow: hidden; white-space: nowrap; }
+.from-profile { color: var(--sign-ok); font-size: 0.78rem; }
+.shop-summary p { margin: 0; }
+.shop-tab { max-width: 900px; }
+.presets > summary { cursor: pointer; color: var(--color-accent); font-weight: 600; margin-bottom: 0.4rem; }
+.block-list { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.3rem; }
+.block-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0.3rem; align-items: center; }
+.block-select {
+  text-align: left; padding: 0.4em 0.6em; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); color: var(--color-ink);
+  cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit;
+}
+.block-item.selected .block-select { border-color: var(--color-primary); background: var(--color-primary-soft); font-weight: 700; }
+.block-no { display: inline-block; min-width: 1.4em; height: 1.4em; line-height: 1.4em; text-align: center; border-radius: 50%; background: var(--color-primary); color: var(--color-primary-ink); font-size: 0.8rem; margin-right: 0.3em; }
+.block-heading { font-size: 1rem; margin: 1rem 0 0.25rem; }
+.custom-editor { display: grid; gap: 0.4rem; }
+.custom-editor label { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--color-ink-soft); }
+.custom-editor em { font-style: normal; color: var(--color-danger); font-size: 0.75rem; margin-left: 0.3em; }
+
+/* ---------- 第2弾 F4: 保存・一括印刷・面付け ---------- */
+.grow { flex: 1; min-width: 12rem; }
+.saved-list { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.3rem; }
+.saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0.3rem; align-items: center; padding: 0.3rem 0.4rem; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); }
+.saved-list li.editing { border-color: var(--color-primary); }
+.saved-pick { display: flex; gap: 0.4rem; align-items: center; min-width: 0; }
+.saved-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-settings .seg { flex-wrap: wrap; }
+.batch { display: flex; flex-direction: column; gap: 6mm; background: var(--color-bg); }
+.batch-page { background: var(--color-surface); }
+.impose-page { display: grid; gap: 8mm; }
+.impose-cell { outline: 0.3mm dashed var(--color-ink-soft); outline-offset: 4mm; }
+.item-warnings { list-style: none; margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-warn); border-left-width: 4px; border-radius: 6px; background: var(--color-surface); color: var(--color-ink); font-size: 0.88rem; }
+.diet-note { color: var(--color-warn); }
+
+/* ---------- 第2弾 F5: 閲覧ページのアレルゲン強調 ---------- */
+.v-mine { margin: 0 1rem 0.5rem; padding: 0.5rem 0.75rem; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 10px; }
+.v-mine > summary { cursor: pointer; font-weight: 700; color: var(--color-accent); min-height: 32px; display: flex; align-items: center; }
+.v-mine-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+.v-mine-chip { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); border-radius: 999px; padding: 0.25em 0.7em; font-size: 0.85rem; min-height: 32px; cursor: pointer; }
+.v-mine-chip[aria-pressed='true'] { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-primary-ink); font-weight: 700; }
+.v-mine-clear { margin-top: 0.5rem; border: none; background: none; color: var(--color-accent); text-decoration: underline; cursor: pointer; font: inherit; padding: 0.3em 0; }
+.v-summary { margin: 0 1rem 0.25rem; font-weight: 700; }
+.v-filter-note { margin: 0 1rem 0.5rem; font-size: 0.82rem; color: var(--color-ink-soft); }
+.v-item--hit { border: 2px solid var(--color-danger); box-shadow: inset 4px 0 0 var(--color-danger); }
+.v-hit { margin: 0 0 0.4rem; color: var(--color-danger); font-weight: 700; font-size: 0.92rem; }
+.v-chip--mine { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-primary-ink); }
+.v-diet-note { margin: 0.3rem 0 0; font-size: 0.78rem; color: var(--color-ink-soft); }
+
+/* ---------- 第2弾 F6: 通貨換算 ---------- */
+.fx-editor > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; cursor: pointer; list-style: none; }
+.fx-editor > summary::-webkit-details-marker { display: none; }
+.fx-editor > summary::before { content: '▸'; color: var(--color-primary); }
+.fx-editor[open] > summary::before { content: '▾'; }
+.fx-editor > summary h2 { display: inline; margin: 0; }
+.fx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.4rem 0; }
+.fx-row input { width: 9rem; }
+.fx-date { display: flex; gap: 0.4rem; align-items: center; font-size: 0.85rem; color: var(--color-ink-soft); }
+.fx-date input { width: auto; }
+.v-fx { display: block; font-size: 0.82rem; font-weight: 600; color: var(--color-accent); text-align: right; }
+.v-fx-bar { margin: 0 1rem 0.5rem; }
+.v-currencies { display: flex; gap: 0.3rem; margin-bottom: 0.3rem; }
+.v-currencies button { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-accent); border-radius: 999px; padding: 0.2em 0.8em; min-height: 32px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.v-currencies button[aria-pressed='true'] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-primary-ink); font-weight: 700; }
+.v-fx-note { margin: 0; font-size: 0.8rem; color: var(--color-ink-soft); }
+.file-btn { position: relative; }
+.file-btn:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0; font-size: 0.9rem; }
+.qr-count { margin: 0.25rem 0; font-size: 0.9rem; }

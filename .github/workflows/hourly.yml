@@ -52,6 +52,22 @@ jobs:
       - name: サイト生成
         run: python -m bosai build --site-url "https://bosai-watch.rakunowa.workers.dev"
 
+      # 防災サイトと同じ Pages に、apps/ の各アプリを /<アプリ名>/ として同居させる。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: アプリをビルドして dist に同居させる
+        env:
+          PAGES_ROOT: https://bubbleman3333.github.io/bosai_site
+        run: |
+          for app in freelance-docs inbound-signs shindan; do
+            (cd apps/$app && npm ci --no-audit --no-fund && \
+              VITE_SITE_URL="$PAGES_ROOT/$app" VITE_BASE="/bosai_site/$app/" npm run build)
+            rm -rf "dist/$app" && cp -r "apps/$app/dist" "dist/$app"
+          done
+          mkdir -p dist/tedori
+          cp apps/chrome-ext/store/privacy-policy.html dist/tedori/privacy.html
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
