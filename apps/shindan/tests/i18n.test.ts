@@ -55,7 +55,7 @@ describe('英語版', () => {
     const tpl = '<html lang="ja"><head><title>x</title><!--SHINDAN_META--></head></html>';
     const html = renderTypeHtml(tpl, OSHIKATSU_EN.types[0], 'https://e.test/', OSHIKATSU_EN);
     expect(html).toContain('<html lang="en"');
-    expect(html).toContain('<title>Live-Report Parrot | Fandom Critter Quiz</title>');
+    expect(html).toContain('<title>Live-Report Parrot: Traits and Relatable Moments | Fandom Critter Quiz</title>');
     expect(html).toContain('content="https://e.test/og/en/go-say.png"');
     const { files } = buildStaticPages(tpl, 'https://e.test/');
     expect(files['en/t/go-say/index.html']).toContain('<link rel="alternate" hreflang="ja" href="https://e.test/t/go-say/" />');

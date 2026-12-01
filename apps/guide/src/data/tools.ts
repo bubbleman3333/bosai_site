@@ -1,0 +1,176 @@
+/**
+ * 記事から誘導するツール（apps/<id>/）と、その用途別ページ。リンク `tool:<id>/<path>` の解決とカードの表示に使う。
+ * - path は各アプリの site.ts（ALL_PAGES / LANDINGS）などと同じ値。tests/links.test.ts が各アプリのソースと照合する。
+ * - id "tools" はツールの入口（apps/dougubako、公開パス /tools/）。
+ */
+export type ToolPage = { path: string; name: string };
+export type GuideTool = { id: string; name: string; label: string; pages: ToolPage[] };
+
+export const TOOLS: GuideTool[] = [
+  {
+    id: 'mojikazoe',
+    name: 'Mojikazoe',
+    label: '文字数カウント＆文章チェック',
+    pages: [
+      { path: 'x-moji-count/', name: 'X（旧Twitter）の文字数カウント' },
+      { path: 'genkou-youshi/', name: '原稿用紙の枚数換算' },
+      { path: 'es-moji-count/', name: 'ES・志望動機の文字数カウント' },
+      { path: 'report-moji-count/', name: 'レポート・小論文の文字数カウント' },
+      { path: 'instagram-moji-count/', name: 'Instagram の文字数カウント' },
+      { path: 'youtube-moji-count/', name: 'YouTube タイトル・説明欄の文字数' },
+      { path: 'meta-description/', name: 'SEO タイトル・メタディスクリプションの文字数' },
+      { path: 'bunsho-check/', name: '文章チェック（ら抜き・重複表現）' },
+      { path: 'byte-count/', name: 'バイト数カウント' },
+    ],
+  },
+  {
+    id: 'hizuke',
+    name: 'Hizuke',
+    label: '日付・年齢・和暦の計算',
+    pages: [
+      { path: 'nissu/', name: '日数計算' },
+      { path: 'nanichigo/', name: '何日後・何日前' },
+      { path: 'eigyoubi/', name: '営業日計算' },
+      { path: 'kigen/', name: '期限・締め切りの計算' },
+      { path: 'nenrei/', name: '年齢計算' },
+      { path: 'gakunen/', name: '学年早見表・早生まれ' },
+      { path: 'wareki/', name: '和暦⇔西暦変換' },
+      { path: 'jikan/', name: '時間計算' },
+      { path: 'shukujitsu/', name: '祝日カレンダー' },
+      { path: 'nenrei-hayamihyou/', name: '年齢早見表' },
+      { path: 'wareki-hayamihyou/', name: '和暦早見表' },
+    ],
+  },
+  {
+    id: 'sanyo',
+    name: 'Sanyo',
+    label: 'お金の計算まとめ',
+    pages: [
+      { path: 'shohizei/', name: '消費税の計算' },
+      { path: 'zeikomi-zeinuki/', name: '税込・税抜の計算' },
+      { path: 'invoice/', name: 'インボイス・税率混在の計算' },
+      { path: 'waribiki/', name: '割引・値引きの計算' },
+      { path: 'waribiki-gyakusan/', name: '元値（定価）の逆算' },
+      { path: 'tedori/', name: '給与の手取り計算' },
+      { path: 'loan/', name: 'ローン返済シミュレーション' },
+      { path: 'kuriage-hensai/', name: '繰上げ返済の計算' },
+      { path: 'kariire-kanougaku/', name: '借入可能額の計算' },
+      { path: 'tsumitate/', name: '積立・複利の計算' },
+      { path: 'mokuhyo-tsumitate/', name: '目標額からの積立額の逆算' },
+      { path: 'jikyu-gesshu/', name: '時給・月給・年収の換算' },
+      { path: 'hiwari/', name: '日割り計算' },
+      { path: 'percent/', name: '％（パーセント）の計算' },
+      { path: 'tanka-hikaku/', name: '単価比較' },
+      { path: 'warikan/', name: '割り勘の計算' },
+    ],
+  },
+  {
+    id: 'chijimi',
+    name: 'Chijimi',
+    label: '画像の圧縮・変換',
+    pages: [
+      { path: 'asshuku/', name: '画像圧縮' },
+      { path: 'resize/', name: '画像リサイズ' },
+      { path: 'jpg-png/', name: 'JPG・PNG 変換' },
+      { path: 'webp/', name: 'WebP 変換' },
+      { path: 'heic-jpg/', name: 'HEIC を JPG に変換' },
+      { path: '200kb/', name: '画像を 200KB 以下にする' },
+      { path: 'mercari/', name: 'メルカリの画像サイズ' },
+      { path: 'shomei-shashin/', name: '証明写真のサイズ変更' },
+      { path: 'exif-sakujo/', name: 'EXIF・位置情報の削除' },
+      { path: 'sns-size/', name: 'SNS の画像サイズ' },
+      { path: 'blog-gazou/', name: 'ブログ画像の軽量化' },
+    ],
+  },
+  {
+    id: 'qrin',
+    name: 'Qrin',
+    label: 'QR コードの作成・読み取り',
+    pages: [
+      { path: 'url/', name: 'URL の QR コード作成' },
+      { path: 'wifi/', name: 'Wi-Fi の QR コード作成' },
+      { path: 'meishi/', name: '名刺の QR コード（連絡先）' },
+      { path: 'line/', name: 'LINE の QR コード作成' },
+      { path: 'sns/', name: 'SNS の QR コード作成' },
+      { path: 'yomitori/', name: 'QR コードの読み取り' },
+      { path: 'logo-iri/', name: 'ロゴ入り QR コード作成' },
+      { path: 'ikkatsu/', name: 'QR コードの一括作成' },
+      { path: 'insatsu/', name: '印刷用 QR コード作成' },
+      { path: 'event/', name: 'イベント・予定の QR コード' },
+      { path: 'chizu/', name: '地図・場所の QR コード' },
+    ],
+  },
+  {
+    id: 'tojiru',
+    name: 'Tojiru',
+    label: 'PDF の結合・分割',
+    pages: [
+      { path: 'ketsugou/', name: 'PDF 結合' },
+      { path: 'bunkatsu/', name: 'PDF 分割' },
+      { path: 'page-sakujo/', name: 'PDF ページ削除' },
+      { path: 'kaiten/', name: 'PDF 回転' },
+      { path: 'narabekae/', name: 'PDF 並べ替え' },
+      { path: 'chuushutsu/', name: 'PDF ページ抽出' },
+      { path: 'gazou-pdf/', name: '画像を PDF に変換' },
+      { path: 'pdf-gazou/', name: 'PDF を画像に変換' },
+      { path: 'page-bangou/', name: 'PDF ページ番号' },
+      { path: 'sukashi/', name: 'PDF 透かし' },
+      { path: 'keiryouka/', name: 'PDF 軽量化' },
+    ],
+  },
+  {
+    id: 'freelance-docs',
+    name: 'フリーランス取引書類キット',
+    label: '請求書・見積書の作成',
+    pages: [
+      { path: 'mitsumorisho/', name: '見積書の作成' },
+      { path: 'seikyusho/', name: '請求書の作成' },
+      { path: 'invoice-seikyusho/', name: '適格請求書（インボイス）の作成' },
+      { path: 'ryoshusho/', name: '領収書の作成' },
+      { path: 'nohinsho/', name: '納品書の作成' },
+      { path: 'hacchusho/', name: '発注書の作成' },
+      { path: 'gyomu-itaku-keiyakusho/', name: '業務委託契約書のひな形' },
+      { path: 'torihiki-joken-meijisho/', name: '取引条件明示書（フリーランス法）' },
+      { path: 'gensen-keisan/', name: '源泉徴収税額の計算' },
+    ],
+  },
+  {
+    id: 'inbound-signs',
+    name: '多言語掲示物メーカー',
+    label: '多言語の貼り紙・アレルギー表示',
+    pages: [
+    ],
+  },
+  {
+    id: 'tatekae',
+    name: 'Tatekae',
+    label: '割り勘・立替の精算',
+    pages: [
+    ],
+  },
+  {
+    id: 'shindan',
+    name: '推し活いきもの診断',
+    label: '推し活タイプ診断',
+    pages: [
+      { path: 'types/', name: '全 12 タイプの図鑑' },
+      { path: 'en/', name: 'Fandom Critter Quiz（英語版）' },
+    ],
+  },
+  {
+    id: 'tools',
+    name: 'Dougubako',
+    label: '無料ツールの入口',
+    pages: [
+      { path: 'bunsho/', name: '文章のツール' },
+      { path: 'keisan/', name: '計算のツール' },
+      { path: 'gazou-pdf/', name: '画像と PDF のツール' },
+      { path: 'okane/', name: 'お金のツール' },
+      { path: 'shigoto/', name: '仕事の書類のツール' },
+      { path: 'kurashi/', name: '暮らしのツール' },
+      { path: 'desktop/', name: 'デスクトップアプリ（Hikidashi・Shotdana・Komado）' },
+    ],
+  },
+];
+
+export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

@@ -11,7 +11,7 @@ test.describe('検索', () => {
     const results = page.getByRole('list', { name: '検索結果' });
     await expect(results.getByRole('link', { name: /請求書の作成/ })).toHaveAttribute('href', '/bosai_site/freelance-docs/seikyusho/');
     await expect(results.getByRole('link', { name: /印刷用 QR コード作成/ })).toHaveAttribute('href', '/bosai_site/qrin/insatsu/');
-    await expect(results.getByRole('link', { name: /Tojiru.*近日公開/ })).toBeVisible();
+    await expect(results.getByRole('link', { name: /^ツール Tojiru/ })).toHaveAttribute('href', '/bosai_site/tojiru/');
     await expect(page).toHaveURL(/\?q=pdf$/);
   });
 

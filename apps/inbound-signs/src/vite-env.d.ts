@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  /** 各アプリの置き場所（「ほかの無料ツール」のリンク先。既定 /bosai_site/） */
+  readonly VITE_APPS_ROOT?: string;
   /** 本番 URL（https://…/）。canonical・OGP・sitemap・QR のベース URL に使う */
   readonly VITE_SITE_URL?: string;
   /** 'true' のときだけ検索エンジンに載せる */

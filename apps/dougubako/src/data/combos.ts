@@ -12,6 +12,7 @@ export const COMBOS: Combo[] = [
       { tool: 'freelance-docs', path: 'seikyusho/', note: 'インボイス対応の請求書を作って PDF に' },
       { tool: 'freelance-docs', path: 'gensen-keisan/', note: '源泉徴収の額と手取りを確認' },
       { tool: 'hizuke', path: 'kigen/', note: '「翌月末払い」の支払期日を確認' },
+      { tool: 'tojiru', path: 'ketsugou/', note: '請求書と納品書を 1 つの PDF にまとめて送る' },
     ],
   },
   {
@@ -23,6 +24,7 @@ export const COMBOS: Combo[] = [
       { tool: 'mojikazoe', path: 'bunsho-check/', note: 'ら抜き言葉や文体の混在を直す' },
       { tool: 'chijimi', path: 'shomei-shashin/', note: '証明写真を指定のサイズに' },
       { tool: 'chijimi', path: '200kb/', note: '「○KB 以下」の容量指定に合わせる' },
+      { tool: 'tojiru', path: 'gazou-pdf/', note: '書類の写真を 1 つの PDF にして提出' },
     ],
   },
   {

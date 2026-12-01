@@ -99,6 +99,6 @@ describe('別の定義（miniQuiz）でも動く', () => {
     expect(Object.keys(files)).toContain('q/mini/t/red-blue/index.html');
     expect(Object.keys(files)).toContain('q/mini/index.html');
     expect(files['q/mini/t/red-blue/index.html']).toContain('<meta property="og:image" content="https://example.com/og/q/mini/red-blue.png" />');
-    expect(files['q/mini/t/red-blue/index.html']).toContain('<title>あかあおねこ｜ミニ診断</title>');
+    expect(files['q/mini/t/red-blue/index.html']).toContain('<title>あかあおねこの特徴とあるある｜ミニ診断</title>');
   });
 });
