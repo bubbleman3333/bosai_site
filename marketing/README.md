@@ -158,6 +158,7 @@ winget・Microsoft Store・Homebrew を本格的に使うには、`.github/` と
 marketing/
 ├── README.md                     … この計画書
 ├── seo-audit.md                  … SEO 監査（別セッション作成）
+├── retention.md                  … リピーター化の計画（別セッション作成）
 ├── sns/
 │   ├── x-posts.md                … X の投稿 80 本（ツール・入口・記事サイト × 5）
 │   ├── check-x.mjs               … X の文字数（重み付き）を確かめるスクリプト
@@ -174,11 +175,12 @@ marketing/
 ├── listings/
 │   ├── hatena.md / product-hunt.md / alternativeto.md
 │   ├── madonomori-vector.md / microsoft-store.md
-│   ├── winget/  (README.md と 3 アプリ × 3 ファイルの YAML)
+│   ├── winget/  (README.md と 3 アプリ × 4 ファイルの YAML。Hikidashi 0.2.1・Shotdana 0.2.1・Komado 0.1.1)
 │   └── homebrew/ (README.md と 3 アプリの cask)
 ├── press/
 │   ├── press-release.md          … プレスリリース
-│   ├── flyer.html / flyer.pdf    … 入口を紹介する 1 枚もの（A4）
+│   ├── flyer.html / flyer.pdf    … 入口を紹介する 1 枚もの（A4。flyer-preview.png は確認用）
+│   ├── qr-tools.svg              … 入口（/tools/）の QR コード
 │   └── make-flyer.mjs
 └── images/                       … 紹介画像 37 枚と生成スクリプト
 ```
