@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "lang": "ja",
+    "name": "日本語",
+    "reviewed": true
+  },
+  "signs": {
+    "no-shoes": {
+      "title": "土足厳禁（靴をお脱ぎください）",
+      "body": "この先は靴を脱いでお上がりください"
+    },
+    "use-slippers": {
+      "title": "スリッパにお履き替えください"
+    },
+    "no-smoking": {
+      "title": "店内禁煙"
+    },
+    "smoking-area": {
+      "title": "喫煙所はこちら"
+    },
+    "no-photo": {
+      "title": "写真撮影禁止"
+    },
+    "no-video": {
+      "title": "動画撮影・ライブ配信はご遠慮ください"
+    },
+    "no-outside-food": {
+      "title": "飲食物の持ち込みはご遠慮ください"
+    },
+    "no-pets": {
+      "title": "ペットの同伴はご遠慮ください"
+    },
+    "cash-only": {
+      "title": "お支払いは現金のみです"
+    },
+    "cards-ok": {
+      "title": "クレジットカードが使えます"
+    },
+    "emoney-ok": {
+      "title": "電子マネー・QRコード決済が使えます"
+    },
+    "pay-at-register": {
+      "title": "お会計はレジでお願いします"
+    },
+    "pay-at-table": {
+      "title": "お会計はテーブルでお願いします"
+    },
+    "no-tipping": {
+      "title": "チップは不要です"
+    },
+    "tax-free-no": {
+      "title": "免税販売は行っていません"
+    },
+    "table-charge": {
+      "title": "お通し代（席料）としてお一人様{amount}円を頂きます",
+      "body": "お通しは着席後に自動でお出しする小皿料理です"
+    },
+    "last-order": {
+      "title": "ラストオーダーは{time}です"
+    },
+    "open-hours": {
+      "title": "営業時間 {open}〜{close}"
+    },
+    "closed-today": {
+      "title": "本日は休業です"
+    },
+    "preparing": {
+      "title": "ただいま準備中です"
+    },
+    "full": {
+      "title": "ただいま満席です"
+    },
+    "reservation-only": {
+      "title": "完全予約制です"
+    },
+    "one-order-each": {
+      "title": "お一人様一品以上のご注文をお願いします"
+    },
+    "ticket-first": {
+      "title": "先に食券をお買い求めください"
+    },
+    "queue-here": {
+      "title": "こちらに並んでお待ちください"
+    },
+    "write-name": {
+      "title": "お名前を書いてお待ちください"
+    },
+    "time-limit": {
+      "title": "お席は{minutes}分制です"
+    },
+    "self-water": {
+      "title": "お水はセルフサービスです"
+    },
+    "toilet": {
+      "title": "お手洗い"
+    },
+    "flush-paper": {
+      "title": "トイレットペーパーは便器に流してください",
+      "body": "ゴミ箱には捨てないでください"
+    },
+    "flush-paper-only": {
+      "title": "トイレットペーパー以外は流さないでください"
+    },
+    "staff-only": {
+      "title": "関係者以外立入禁止"
+    },
+    "wifi": {
+      "title": "無料Wi-Fi　ネットワーク名: {ssid}　パスワード: {password}"
+    },
+    "mind-step": {
+      "title": "段差にご注意ください"
+    },
+    "mind-head": {
+      "title": "頭上にご注意ください"
+    },
+    "check-in-out": {
+      "title": "チェックイン {in}／チェックアウト {out}"
+    },
+    "quiet-hours": {
+      "title": "{time}以降はお静かにお願いします"
+    },
+    "wash-before-bath": {
+      "title": "湯船に入る前に体を洗ってください"
+    },
+    "no-towel-in-bath": {
+      "title": "タオルを湯船に入れないでください"
+    },
+    "no-tattoo": {
+      "title": "入れ墨・タトゥーのある方の入浴はご遠慮いただいています"
+    },
+    "sort-trash": {
+      "title": "ゴミは分別して捨ててください"
+    },
+    "no-open-before-pay": {
+      "title": "お会計前に商品を開封しないでください"
+    },
+    "ask-fitting": {
+      "title": "ご試着の際はスタッフにお声がけください"
+    },
+    "no-returns": {
+      "title": "返品・交換はお受けできません"
+    },
+    "do-not-touch": {
+      "title": "商品に手を触れないでください"
+    },
+    "no-bargaining": {
+      "title": "値引き交渉はお受けできません"
+    }
+  },
+  "allergens": {
+    "shrimp": "えび",
+    "cashew": "カシューナッツ",
+    "crab": "かに",
+    "walnut": "くるみ",
+    "wheat": "小麦",
+    "buckwheat": "そば",
+    "egg": "卵",
+    "milk": "乳",
+    "peanut": "落花生（ピーナッツ）",
+    "almond": "アーモンド",
+    "abalone": "あわび",
+    "squid": "いか",
+    "salmon-roe": "いくら",
+    "orange": "オレンジ",
+    "kiwi": "キウイフルーツ",
+    "beef": "牛肉",
+    "sesame": "ごま",
+    "salmon": "さけ",
+    "mackerel": "さば",
+    "soybean": "大豆",
+    "chicken": "鶏肉",
+    "banana": "バナナ",
+    "pistachio": "ピスタチオ",
+    "pork": "豚肉",
+    "macadamia": "マカダミアナッツ",
+    "peach": "もも",
+    "yam": "やまいも",
+    "apple": "りんご",
+    "gelatin": "ゼラチン"
+  },
+  "pictograms": {
+    "pork": "豚肉を使用",
+    "beef": "牛肉を使用",
+    "alcohol": "アルコールを使用",
+    "seafood-stock": "魚介のだしを使用",
+    "raw": "生ものを含む",
+    "spicy": "辛い",
+    "vegetarian": "肉・魚を使っていません",
+    "vegan": "動物性食材を使っていません",
+    "no-pork": "豚肉・豚由来の食材を使っていません",
+    "no-alcohol": "アルコール（酒・みりんを含む）を使っていません",
+    "no-gokun": "五葷（ねぎ・にんにく・にら・らっきょう・あさつき）を使っていません"
+  },
+  "viewer": {
+    "menuTitle": "メニュー",
+    "language": "言語",
+    "allergensLabel": "アレルゲン",
+    "pictogramsLabel": "食材・調理の表示",
+    "noAllergens": "店舗が選択した表示対象アレルゲンはありません",
+    "disclaimerTitle": "アレルゲン情報についてのご注意",
+    "disclaimer": "アレルゲン情報は店舗が入力したもので、最終確認は店舗の責任で行っています。食物アレルギーのある方は、注文の前に必ずスタッフにお伝えください。同じ調理場で他の食材を扱うため、微量の混入の可能性があります。",
+    "askStaff": "食物アレルギーのある方は、ご注文の前にスタッフにお伝えください。",
+    "machineNote": "翻訳はあらかじめ用意した定型文で、ネイティブスピーカーによる確認は済んでいません。",
+    "invalidData": "このメニューのリンクは壊れているか、途中で切れています。スタッフにお尋ねください。",
+    "price": "価格",
+    "yen": "{price}円",
+    "taxIncluded": "税込",
+    "partNote": "{count} 枚中 {index} 枚目のメニューです。続きは別の QR コードを読み取ってください。",
+    "jumpTo": "カテゴリへ移動",
+    "myAllergens": "気になるアレルゲンを選ぶ",
+    "contains": "含む: {names}",
+    "filterSummary": "選んだアレルゲンが表示されている料理: {total} 品中 {count} 品",
+    "filterNote": "印のない料理にも微量に含まれる場合があります。注文の前にスタッフに確認してください。",
+    "dietNote": "「使っていません」の表示は、調理器具や揚げ油の共用までは表していません。",
+    "clearSelection": "選択を解除",
+    "fxNote": "参考額です。{date} 時点の店舗設定レートによります。お支払いは日本円です。",
+    "currency": "通貨"
+  }
+}

@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light;
+  --color-bg: #F3FBFA;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #E6F6F4;
+  --color-primary: #0FA3A3;
+  --color-primary-strong: #0B7C7C;
+  --color-primary-soft: #CDEFED;
+  --color-accent: #FF8A3D;
+  --color-accent-strong: #C2560A;
+  --color-accent-soft: #FFEBDC;
+  --color-text: #12383A;
+  --color-text-muted: #5B7A7C;
+  --color-border: #CFE5E3;
+  --color-positive: #0B7C7C;
+  --color-negative: #D6455D;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 2px 8px rgba(15,163,163,.12);
+  --font-sans: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+}

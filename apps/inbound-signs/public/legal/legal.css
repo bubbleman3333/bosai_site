@@ -1,0 +1,20 @@
+/* 法務ページ（雛形）。配色は作成画面と同じトークン */
+:root {
+  --color-bg: #f7f3e8; --color-surface: #fffdf7; --color-ink: #2b2b2b; --color-ink-soft: #5e5a52; --color-line: #d9d0bc;
+  --color-primary: #c8371f; --color-primary-soft: #f6ddd5; --color-accent: #1f3a5f; --color-danger: #b7282e;
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  color: var(--color-ink); line-height: 1.8;
+}
+body { margin: 0; background: var(--color-bg); }
+main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+header.site { border-bottom: 3px solid var(--color-primary); background: var(--color-surface); padding: 0.75rem 1rem; }
+header.site a { color: var(--color-ink); font-weight: 700; text-decoration: none; }
+h1 { font-size: 1.5rem; border-left: 5px solid var(--color-primary); padding-left: 0.6rem; }
+h2 { font-size: 1.1rem; margin-top: 2rem; }
+a { color: var(--color-accent); }
+.draft { background: var(--color-primary-soft); border: 1px solid var(--color-danger); border-left-width: 5px; border-radius: 8px; padding: 0.75rem 1rem; font-weight: 600; }
+.fill { background: var(--color-surface); border-bottom: 2px dashed var(--color-danger); padding: 0 0.2em; }
+table { border-collapse: collapse; width: 100%; background: var(--color-surface); }
+th, td { border: 1px solid var(--color-line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+th { width: 32%; background: var(--color-bg); }
+footer { margin-top: 3rem; font-size: 0.85rem; color: var(--color-ink-soft); }

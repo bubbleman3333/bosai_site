@@ -1,0 +1,43 @@
+{
+  "name": "oshikatsu-ikimono-shindan",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "gen:og": "node scripts/gen-og.mjs",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots=all",
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "verify": "npm run typecheck && npm run test && npm run build && npm run check:dist && npm run e2e",
+    "gen:font": "node scripts/gen-font.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/preact": "^3.2.6",
+    "@twemoji/svg": "^15.0.0",
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "lighthouse": "^13.6.0",
+    "puppeteer-core": "^25.19.0",
+    "subset-font": "^2.9.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}

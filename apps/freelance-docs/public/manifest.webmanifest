@@ -1,0 +1,16 @@
+{
+  "name": "フリーランス取引書類キット",
+  "short_name": "取引書類キット",
+  "description": "取引条件明示書と適格請求書の作成・漏れチェック、登録番号・経過措置・特例の計算",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F8FB",
+  "theme_color": "#0F1F3D",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
