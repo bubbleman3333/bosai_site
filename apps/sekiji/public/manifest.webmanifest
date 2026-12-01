@@ -1,0 +1,17 @@
+{
+  "name": "Sekiji（せきじ）席次表・座席表の作成と印刷",
+  "short_name": "Sekiji",
+  "description": "招待客リストから席を自動で決めて、席次表・座席表・席札・エスコートカード・受付名簿を印刷",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#2f5d50",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
