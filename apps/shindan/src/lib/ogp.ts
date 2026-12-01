@@ -36,6 +36,8 @@ export interface PageMeta {
   jsonLd?: object;
   /** false で canonical・og:url を出さない（404 用） */
   canonical?: boolean;
+  /** #app の中に書き出す静的な本文（JS が動くと描き直される） */
+  body?: string;
 }
 
 function metaTags(m: PageMeta): string {
@@ -72,8 +74,14 @@ export function renderHtml(template: string, m: PageMeta): string {
   let html = template.replace(/<title>[\s\S]*?<\/title>\s*/i, '');
   if (!html.includes(MARKER)) throw new Error('SHINDAN_META marker not found in template');
   if (m.lang) html = html.replace(/<html lang="[^"]*"/, `<html lang="${escapeHtml(m.lang)}"`);
-  return html.replace(MARKER, metaTags(m));
+  if (m.body) html = html.replace('<div id="app"></div>', () => `<div id="app">${m.body}</div>`);
+  return html.replace(MARKER, () => metaTags(m));
 }
+
+const elementNames = (type: TypeDef, def: QuizDefinition) => {
+  const el = Object.fromEntries(def.elements.map((x) => [x.key, x.name]));
+  return { main: el[type.main], sub: el[type.sub] };
+};
 
 const ogLocale = (def: QuizDefinition) => (def.locale === 'en' ? 'en_US' : 'ja_JP');
 
@@ -82,7 +90,7 @@ export function typeMeta(type: TypeDef, root: string, def: QuizDefinition = OSHI
   const site = def.title;
   return {
     title: t(def.ui.metaTitleType, { name: type.name, site }),
-    description: t(def.ui.metaDescType, { catch: type.catch }),
+    description: t(def.ui.metaDescType, { catch: type.catch, site, meta: def.meta, ...elementNames(type, def) }),
     url: `${root}${quizPrefix(def)}t/${type.id}/`,
     image: `${root}${ogDir(def)}${type.id}.png`,
     type: 'article',

@@ -5,7 +5,7 @@ test('8. 図鑑の絞りこみ', async ({ page }) => {
   const res = await page.goto('/types/');
   expect(res?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('いきもの図鑑');
-  await expect(page).toHaveTitle('いきもの図鑑｜推し活いきもの診断');
+  await expect(page).toHaveTitle('いきもの図鑑（全タイプの特徴と相性）｜推し活いきもの診断');
   const items = page.locator('.zukan-list li');
   await expect(items).toHaveCount(12);
   const group = page.getByRole('group', { name: 'メイン成分で絞りこむ' });
