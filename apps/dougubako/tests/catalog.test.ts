@@ -26,6 +26,7 @@ const LANDING_SOURCES: Record<string, string> = {
   kujibiki: 'kujibiki/src/site.ts',
   hakaru: 'hakaru/src/site.ts',
   iro: 'iro/src/site.ts',
+  tatan: 'tatan/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
 
@@ -154,6 +155,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     kujibiki: 'kujibiki/src/otherTools.ts',
     hakaru: 'hakaru/src/otherTools.ts',
     iro: 'iro/src/otherTools.ts',
+    tatan: 'tatan/src/otherTools.ts',
   };
 
   it('公開中の Web ツールすべてにある（tojiru は別の作業で足す）', () => {
