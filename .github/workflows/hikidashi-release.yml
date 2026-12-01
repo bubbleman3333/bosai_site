@@ -1,0 +1,72 @@
+# デスクトップアプリ Hikidashi を Mac・Windows・Linux 向けにビルドし、GitHub Releases に置く。
+# 起動方法: タグ hikidashi-v0.1.0 などを push する、または Actions 画面から手動実行。
+name: hikidashi-release
+
+on:
+  push:
+    tags: ["hikidashi-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: apps/hikidashi
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+          - os: windows-latest
+            script: dist:win
+          - os: ubuntu-latest
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/hikidashi/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: インストーラーを作る（署名なし）
+        run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hikidashi-${{ matrix.os }}
+          path: |
+            apps/hikidashi/release/*.dmg
+            apps/hikidashi/release/*.exe
+            apps/hikidashi/release/*.AppImage
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/hikidashi-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Hikidashi ${{ github.ref_name }}
+          files: dist/*
+          body: |
+            クリップボード履歴と、変数入りの定型文をショートカット一発で呼び出すデスクトップアプリです。
+
+            - Windows: `Hikidashi-Setup-*.exe`（「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」）
+            - Mac: `Hikidashi-*-mac.dmg`（初回は Finder でアプリを右クリック →「開く」）
+            - Linux: `*.AppImage`
+
+            現在は署名なしの試作版です。
