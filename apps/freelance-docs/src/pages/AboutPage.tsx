@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/PageTitle'
 import { ALL_SOURCES, FOOD_RATE_CUT_NOTE } from '../config/rules'
 import { PreRegister } from '../components/PreRegister'
 import { SourceNote } from '../components/SourceNote'
@@ -5,7 +6,7 @@ import { SourceNote } from '../components/SourceNote'
 export function AboutPage() {
   return (
     <div className="page page--narrow">
-      <h1>このツールについて</h1>
+      <PageTitle>このツールについて</PageTitle>
       <section className="card">
         <h2>できること</h2>
         <ul className="plain">

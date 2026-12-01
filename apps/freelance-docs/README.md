@@ -1,27 +1,29 @@
-# フリーランス取引書類キット（試作版）
+# フリーランス取引書類キット
 
-フリーランスとの取引で必要になる書類づくりと、インボイス制度まわりの計算を、ブラウザだけで行う道具です。**入力内容は端末の外に送りません。**
+見積書・発注書・納品書・請求書（適格請求書）・領収書・業務委託契約書・取引条件明示書を、ブラウザだけで作って管理する道具です。**入力内容は端末の外に送りません。**
 
-> このアプリは防災サイトのリポジトリを一時的に借りて置いています。`apps/freelance-docs/` の外には依存せず、リポジトリの他のファイルにも触れていません。**まだデプロイしていません**（公開の手順は [DEPLOY.md](./DEPLOY.md)）。
->
+公開先: https://bubbleman3333.github.io/bosai_site/freelance-docs/（GitHub Pages。公開はリポジトリの `.github/workflows/hourly.yml` が行う）
+
 > **このツールは税務・法律上の助言ではありません。**
 
-## できること
+![PCのホーム](./docs/desktop-home.png)
 
-| 画面 | 内容 |
+## できること（0.3.0）
+
+| 分類 | 内容 |
 |---|---|
-| 取引条件明示書 `#/terms` | フリーランス法3条の明示事項の漏れ、支払期日（受領日を算入して60日・再委託特例30日）をチェックし、印刷・PDF化。**この内容で請求書を作る**ボタン |
-| 適格請求書 `#/invoice` | 6つの記載事項をチェック。税率ごとの合計・消費税額（税率ごとに1回の端数処理）。テンプレート2種（標準・シンプル）、ロゴ・印影、源泉徴収（10.21%/20.42%）、明細のCSV保存 |
-| 登録番号 `#/regnum` | 「T＋13桁」の形式と法人番号のチェックデジット |
-| 経過措置 `#/transitional` | 1件の計算（80%→70%→50%→30%）と、**年間でまとめて計算**（同じ相手から年1億円の上限、CSV保存） |
-| 2割・3割特例 `#/relief` | 特例が使えそうかの目安と納付税額（理由・出典・確認日つき） |
-| 台帳 `#/book` | 自分の情報（ロゴ・印影を含む）・取引先・品目を保存してフォームから呼び出し。**バックアップの書き出し・読み込み**、全データの削除 |
-| 履歴 `#/history` | 発行・送付の記録（端末内、最大100件）。下書きへの複製、CSV保存 |
-| 説明・法務 | このツールについて、利用規約・プライバシーポリシー・特定商取引法に基づく表記（**いずれも雛形**） |
+| 書類 7 種 | 見積書・発注書・納品書・請求書（適格請求書）・領収書（登録番号で適格簡易請求書）・業務委託契約書のひな形（条項を選んで第N条を組み立て）・取引条件明示書（フリーランス法） |
+| 変換 | 「この内容で作る」で 見積→請求／発注／納品、発注→納品／請求、納品→請求、請求→領収・納品。宛先・明細を引き継ぎ、番号・日付・支払期日は新しく。見積は自動で「受注」に。関連する書類を画面上部からたどれる |
+| 入力を楽に | 取引先・品目のマスターと入力候補（datalist）。取引先の敬称・住所・支払条件を自動で入れる。前回の書類を複製して開始。源泉徴収（10.21%・100万円超の部分は20.42%、税抜／税込の選択、内訳表示）。消費税は税率ごとに1回の端数処理（切り捨て・四捨五入・切り上げ）、10%・8%・対象外（立替金）の混在、値引き（マイナス）。支払期日の自動計算（月末締め翌月末払いなど15種、銀行休業日＝土日・祝日・年末年始の前後ずらし）。通し番号の自動採番（`INV-{YYYY}{MM}-{NNN}` の形式、期間ごとに連番） |
+| 見た目 | テンプレート4種（標準・シンプル・モダン・クラシック）、色6種、ロゴ・印影、A4 の印刷プレビュー（余白3種・ページ数・改ページ位置の表示）、収入印紙の貼付欄（紙の領収書で5万円以上） |
+| 管理 | 書類一覧（検索・種類・状態・並べ替え・まとめて削除）、状態（下書き／未入金／入金済み／提出済み／受注／失注／取消）、期日が近い・過ぎた請求書をホームに表示、月別の売上グラフ（表でも見られる）、仕訳CSV（売掛金／売上高、入金と源泉徴収）・一覧CSV、JSON バックアップ（v1・v2 を読める） |
+| 快適さ | ダークモード（端末に合わせる／手動）、初回ガイドとサンプルデータ（まとめて削除可）、キーボード操作（Ctrl+Z／Ctrl+Shift+Z／Ctrl+S／Ctrl+Enter／Alt+N／`/`／`?`）、元に戻す・やり直す、自動保存（0.4秒後、画面を離れるときにも） |
+| 計算 | 源泉徴収（額面から・手取りから逆算）、登録番号、経過措置、2割・3割特例 |
+| SEO | 用途別ランディング9ページを静的生成（`/mitsumorisho/` `/seikyusho/` `/invoice-seikyusho/` `/ryoshusho/` `/nohinsho/` `/hacchusho/` `/gyomu-itaku-keiyakusho/` `/torihiki-joken-meijisho/` `/gensen-keisan/`）。各ページに説明・使い方・FAQ（FAQPage 構造化データ）・パンくず（BreadcrumbList）・canonical・OGP。sitemap.xml に全ページ |
 
-- 入力は自動でブラウザの localStorage に保存されます。保存する項目はプライバシーポリシーの画面に一覧があります。
-- 全画面のフッターに免責と、各規定の出典・最終確認日を常に表示します。
-- 「有料プラン 年額3,000円（税込・予定）を事前登録する」ボタンがあります。**決済はしません。**
+- データはブラウザの localStorage にだけ保存します（キーの一覧はプライバシーポリシーの画面）。
+- **旧版（0.2）のデータの移行**: 初回起動時に、旧版の「発行の記録」（履歴）と請求書の下書きを書類一覧へ移します（`src/lib/migrate.ts`）。元のキーは消さずに残し、版の番号 `freelance-docs:v1:schema` で二重の移行を防ぎます。旧 URL `#/invoice`・`#/history` は新しい画面に読み替えます。
+- 法務ページの連絡先は、ビルド時の環境変数 `VITE_CONTACT_EMAIL` から入れます（ソースに書かない）。
 
 ## 起動とコマンド
 
@@ -30,38 +32,40 @@ Node.js 22 以降。
 ```bash
 cd apps/freelance-docs
 npm install
-npm run dev            # 開発サーバー（http://localhost:5173/）
-npm run build          # 型チェック → ビルド → robots.txt・sitemap.xml の生成（dist/）
-npm run preview        # ビルド結果の確認
+npm run dev            # 開発サーバー
+npm run build          # 型チェック → ビルド → 用途別ページ・robots.txt・sitemap.xml の書き出し（dist/）
+npm run preview        # dist を静的サーバーで配信（PREVIEW_PREFIX=/bosai_site/freelance-docs/ でサブパス）
 npm test               # 単体テスト（Vitest）
 npm run test:coverage  # カバレッジ（src/lib の行・分岐・関数が90%未満なら失敗）
 npm run lint           # oxlint
-npm run e2e            # build → Playwright（desktop 1280×800 と mobile 390×844）
+npm run e2e            # 本番と同じ URL 設定でビルド → Playwright（/bosai_site/freelance-docs/ で配信）
 npm run e2e:update     # 印刷の基準画像を撮り直す
-npm run lighthouse     # VITE_NOINDEX=false でビルドし、Lighthouse（モバイル）で4指標を確認
-npm run screenshots    # build 後に、全画面のスクリーンショットを screenshots/ へ
-npm run gen:assets     # アイコンと OGP 画像を public/ に再生成
+npm run screenshots    # build 後に、主な画面のスクリーンショットを docs/ へ
+npm run lighthouse     # VITE_NOINDEX=false でビルドし、Lighthouse（モバイル）
 ```
 
-Playwright は `@playwright/test@1.63.0` に固定しています（この作業環境の Chromium と合わせるため）。ブラウザの版が合わない環境では `PW_CHROMIUM_PATH` に Chromium のパスを渡せます。公開用の環境変数は `.env.example` と DEPLOY.md を参照してください。
+ビルドの環境変数: `VITE_SITE_URL`（公開 URL。パス部分が base になる）、`VITE_NOINDEX`（`false` で検索に載せる。既定は noindex）、`VITE_CONTACT_EMAIL` ほか（`.env.example`）。
 
-## テストの結果（2026-11-30）
+## テストの結果（2026-12-01）
 
 | コマンド | 結果 |
 |---|---|
-| `npm test` | 単体テスト 18ファイル・195件すべて成功 |
-| `npm run test:coverage` | `src/lib` 行 99.6%・分岐 93%・関数 99%・文 99.5%（閾値 90%） |
+| `npm test` | 単体テスト 28ファイル・302件すべて成功 |
+| `npm run test:coverage` | `src/lib` 行 99.0%・分岐 92.5%・関数 98.0%・文 98.2%（閾値 90%） |
 | `npm run lint` | 警告・エラー 0 件 |
-| `npm run e2e` | 68件すべて成功（2回続けて実行）（smoke・明示書・請求書・連動・台帳・計算・履歴・事前登録・axe・印刷・スマホ幅） |
-| `npm run lighthouse` | Performance 99 / Accessibility 100 / Best Practices 100 / SEO 100（`VITE_NOINDEX=false` のトップページ） |
+| `npm run e2e` | 153件すべて成功（2回続けて実行。desktop 1280×800・mobile 390×844）|
 
 E2E で確かめていること:
 
-- 全ルートが開き、コンソールエラーがない。本番と同じ CSP をかけても違反が出ない
-- 全ルートで axe（WCAG 2.1 A・AA）の違反0件（空の状態・入力済み・エラー表示中）
-- 印刷: 明示書・請求書（標準・シンプル・明細10行＋ロゴ＋印影＋源泉徴収）の基準画像と一致し、PDF は請求書1ページ・明示書2ページ以内。印刷時にヘッダー・フォーム・フッターが出ない
-- 事前登録を押しても、全画面を回っても、外部への通信が0件
-- 幅390pxで全ルートにページ全体の横スクロールがない
+- 全ルートが開き、コンソールエラーと CSP 違反がない（本番相当の CSP をかけて）
+- 各書類の作成 → 自動保存 → 一覧 → 印刷プレビュー（印刷時は書面だけ）、テンプレート・色・余白の反映、改ページの表示
+- 見積→請求→領収の変換と、関連書類・見積の「受注」、一覧からの変換・複製、明示書からの請求書
+- 取引先・品目の候補、支払期日の自動計算、税率混在・源泉徴収（100万円超）・端数処理、元に戻す（ボタン・キー）、採番の設定、ダークモードの保存
+- 一覧の絞り込み・状態の変更・期日表示・集計グラフと表・仕訳CSV・まとめて削除、初回ガイドとサンプル、バックアップの書き出し→全消去→読み込み
+- 旧版データ（履歴・請求書の下書き）の移行と、元のデータが残ること
+- 用途別ページ: JS なしで title・canonical・OGP・構造化データ・FAQ・パンくずが読める、その書類の画面で開く、sitemap・robots、外部への通信 0 件
+- axe（WCAG 2.1 A・AA）をライト・ダークの両方で、全ルート・用途別ページ・サンプル入り・エラー表示中に違反 0 件
+- 印刷の基準画像（請求書4テンプレート・見積・発注・納品・領収・契約・明示書）と PDF のページ数、幅390pxで横スクロールなし
 
 ## 制度情報と確認日
 
@@ -96,27 +100,22 @@ E2E で確かめていること:
 2. 境界日のテスト（`transitional.test.ts` の T-X*、`transitionalYear.test.ts` の T-Y9、`relief.test.ts` の T-L*）を新しい表に合わせて直す。`rules.test.ts` が出典URL・確認日の形式・フッターへの掲載を検査する。
 3. `npm test && npm run e2e` を実行し、この README の表も更新する。
 
-## 公開の準備
-
-- 環境変数による差し替え（`src/config/site.ts`、`.env.example`）。**既定は noindex**、計測なし、運営者は「【要記入】」。
-- メタ情報（OGP・canonical・theme-color・manifest）を `vite.config.ts` のプラグインで差し込み、URL を含むものは `VITE_SITE_URL` があるときだけ出す。
-- `public/`: `manifest.webmanifest`、アイコン（192・512・apple-touch）、`ogp.png`（1200×630）、`_headers`（CSP・nosniff・キャッシュ）。
-- 計測の差し込み口（`src/lib/analytics.ts`）: 送るのはイベント名4種だけで、入力内容は引数に取れない設計。未設定なら外部スクリプトを読まない。
-- 法務ページの雛形3つ。Cloudflare Pages の手順書（`DEPLOY.md`）、`wrangler.toml`、GitHub Actions の雛形（`ci/freelance-docs.yml.example`。実際の `.github/` には置いていない）。
-
 ## ディレクトリ構成
 
 ```
 src/
   config/rules.ts        制度の数値・出典・確認日（制度値はここだけ）
   config/site.ts         公開用の設定（環境変数）
-  lib/                   React に依存しない純粋関数とテスト（store・csv・relief・transitionalYear など）
-  hooks/                 useDraftForm・useBook・useHashRoute・useToast
+  lib/                   React に依存しない純粋関数とテスト
+                         bizdoc（書類・変換）・docs（一覧の操作）・paymentTerms・dates（祝日）・numbering
+                         ledger（期日・売上・CSV）・migrate（旧版の移行）・contract・undo・sample・store など
+  hooks/                 useDocEditor（自動保存・元に戻す）・useStore・useHashRoute・useShortcuts など
   components/            Field・IssueList・SourceNote・BookTools・RecordIssue・TransitionalYear など
-  pages/                 各画面と印刷用の書面（TermsSheet・InvoiceSheet）
+  pages/                 各画面と印刷用の書面（DocSheet・ContractSheet・TermsSheet）
   content/legal/         法務ページの雛形
 e2e/                     Playwright（__screenshots__ に印刷の基準画像）
-scripts/                 スクリーンショット・アイコン生成・robots/sitemap 生成・Lighthouse
+scripts/                 pages.mjs（用途別ページの文言）・siteMeta.mjs（head・構造化データ・sitemap）・serve-dist・スクリーンショット・Lighthouse
+docs/                    スクリーンショット
 ci/                      GitHub Actions の雛形
 ```
 
@@ -124,7 +123,7 @@ ci/                      GitHub Actions の雛形
 
 - 公正取引委員会・e-Gov・財務省の本文を読み、未読の出典と未確認の項目を確認する。個人事業者の登録番号の検査方式を国税庁に確認する。
 - 飲食料品の税率引下げ（法案成立後）に合わせ、税率を期間つきで持たせる。
-- パスでのルーティングと事前レンダリング（SEO）、複数端末での同期（有料プラン候補）。
+- 複数端末での同期（有料プラン候補）。
 - 国税庁 公表システム Web-API での登録番号の実在確認（アプリIDの申請が必要）。
 - 事前登録の受け皿（外部フォーム）の用意、法務ページの専門家確認、デプロイ。
 - Safari・Firefox での表示と印刷の確認。

@@ -1,25 +1,51 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { headTags } from './scripts/siteMeta.mjs'
+import { ALL_PAGES, TOP, readSiteEnv, renderPage, robotsTxt, sitemapXml } from './scripts/siteMeta.mjs'
 
-/** 環境変数に応じて OGP・canonical・robots などのメタタグを差し込む */
-function siteMeta(env: Record<string, string>): Plugin {
+type Env = Record<string, string>
+
+/**
+ * ページごとの head（title・canonical・OGP・構造化データ）と静的な説明を差し込み、
+ * 用途別ランディングページ（/seikyusho/ など）・robots.txt・sitemap.xml を書き出す。
+ */
+function sitePages(env: Env): Plugin {
+  let isBuild = false
+  const { base } = readSiteEnv(env)
   return {
-    name: 'freelance-docs-site-meta',
-    transformIndexHtml() {
-      return [
-        ...headTags(env).map((t) => ({ tag: t.tag, attrs: t.attrs, injectTo: 'head' as const })),
-      ]
+    name: 'freelance-docs-site-pages',
+    configResolved(c) {
+      isBuild = c.command === 'build'
+    },
+    transformIndexHtml(html, ctx) {
+      const out = html.replace(/%BASE%/g, base)
+      if (isBuild) return out
+      const rel = ctx.path.replace(/^\//, '').replace(/index\.html$/, '')
+      return renderPage(out, ALL_PAGES.find((p) => p.path === rel) ?? TOP, env)
+    },
+    writeBundle(opts) {
+      const dir = opts.dir!
+      const template = readFileSync(join(dir, 'index.html'), 'utf8')
+      if (!template.includes('<!--HEAD-->')) return
+      for (const p of ALL_PAGES) {
+        mkdirSync(join(dir, p.path), { recursive: true })
+        writeFileSync(join(dir, p.path, 'index.html'), renderPage(template, p, env))
+      }
+      writeFileSync(join(dir, 'robots.txt'), robotsTxt(env))
+      const xml = sitemapXml(env, new Date().toISOString().slice(0, 10))
+      if (xml) writeFileSync(join(dir, 'sitemap.xml'), xml)
+      else rmSync(join(dir, 'sitemap.xml'), { force: true })
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
-  const env = { ...loadEnv(mode, process.cwd(), 'VITE_') }
+  const env: Env = { ...loadEnv(mode, process.cwd(), 'VITE_') }
   return {
-    base: './',
-    plugins: [react(), siteMeta(env)],
+    base: readSiteEnv(env).base,
+    plugins: [react(), sitePages(env)],
     test: {
       include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
       coverage: {

@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/PageTitle'
 import { useState } from 'react'
 import {
   INVOICE_START,
@@ -50,7 +51,7 @@ export function TransitionalPage() {
 
   return (
     <div className="page page--narrow">
-      <h1>経過措置の計算機</h1>
+      <PageTitle>経過措置の計算機</PageTitle>
       <p className="lead">
         免税事業者など、登録番号のない相手からの仕入れについて、仕入税額控除できる額の目安を計算します。
       </p>

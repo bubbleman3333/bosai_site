@@ -13,7 +13,7 @@ describe('termsToInvoice', () => {
       paymentDueDate: '2026-12-25',
       priceMode: 'excluded',
     })
-    expect(inv.items).toEqual([{ description: 'ロゴデザイン一式', quantity: '1', unitPrice: '100000', rate: 'standard' }])
+    expect(inv.items).toEqual([{ description: 'ロゴデザイン一式', quantity: '1', unit: '', unitPrice: '100000', rate: 'standard' }])
   })
   it('T-C2 受領日を優先', () => expect(termsToInvoice(validTerms({ receivedDate: '2026-11-22' })).transactionDate).toBe('2026-11-22'))
   it('T-C3 期間', () =>

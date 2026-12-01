@@ -19,14 +19,16 @@ import {
   type Party,
   type Profile,
 } from '../lib/store'
-import { TAX_RATES } from '../config/rules'
+import { ITEM_RATES, ITEM_RATE_LABEL } from '../lib/invoice'
+import { PAYMENT_TERMS, findTerm } from '../lib/paymentTerms'
+import { PageTitle } from '../components/PageTitle'
 
 type Msg = { kind: 'ok' | 'error' | 'info'; text: string } | null
 
 export function BookPage() {
   const { profile, parties, items, reload } = useBook()
   const [msg, setMsg] = useState<Msg>(null)
-  const [ver, setVer] = useState(0)
+  const [ver] = useState(0)
   const report = (ok: boolean, okText: string) => {
     setMsg(ok ? { kind: 'ok', text: okText } : { kind: 'error', text: SAVE_FAILED_MESSAGE })
     reload()
@@ -34,14 +36,16 @@ export function BookPage() {
 
   return (
     <div className="page page--narrow">
-      <h1>台帳</h1>
-      <p className="lead">自分の情報・取引先・品目を保存して、明示書や請求書に呼び出せます。保存先はこの端末のブラウザの中だけです。</p>
+      <PageTitle>取引先・品目・自分の情報</PageTitle>
+      <p className="lead">ここに登録した取引先と品目は、書類の入力欄で候補として出ます（名前を入れ始めると選べます）。保存先はこの端末のブラウザの中だけです。</p>
       {msg && (
         <Notice kind={msg.kind} onClose={() => setMsg(null)}>
           {msg.text}
         </Notice>
       )}
-      <BackupCard onDone={(m) => { setMsg(m); reload(); setVer((v) => v + 1) }} />
+      <p className="small">
+        バックアップの書き出し・読み込みは<a href="#/settings">設定</a>にあります。
+      </p>
       <ProfileCard key={ver} profile={profile} onSave={(p, t) => report(saveProfile(p), t)} onError={(t) => setMsg({ kind: 'error', text: t })} />
       <PartiesCard parties={parties} onSave={(l, t) => report(saveParties(l), t)} />
       <ItemsCard items={items} onSave={(l, t) => report(saveItems(l), t)} />
@@ -49,7 +53,7 @@ export function BookPage() {
   )
 }
 
-function BackupCard({ onDone }: { onDone: (m: Msg) => void }) {
+export function BackupCard({ onDone }: { onDone: (m: Msg) => void }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const exportNow = () => {
     const b = exportBackup()
@@ -59,7 +63,7 @@ function BackupCard({ onDone }: { onDone: (m: Msg) => void }) {
   const onFile = async (f: File | undefined) => {
     if (!f) return
     const text = await f.text()
-    if (!confirm('バックアップを読み込むと、今の台帳・下書き・履歴が置き換わります。続けますか？')) {
+    if (!confirm('バックアップを読み込むと、今の書類・取引先・品目・設定が置き換わります。続けますか？')) {
       if (fileRef.current) fileRef.current.value = ''
       return
     }
@@ -71,7 +75,7 @@ function BackupCard({ onDone }: { onDone: (m: Msg) => void }) {
     <section className="card card--accent" aria-labelledby="backup-title">
       <h2 id="backup-title">バックアップ</h2>
       <p className="small">
-        ブラウザのデータを消すと台帳・下書き・履歴も消えます。定期的にファイルへ書き出してください。
+        ブラウザのデータを消すと、書類・取引先・品目もすべて消えます。定期的にファイルへ書き出してください。
       </p>
       <div className="btn-row">
         <button type="button" className="btn btn--primary" onClick={exportNow}>
@@ -85,7 +89,7 @@ function BackupCard({ onDone }: { onDone: (m: Msg) => void }) {
           type="button"
           className="btn btn--ghost"
           onClick={() => {
-            if (confirm('このツールが端末に保存したデータ（台帳・下書き・履歴）をすべて消します。元に戻せません。続けますか？')) {
+            if (confirm('このツールが端末に保存したデータ（書類・取引先・品目・設定）をすべて消します。元に戻せません。続けますか？')) {
               clearAll()
               onDone({ kind: 'info', text: 'すべてのデータを消しました。' })
             }
@@ -178,7 +182,8 @@ function ProfileCard({ profile, onSave, onError }: { profile: Profile; onSave: (
 }
 
 function PartiesCard({ parties, onSave }: { parties: Party[]; onSave: (l: Party[], text: string) => void }) {
-  const [draft, setDraft] = useState<Party>({ id: '', name: '', address: '', memo: '' })
+  const blankParty: Party = { id: '', name: '', address: '', memo: '', honorific: '御中', contact: '', paymentTerms: '' }
+  const [draft, setDraft] = useState<Party>(blankParty)
   const full = parties.length >= PARTY_LIMIT
   const submit = () => {
     const name = draft.name.trim()
@@ -189,7 +194,7 @@ function PartiesCard({ parties, onSave }: { parties: Party[]; onSave: (l: Party[
       if (full) return
       onSave([...parties, { ...draft, name, id: newId() }], `「${name}」を追加しました。`)
     }
-    setDraft({ id: '', name: '', address: '', memo: '' })
+    setDraft(blankParty)
   }
   return (
     <section className="card" aria-labelledby="parties-title">
@@ -205,6 +210,31 @@ function PartiesCard({ parties, onSave }: { parties: Party[]; onSave: (l: Party[
           <label htmlFor="party-addr">住所（任意）</label>
           <input id="party-addr" value={draft.address} onChange={(e) => setDraft({ ...draft, address: e.target.value })} />
         </div>
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="party-honor">敬称</label>
+            <select id="party-honor" value={draft.honorific} onChange={(e) => setDraft({ ...draft, honorific: e.target.value as Party['honorific'] })}>
+              <option value="御中">御中（会社・部署）</option>
+              <option value="様">様（個人・担当者）</option>
+              <option value="">なし</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="party-terms">支払条件（請求書の期日に使う）</label>
+            <select id="party-terms" value={draft.paymentTerms} onChange={(e) => setDraft({ ...draft, paymentTerms: e.target.value })}>
+              <option value="">指定しない</option>
+              {PAYMENT_TERMS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="party-contact">担当者・連絡先（任意）</label>
+          <input id="party-contact" value={draft.contact} onChange={(e) => setDraft({ ...draft, contact: e.target.value })} />
+        </div>
         <div className="field">
           <label htmlFor="party-memo">メモ（任意）</label>
           <input id="party-memo" value={draft.memo} onChange={(e) => setDraft({ ...draft, memo: e.target.value })} />
@@ -214,7 +244,7 @@ function PartiesCard({ parties, onSave }: { parties: Party[]; onSave: (l: Party[
             {draft.id ? '取引先を更新' : '取引先を追加'}
           </button>
           {draft.id && (
-            <button type="button" className="btn btn--ghost" onClick={() => setDraft({ id: '', name: '', address: '', memo: '' })}>
+            <button type="button" className="btn btn--ghost" onClick={() => setDraft(blankParty)}>
               編集をやめる
             </button>
           )}
@@ -229,7 +259,10 @@ function PartiesCard({ parties, onSave }: { parties: Party[]; onSave: (l: Party[
             <li key={x.id}>
               <div>
                 <strong>{x.name}</strong>
+                {x.honorific && <span className="small"> {x.honorific}</span>}
                 {x.address && <span className="muted small"> {x.address}</span>}
+                {x.paymentTerms && <div className="small">{findTerm(x.paymentTerms)?.label}</div>}
+                {x.contact && <div className="muted small">{x.contact}</div>}
                 {x.memo && <div className="muted small">{x.memo}</div>}
               </div>
               <div className="btn-row">
@@ -254,7 +287,7 @@ function PartiesCard({ parties, onSave }: { parties: Party[]; onSave: (l: Party[
 }
 
 function ItemsCard({ items, onSave }: { items: ItemPreset[]; onSave: (l: ItemPreset[], text: string) => void }) {
-  const empty: ItemPreset = { id: '', description: '', unitPrice: '', rate: 'standard' }
+  const empty: ItemPreset = { id: '', description: '', unitPrice: '', unit: '', rate: 'standard' }
   const [draft, setDraft] = useState<ItemPreset>(empty)
   const full = items.length >= ITEM_LIMIT
   const priceOk = /^\d*$/.test(draft.unitPrice.replace(/,/g, ''))
@@ -279,18 +312,22 @@ function ItemsCard({ items, onSave }: { items: ItemPreset[]; onSave: (l: ItemPre
           <label htmlFor="item-desc">内容</label>
           <input id="item-desc" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
         </div>
-        <div className="grid-2">
+        <div className="grid-3">
           <div className="field">
             <label htmlFor="item-price">単価（円）</label>
             <input id="item-price" inputMode="numeric" value={draft.unitPrice} onChange={(e) => setDraft({ ...draft, unitPrice: e.target.value })} />
             {!priceOk && <p className="msg msg--error">単価は半角数字で入力してください。</p>}
           </div>
           <div className="field">
+            <label htmlFor="item-unit">単位</label>
+            <input id="item-unit" value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} placeholder="式" />
+          </div>
+          <div className="field">
             <label htmlFor="item-rate">税率</label>
             <select id="item-rate" value={draft.rate} onChange={(e) => setDraft({ ...draft, rate: e.target.value as ItemPreset['rate'] })}>
-              {Object.values(TAX_RATES).map((r) => (
-                <option key={r.key} value={r.key}>
-                  {r.percent}%{r.key === 'reduced' ? '（軽減）' : ''}
+              {ITEM_RATES.map((r) => (
+                <option key={r} value={r}>
+                  {ITEM_RATE_LABEL[r]}
                 </option>
               ))}
             </select>
@@ -318,7 +355,8 @@ function ItemsCard({ items, onSave }: { items: ItemPreset[]; onSave: (l: ItemPre
                 <strong>{x.description}</strong>
                 <span className="muted small">
                   {' '}
-                  {x.unitPrice ? `${Number(x.unitPrice).toLocaleString('ja-JP')}円` : '単価なし'}・{TAX_RATES[x.rate].percent}%
+                  {x.unitPrice ? `${Number(x.unitPrice).toLocaleString('ja-JP')}円` : '単価なし'}
+                  {x.unit && `／${x.unit}`}・{ITEM_RATE_LABEL[x.rate]}
                 </span>
               </div>
               <div className="btn-row">

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { BASE_INVOICE, VALID_TERMS, draftKey, seed, storeKey } from './helpers'
+import { BASE_INVOICE, VALID_TERMS, draftKey, seed, storeKey , pageTitle } from './helpers'
 
 // ラジオ・チェックボックスのラベルが1〜2文字ごとに縦に折り返さないこと（短いラベルは1行に収まる）
 test('ラジオ・チェックボックスの短いラベルは1行に収まる', async ({ page }) => {
@@ -9,9 +9,9 @@ test('ラジオ・チェックボックスの短いラベルは1行に収まる'
     [storeKey('profile')]: { name: '山田', registrationNumber: '', address: '', bankInfo: '', logo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' },
   })
   const checked: string[] = []
-  for (const route of ['relief', 'terms', 'invoice']) {
-    await page.goto(`/#/${route}`)
-    await expect(page.locator('main h1')).toBeVisible()
+  for (const route of ['relief', 'terms', 'new/invoice']) {
+    await page.goto(`./#/${route}`)
+    await expect(pageTitle(page)).toBeVisible()
     const labels = page.locator('main label.check')
     const n = await labels.count()
     expect(n, route).toBeGreaterThan(0)

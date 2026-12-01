@@ -1,4 +1,4 @@
-// dist を vite preview で配信し、Lighthouse（モバイル設定）で4指標を測る。
+// dist を scripts/serve-dist.mjs で配信し、Lighthouse（モバイル設定）で4指標を測る。
 // 目標: Performance 90 / Accessibility 95 / Best Practices 90 / SEO 90 以上。下回れば終了コード 1。
 // 結果: reports/lighthouse.html と reports/lighthouse.json
 // 使い方: npm run lighthouse（build を含む）。Chrome は CHROME_PATH（既定 /opt/pw-browsers/chromium）
@@ -11,10 +11,11 @@ import lighthouse from 'lighthouse'
 const TARGETS = { performance: 90, accessibility: 95, 'best-practices': 90, seo: 90 }
 const PORT = 4174
 const route = process.argv[2] ?? ''
-const url = `http://127.0.0.1:${PORT}/${route ? `#/${route}` : ''}`
+// 引数: 'seikyusho/' のような用途別ページのパス、または '#/list' のようなアプリの画面
+const url = `http://127.0.0.1:${PORT}/${route}`
 
-// npx を挟むと子プロセスが残るので、vite を直接起動し、終了時にプロセスグループごと止める
-const server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--bypass-lock'], {
+// 終了時にプロセスグループごと止める
+const server = spawn(process.execPath, [resolve('scripts/serve-dist.mjs'), '--port', String(PORT)], {
   stdio: 'ignore',
   detached: true,
 })
@@ -37,7 +38,7 @@ async function waitForServer() {
     }
     await new Promise((r) => setTimeout(r, 200))
   }
-  throw new Error('vite preview が起動しませんでした')
+  throw new Error('配信サーバーが起動しませんでした')
 }
 
 await waitForServer()

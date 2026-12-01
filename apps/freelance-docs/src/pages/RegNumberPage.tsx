@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/PageTitle'
 import { useState } from 'react'
 import { INVOICE_KOHYO_URL, REGISTRATION_META } from '../config/rules'
 import { SourceNote } from '../components/SourceNote'
@@ -17,7 +18,7 @@ export function RegNumberPage() {
   const r = checkRegistrationNumber(value)
   return (
     <div className="page page--narrow">
-      <h1>登録番号チェック</h1>
+      <PageTitle>登録番号チェック</PageTitle>
       <p className="lead">
         適格請求書発行事業者の登録番号（「T」＋13桁）の形式と、法人番号のチェックデジットを確かめます。全角・ハイフン・空白まじりでも入力できます。
       </p>
