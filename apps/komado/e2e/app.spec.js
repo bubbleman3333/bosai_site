@@ -32,6 +32,8 @@ async function launch(env = {}) {
       KOMADO_SKIP_GUIDE: '1',
       KOMADO_NO_NOTIFY: '1',
       KOMADO_AUTOSTART_DIR: path.join(dir, 'autostart'),
+      KOMADO_RELEASES_URL: 'off', // 新しい版の確認で外に出ない（確かめるテストだけローカルに向ける）
+      KOMADO_NO_OPEN: '1',
       ...env,
     },
   });
@@ -456,4 +458,59 @@ test('初回ガイド・ダークモード・自動起動・お問い合わせ�
   await page.keyboard.press('Control+Alt+KeyJ');
   await expect.poll(() => app.evaluate(() => globalThis.komadoTest.data().settings.shortcutToggle)).toBe('CommandOrControl+Alt+J');
   await expect(page.locator('#sc-toggle')).toContainText('Ctrl + Alt + J');
+});
+
+test('新しい版のお知らせ（ローカルの確認先）・3 日後からのヒント・ご意見の送り先', async () => {
+  const releases = [
+    { tag_name: 'komado-v99.0.0', html_url: 'https://github.com/bubbleman3333/bosai_site/releases/tag/komado-v99.0.0', draft: false, prerelease: false },
+    { tag_name: 'komado-v100.0.0', html_url: 'https://example.com/pre', draft: false, prerelease: true },
+    { tag_name: 'hikidashi-v200.0.0', html_url: 'https://example.com/hikidashi', draft: false, prerelease: false },
+  ];
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    requests.push({ headers: req.headers, method: req.method });
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify(releases));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${server.address().port}/releases`;
+  // 初回起動から 5 日たったことにする
+  fs.mkdirSync(path.join(dir, 'userdata'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'userdata', 'komado.json'), JSON.stringify({ schemaVersion: 1, retention: { firstLaunchAt: Date.now() - 5 * 86_400_000 } }));
+  try {
+    await launch({ KOMADO_RELEASES_URL: url });
+    await expect(page.locator('#rt-update')).toBeVisible();
+    await expect(page.locator('#rt-update-text')).toContainText('v99.0.0');
+    expect(requests).toHaveLength(1);
+    expect(requests[0].method).toBe('GET');
+    expect(requests[0].headers['user-agent']).toBe('Komado-update-check');
+    await page.locator('#rt-update-open').click();
+    await expect.poll(() => app.evaluate(() => globalThis.retentionTest.opened.at(-1))).toBe(releases[0].html_url);
+    await page.locator('#rt-update-skip').click();
+    await expect(page.locator('#rt-update')).toBeHidden();
+
+    await expect(page.locator('#rt-tip')).toBeVisible();
+    await expect(page.locator('#rt-tip-text')).not.toHaveText('');
+    await page.locator('#rt-tip-off').click();
+    await expect(page.locator('#rt-tip')).toBeHidden();
+
+    await tab('settings');
+    await expect(page.locator('#rt-update-check')).toBeChecked();
+    await page.locator('#rt-feedback').click();
+    await expect.poll(() => app.evaluate(() => globalThis.retentionTest.opened.at(-1))).toMatch(/^mailto:[^?]+\?subject=/);
+    const mail = await app.evaluate(() => globalThis.retentionTest.opened.at(-1));
+    expect(decodeURIComponent(mail)).toContain('【ご意見】Komado');
+    await page.locator('#rt-update-check').uncheck();
+
+    // 再起動: 24 時間たっていないので問い合わせない。オフ・ヒントを表示しないも残る
+    await relaunch({ KOMADO_RELEASES_URL: url });
+    await page.waitForTimeout(1200);
+    expect(requests).toHaveLength(1);
+    await expect(page.locator('#rt-update')).toBeHidden();
+    await expect(page.locator('#rt-tip')).toBeHidden();
+    await tab('settings');
+    await expect(page.locator('#rt-update-check')).not.toBeChecked();
+  } finally {
+    server.close();
+  }
 });

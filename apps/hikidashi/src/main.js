@@ -8,6 +8,8 @@ const store = require('./store');
 const platform = require('./platform');
 const { verifyLicense } = require('./license');
 const { resolveConfig } = require('./config');
+const { setupRetention } = require('./retention-main');
+const { TIPS } = require('./tips');
 
 // テスト時は HIKIDASHI_USER_DATA で保存先を分ける
 if (process.env.HIKIDASHI_USER_DATA) app.setPath('userData', process.env.HIKIDASHI_USER_DATA);
@@ -28,6 +30,7 @@ let polling = false;
 let saveTimer = null;
 let shortcutOk = false;
 let accessibilityTrusted = null;
+let retention = null; // 新しい版のお知らせ・ヒント・ご意見
 // E2E テスト用の記録（自動貼り付けの回数など）
 globalThis.hikidashiTest = { pastes: 0, show: (tab) => showWindow(tab) };
 
@@ -84,6 +87,7 @@ function publicState() {
     platform: process.platform,
     version: app.getVersion(),
     dataFile: DATA_FILE(),
+    retention: retention?.view() ?? null,
   };
 }
 
@@ -505,6 +509,7 @@ function registerIpc() {
 app.whenReady().then(() => {
   data = store.load(DATA_FILE());
   if (process.env.HIKIDASHI_SKIP_GUIDE) data.settings.onboarded = true;
+  retention = setupRetention({ app, getData: () => data, changed, tag: 'hikidashi', appName: 'Hikidashi', email: CONTACT_EMAIL, tips: TIPS, envPrefix: 'HIKIDASHI' });
   applyTheme();
   lastText = clipboard.readText();
   try { const img = clipboard.readImage(); if (!img.isEmpty()) lastImageHash = imageHash(img); } catch { /* 無視 */ }

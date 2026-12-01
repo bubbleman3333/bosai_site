@@ -219,3 +219,8 @@ fieldset input.short { width: 70px; }
   .settings, .two { grid-template-columns: 1fr; }
   .cards4 { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 新しい版のお知らせ・ヒント（retention.js） */
+.rt-bar { padding: 0 26px; max-width: 980px; }
+.rt-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 14px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.rt-grow { flex: 1 1 220px; }

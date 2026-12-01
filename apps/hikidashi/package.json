@@ -9,7 +9,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/core.test.js",
+    "test": "node --test test/*.test.js",
     "e2e": "playwright test --trace off",
     "icons": "node scripts/gen-icons.mjs",
     "dist": "electron-builder --publish never",

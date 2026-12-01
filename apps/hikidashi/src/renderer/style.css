@@ -145,3 +145,9 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .toast, .actions { transition: none; } }
 .link { background: none; border: 0; padding: 0; color: var(--primary); text-decoration: underline; font: inherit; cursor: pointer; }
+
+/* 新しい版のお知らせ・ヒント（retention.js） */
+.rt-bar { padding: 0 14px; flex-shrink: 0; }
+.rt-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.rt-note .btn, .rt-note .btn-ghost { padding: 4px 10px; font-size: 12px; }
+.rt-grow { flex: 1 1 200px; line-height: 1.5; }
