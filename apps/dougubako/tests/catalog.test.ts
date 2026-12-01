@@ -45,6 +45,7 @@ const LANDING_SOURCES: Record<string, string> = {
   kondate: 'kondate/src/site.ts',
   shoumei: 'shoumei/src/site.ts',
   kuruma: 'kuruma/src/site.ts',
+  oboeru: 'oboeru/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -203,6 +204,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     kondate: 'kondate/src/otherTools.ts',
     shoumei: 'shoumei/src/otherTools.ts',
     kuruma: 'kuruma/src/otherTools.ts',
+    oboeru: 'oboeru/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
