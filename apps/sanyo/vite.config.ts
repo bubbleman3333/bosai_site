@@ -4,8 +4,9 @@ import preact from '@preact/preset-vite';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ALL_PAGES, DEFAULT_SITE_URL, LEGAL_PAGES, TOP, contactHtml, footerHtml, headHtml, normalizeBase, normalizeSiteUrl, renderPage, robotsTxt, sitemapXml } from './src/site.ts';
+import { normalizeAppsRoot } from './src/otherTools.ts';
 
-type Opts = { siteUrl: string; base: string; noindex: boolean; email: string; year: number };
+type Opts = { siteUrl: string; base: string; noindex: boolean; email: string; year: number; appsRoot: string };
 
 /**
  * HTML の差しこみ（title・canonical・OGP・構造化データ・説明・フッター）と、
@@ -21,7 +22,7 @@ function sitePlugin(o: Opts): Plugin {
     transformIndexHtml(html, ctx) {
       const rel = ctx.path.replace(/^\//, '').replace(/index\.html$/, '');
       let out = html
-        .replace('<!--FOOTER-->', footerHtml(o.base, o.email, o.year))
+        .replace('<!--FOOTER-->', footerHtml(o.base, o.email, o.year, o.appsRoot))
         .replace(/<!--CONTACT-->/g, contactHtml(o.email))
         .replace(/%LINK_BASE%/g, o.base);
       const legal = LEGAL_PAGES.find((p) => p.path === rel);
@@ -55,7 +56,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL);
   const base = normalizeBase(env.VITE_BASE || new URL(siteUrl).pathname);
   const year = Number(env.VITE_BUILD_YEAR) || new Date().getFullYear();
-  const opts: Opts = { siteUrl, base, noindex: env.VITE_NOINDEX === 'true', email: env.VITE_CONTACT_EMAIL ?? '', year };
+  const opts: Opts = { siteUrl, base, noindex: env.VITE_NOINDEX === 'true', email: env.VITE_CONTACT_EMAIL ?? '', year, appsRoot: normalizeAppsRoot(env.VITE_APPS_ROOT) };
   return {
     base,
     plugins: [preact(), sitePlugin(opts)],

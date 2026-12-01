@@ -1,6 +1,7 @@
 // HTML の head（title・canonical・OGP・構造化データ）、ランディングの静的な本文、robots.txt・sitemap.xml を作る。
 // vite.config.ts（ビルド時）とテストから使う。DOM に触れない純粋な関数だけ。
 import { ALL_PAGES, PRIVACY_TEXT, SITE_NAME, TOP } from './pages.mjs'
+import { DEFAULT_APPS_ROOT, normalizeAppsRoot, otherToolsSectionHtml } from '../src/config/otherTools.ts'
 
 export { ALL_PAGES, TOP }
 export const TITLE = TOP.title
@@ -103,7 +104,7 @@ export function heroHtml(page, base) {
   return `${crumb}<h1 id="hero-h">${esc(page.h1)}</h1><p class="lead">${esc(page.lead)}</p>`
 }
 
-export function seoBodyHtml(page, base) {
+export function seoBodyHtml(page, base, appsRoot = DEFAULT_APPS_ROOT) {
   const sections = page.sections
     .map((s, i) => `<section class="seo-block" aria-labelledby="sec-${i}-h"><h2 id="sec-${i}-h">${esc(s.h)}</h2>${s.body.map((b) => `<p>${esc(b)}</p>`).join('')}</section>`)
     .join('\n')
@@ -116,7 +117,8 @@ export function seoBodyHtml(page, base) {
 <section class="seo-block" aria-labelledby="howto-h"><h2 id="howto-h">使い方</h2><ol class="howto">${steps}</ol></section>
 <section class="seo-block" aria-labelledby="privacy-h"><h2 id="privacy-h">入力した内容は外部に送信しません</h2><p>${esc(PRIVACY_TEXT)}</p></section>
 <section class="seo-block" aria-labelledby="faq-h"><h2 id="faq-h">よくある質問</h2><div class="faq">${faq}</div></section>
-<nav class="seo-block related" aria-labelledby="related-h"><h2 id="related-h">ほかの書類・計算</h2><ul>${links}</ul></nav>`
+<nav class="seo-block related" aria-labelledby="related-h"><h2 id="related-h">ほかの書類・計算</h2><ul>${links}</ul></nav>
+${otherToolsSectionHtml(appsRoot)}`
 }
 
 /** index.html のプレースホルダーを埋めて、そのページの HTML にする */
@@ -125,7 +127,7 @@ export function renderPage(template, page, env) {
   return template
     .replace('<!--HEAD-->', pageHead(env, page))
     .replace('<!--HERO-->', heroHtml(page, base))
-    .replace('<!--SEO_BODY-->', seoBodyHtml(page, base))
+    .replace('<!--SEO_BODY-->', seoBodyHtml(page, base, normalizeAppsRoot(env.VITE_APPS_ROOT)))
     .replace(/data-route="[^"]*"/, `data-route="${esc(page.route)}"`)
 }
 
