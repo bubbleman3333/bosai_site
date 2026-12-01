@@ -1,0 +1,17 @@
+{
+  "name": "Tokei（とけい）タイマー・ストップウォッチ・時計",
+  "short_name": "Tokei",
+  "description": "ワンタップのタイマー、ストップウォッチ、インターバル、プレゼン用タイマー、世界時計・時報",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#0b6e62",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
