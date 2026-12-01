@@ -43,6 +43,7 @@ function load(file, defaultDirs) {
       items: Array.isArray(raw.items) ? raw.items.filter((i) => i && typeof i.path === 'string' && typeof i.id === 'string').slice(-MAX_ITEMS) : [],
       ops: Array.isArray(raw.ops) ? raw.ops.filter((o) => o && Array.isArray(o.entries)).slice(-300) : [],
       usage: raw.usage && typeof raw.usage.day === 'string' ? raw.usage : null,
+      retention: raw.retention && typeof raw.retention === 'object' ? raw.retention : undefined, // 新しい版のお知らせ・ヒント（retention.js で形をそろえる）
       settings,
     };
   } catch {

@@ -63,7 +63,8 @@ describe('ツールのデータ（src/data/tools.ts）', () => {
 
   it('GitHub Pages に配置される Web アプリはすべて載っている', () => {
     const wf = readFileSync(resolve(APPS, '../.github/workflows/hourly.yml'), 'utf8');
-    const deployed = (wf.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/);
+    // guide 自身はツールではないので対象外
+    const deployed = (wf.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
     for (const id of deployed) expect(toolById(id), id).toBeDefined();
   });
 });

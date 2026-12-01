@@ -27,6 +27,18 @@
   </nav>
 
   <main>
+    <div class="rt-bar">
+      <div id="rt-update" class="rt-note" role="status" hidden>
+        <span id="rt-update-text" class="rt-grow"></span>
+        <button type="button" id="rt-update-open" class="primary small-btn">ダウンロードページを開く</button>
+        <button type="button" id="rt-update-skip" class="ghost small-btn">この版は通知しない</button>
+      </div>
+      <div id="rt-tip" class="rt-note" hidden>
+        <span class="rt-grow"><strong>ヒント</strong> <span id="rt-tip-text"></span></span>
+        <button type="button" id="rt-tip-close" class="ghost small-btn">閉じる</button>
+        <button type="button" id="rt-tip-off" class="ghost small-btn">ヒントを表示しない</button>
+      </div>
+    </div>
     <!-- タイマー -->
     <section id="panel-timer" class="panel" role="tabpanel" aria-labelledby="tab-timer">
       <div class="timer-grid">
@@ -261,6 +273,12 @@
           <p id="license-msg" class="small" role="status"></p>
         </fieldset>
         <fieldset>
+          <legend>新しい版のお知らせ・ご意見</legend>
+          <label class="check"><input type="checkbox" id="rt-update-check"> 新しい版を確認する（1 日 1 回 GitHub に問い合わせます。送るのはリクエストだけで、あなたの情報は送りません）</label>
+          <p class="small">使ってみての感想・ほしい機能・不具合を教えてください。</p>
+          <button id="rt-feedback" class="ghost small-btn" type="button">ご意見を送る（メール）</button>
+        </fieldset>
+        <fieldset>
           <legend>サポート</legend>
           <button id="contact" class="ghost small-btn" type="button">お問い合わせ（メール）</button>
           <p class="muted small">Komado <span id="version"></span></p>
@@ -325,5 +343,6 @@
 
 <script src="audio.js"></script>
 <script src="app.js"></script>
+<script src="retention.js" data-api="komado"></script>
 </body>
 </html>

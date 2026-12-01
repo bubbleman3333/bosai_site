@@ -4,6 +4,7 @@
 // 置いて本物の tesseract.js で読む（ネットワークは使わない）。無ければ OCR をモックに差し替える。
 const { test, expect, _electron: electron } = require('@playwright/test');
 const fs = require('node:fs');
+const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -29,9 +30,11 @@ function langData(lang) {
 }
 const REAL_OCR = !!(langData('jpn') && langData('eng'));
 
-async function launch({ mock = true, guide = false, ocrDelay } = {}) {
+async function launch({ mock = true, guide = false, ocrDelay, env: extra = {} } = {}) {
   // 通知は OS の仕組み（Linux は D-Bus）次第なので、テストでは出さない
   const env = { ...process.env, SHOTDANA_USER_DATA: userData, SHOTDANA_WATCH_DIR: watchDir, SHOTDANA_OUTPUT_DIR: outputDir, SHOTDANA_SHOW_ON_START: '1', SHOTDANA_NO_NOTIFY: '1' };
+  // 新しい版の確認で外に出ない（確かめるテストだけローカルに向ける）。ブラウザ・メールも実際には開かない
+  Object.assign(env, { SHOTDANA_RELEASES_URL: 'off', SHOTDANA_NO_OPEN: '1' }, extra);
   if (ocrDelay) env.SHOTDANA_OCR_DELAY = String(ocrDelay);
   if (!guide) env.SHOTDANA_SKIP_GUIDE = '1';
   else delete env.SHOTDANA_SKIP_GUIDE;
@@ -480,4 +483,60 @@ test('画面のスクリーンショット', async () => {
   await page.click('#guide-next');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'docs/screenshot-guide.png' });
+});
+
+test('新しい版のお知らせ（ローカルの確認先）・3 日後からのヒント・ご意見の送り先', async () => {
+  const releases = [
+    { tag_name: 'shotdana-v99.0.0', html_url: 'https://github.com/bubbleman3333/bosai_site/releases/tag/shotdana-v99.0.0', draft: false, prerelease: false },
+    { tag_name: 'shotdana-v100.0.0', html_url: 'https://example.com/pre', draft: false, prerelease: true },
+    { tag_name: 'komado-v200.0.0', html_url: 'https://example.com/komado', draft: false, prerelease: false },
+  ];
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    requests.push({ headers: req.headers, method: req.method });
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify(releases));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const env = { SHOTDANA_RELEASES_URL: `http://127.0.0.1:${server.address().port}/releases` };
+  // 初回起動から 5 日たったことにする
+  fs.mkdirSync(userData, { recursive: true });
+  fs.writeFileSync(path.join(userData, 'shotdana.json'), JSON.stringify({ schemaVersion: 1, settings: { launched: true, onboarded: true }, retention: { firstLaunchAt: Date.now() - 5 * 86_400_000 } }));
+  try {
+    await launch({ env });
+    await expect(page.locator('#rt-update')).toBeVisible();
+    await expect(page.locator('#rt-update-text')).toContainText('v99.0.0');
+    expect(requests).toHaveLength(1);
+    expect(requests[0].method).toBe('GET');
+    expect(requests[0].headers['user-agent']).toBe('Shotdana-update-check');
+    await page.locator('#rt-update-open').click();
+    await expect.poll(() => app.evaluate(() => globalThis.retentionTest.opened.at(-1))).toBe(releases[0].html_url);
+    await page.locator('#rt-update-skip').click();
+    await expect(page.locator('#rt-update')).toBeHidden();
+
+    await expect(page.locator('#rt-tip')).toBeVisible();
+    await expect(page.locator('#rt-tip-text')).not.toHaveText('');
+    await page.locator('#rt-tip-close').click();
+    await expect(page.locator('#rt-tip')).toBeHidden();
+
+    await page.locator('#tab-settings').click();
+    await expect(page.locator('#rt-update-check')).toBeChecked();
+    await page.locator('#rt-feedback').click();
+    await expect.poll(() => app.evaluate(() => globalThis.retentionTest.opened.at(-1))).toMatch(/^mailto:[^?]+\?subject=/);
+    const mail = await app.evaluate(() => globalThis.retentionTest.opened.at(-1));
+    expect(decodeURIComponent(mail)).toContain('【ご意見】Shotdana');
+    await page.locator('#rt-update-check').uncheck();
+
+    // 再起動: 24 時間たっていないので問い合わせない。オフも残る。閉じたヒントはその日は出ない
+    await app.close();
+    await launch({ env });
+    await page.waitForTimeout(1200);
+    expect(requests).toHaveLength(1);
+    await expect(page.locator('#rt-update')).toBeHidden();
+    await expect(page.locator('#rt-tip')).toBeHidden();
+    await page.locator('#tab-settings').click();
+    await expect(page.locator('#rt-update-check')).not.toBeChecked();
+  } finally {
+    server.close();
+  }
 });

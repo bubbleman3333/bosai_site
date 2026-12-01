@@ -30,7 +30,8 @@ const web = TOOLS.filter((t) => t.kind === 'web' && t.status === 'live');
 describe('公開中の Web ツール', () => {
   // GitHub Pages への配置は .github/workflows/hourly.yml の「for app in ...」で apps/<id>/dist を dist/<id> にコピーしている
   const workflow = readFileSync(resolve(REPO, '.github/workflows/hourly.yml'), 'utf8');
-  const deployed = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/);
+  // guide（記事サイト）はツールではないので一覧の対象外
+  const deployed = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
 
   it.each(web.map((t) => [t.id, t] as const))('%s は apps/ にあり、/bosai_site/<id>/ に配置されている', (id) => {
     expect(existsSync(resolve(APPS, id, 'package.json'))).toBe(true);

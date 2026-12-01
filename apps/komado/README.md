@@ -61,7 +61,9 @@
   `M` 小窓、`?` キー操作の一覧。タスクの一覧は `↑↓` で移動、`Enter` 開始、`C` 完了、`E` 編集、`Delete` 削除。
 - **どのアプリからでも使うショートカット**: 開始/一時停止 `Ctrl+Alt+Space`（Mac は ⌘+Option+Space）、小窓 `Ctrl+Alt+M`。設定でキーを押して変更。
 - **バックアップと復元（JSON）**。戻す前に今のデータも `backups/` に自動で残す。ライセンスキーはバックアップに含めない。
-- データはパソコンの中（`komado.json`）だけに保存し、外部に送らない。通信するのは Pro のライセンス確認のときだけ。
+- データはパソコンの中（`komado.json`）だけに保存し、外部に送らない。通信するのは Pro のライセンス確認と、下の新しい版の確認のときだけ。
+- **新しい版のお知らせ**: 起動時に、前回から 24 時間以上たっていれば 1 日 1 回だけ GitHub Releases の公開 API（`api.github.com/repos/bubbleman3333/bosai_site/releases`）を読み、新しい版があれば画面の上に小さく知らせる（ダウンロードはボタンを押したときにブラウザで。自動では入れ替えない）。**送るのはリクエストだけ**（`Accept` と固定の `User-Agent: Komado-update-check`）で、設定・記録・ライセンスなど**利用者の情報は送らない**。設定画面の「新しい版を確認する」でオフにできる。
+- **使い方のヒント**は初回起動から 3 日たってから 1 日 1 つ（閉じる・表示しないを選べる）。設定画面の「ご意見を送る」で、件名に版と OS を入れたメールを開く。
 
 ## 無料版と Pro 版
 
@@ -92,7 +94,7 @@ npm run dist:linux   # AppImage（dist:mac / dist:win も）
 
 - 画面テストは、アプリの「テスト用の時計」を早送りして 25 分の集中や休憩を一瞬で進めます（`KOMADO_TEST=1` のときだけ有効な `globalThis.komadoTest.advance(ms)`）。
   固定の待ち時間には頼らず、表示が変わるまで待つ形にしています。CI（`CI=true`）では待ち時間の上限を長くします。
-- テスト用の環境変数: `KOMADO_USER_DATA`（保存先）、`KOMADO_SHOW_ON_START`、`KOMADO_SKIP_GUIDE`、`KOMADO_NO_NOTIFY`、`KOMADO_AUTOSTART_DIR`、
+- テスト用の環境変数: `KOMADO_USER_DATA`（保存先）、`KOMADO_SHOW_ON_START`、`KOMADO_SKIP_GUIDE`、`KOMADO_NO_NOTIFY`、`KOMADO_AUTOSTART_DIR`、`KOMADO_RELEASES_URL`（新しい版の確認先。`off` で確認しない）、`KOMADO_NO_OPEN`（ブラウザ・メールを実際には開かない）。この 2 つはパッケージ化していないときだけ効く、
   `KOMADO_GUMROAD_PRODUCT_ID` / `KOMADO_LICENSE_VERIFY_URL`（パッケージ化していないときだけ）。
 - リリース用ワークフローの案は `ci/release.yml.example`（`.github/workflows/komado-release.yml` に置くと、main に入ったときに package.json の version でリリースを作る）。
 

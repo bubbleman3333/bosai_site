@@ -2,6 +2,7 @@ import { render } from 'preact';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
+import './retention/index.ts';
 import { App } from './app';
 import { OgPreview } from './components/OgPreview';
 import { parseRoute } from './lib/route';
