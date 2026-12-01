@@ -148,7 +148,9 @@ export function Participant({ def, mine, lastName, isOwner, onOpenOwner, onAnswe
         )}
       </section>
 
-      {done && !editing ? (
+      {!editing && !done ? (
+        <p class="card muted">読み込んでいます…</p>
+      ) : done && !editing ? (
         <section class="card done" aria-labelledby="done-h">
           <h2 id="done-h" class="view-h" tabIndex={-1}>
             回答できました。幹事さんに送ってください

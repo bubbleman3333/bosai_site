@@ -62,7 +62,7 @@ test('幹事が作成 → 別のブラウザで 3 人が回答 → 幹事が取�
 
   // 決定
   await tab(page, '集計');
-  await page.getByRole('button', { name: '12/19（土） 19:00〜21:00 に決定' }).click();
+  await page.getByRole('button', { name: 'この日に決定: 12/19（土） 19:00〜21:00' }).click();
   await expect(page.getByRole('tab', { name: /決定/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('announce')).toContainText('日時: 2026年12月19日（土） 19:00〜21:00');
   await expect(page.getByTestId('announce')).toContainText('参加予定: 2 名（佐藤、高橋）');

@@ -353,9 +353,13 @@ body[data-view]:not([data-view='home']) #about {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
-.btn-danger {
+.btn-danger,
+.btn-danger:hover {
   background: var(--danger);
   color: var(--surface);
+}
+.btn-danger:hover {
+  filter: brightness(1.08);
 }
 .link-btn {
   background: none;
@@ -1710,5 +1714,43 @@ kbd {
   }
   .print-only td:first-child {
     text-align: left;
+  }
+}
+
+/* ツール本体（#app）は JS で描画される。描画前は下の説明文などを隠し、
+   ツールが入ったときに押し下げられる見た目のずれ（CLS）を防ぐ。
+   JS が読めなかったときのために 3 秒後には必ず表示する */
+@media (scripting: enabled) {
+  #app:not([data-mounted]) ~ * {
+    visibility: hidden;
+    animation: app-reveal 0s 3s forwards;
+  }
+}
+@keyframes app-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+/* グリッドの子が中身（広い表・タブ）の幅まで広がって、ページが横にはみ出さないように */
+.view > *,
+.card,
+.tabpanel,
+.picker > * {
+  min-width: 0;
+}
+.cal-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cal-day {
+  min-height: 0;
+  min-width: 0;
+}
+@media (max-width: 400px) {
+  .cal {
+    padding: 8px 6px;
+  }
+  .cal-grid {
+    gap: 3px;
   }
 }

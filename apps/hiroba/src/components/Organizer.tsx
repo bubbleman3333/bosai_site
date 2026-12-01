@@ -327,7 +327,7 @@ function TallyTab({ rec, onDecide }: { rec: EventRecord; onDecide: (i: number) =
                 <span class="n-yes">○ {s.yes}</span> <span class="n-maybe">△ {s.maybe}</span> <span class="n-no">× {s.no}</span> <span class="n-score">{s.score} 点</span>
               </span>
             </span>
-            <button type="button" class="btn small" onClick={() => onDecide(s.index)} aria-label={`${candidateLabel(d.candidates[s.index])} に決定`}>
+            <button type="button" class="btn small" onClick={() => onDecide(s.index)} aria-label={`${rec.decided === s.index ? '決定済み' : 'この日に決定'}: ${candidateLabel(d.candidates[s.index])}`}>
               {rec.decided === s.index ? '決定済み' : 'この日に決定'}
             </button>
           </li>

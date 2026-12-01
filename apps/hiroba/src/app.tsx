@@ -4,7 +4,7 @@
  * - #e=… はイベント（参加者の回答画面）、#a=… は回答（幹事の端末で開くと取り込み）
  * データはすべて端末内（localStorage）。外部へは送らない。
  */
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { decodeAnswer, decodeEvent, parseHash } from './lib/codec.ts';
 import { demoRecord } from './lib/demo.ts';
 import { applyEdit, attendanceFromDecided, duplicateRecord, newRecord } from './lib/event.ts';
@@ -119,9 +119,11 @@ export function App({ pageTpl }: { pageTpl?: string }) {
     document.body.dataset.view = view;
   }, [view]);
 
-  // キーボード操作
+  // キーボード操作（リスナーは 1 回だけ登録し、最新の状態は ref から読む）
+  const keyState = useRef({ route, hash, pageTpl, go, startNew: (_?: string) => {} });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const { route, hash, pageTpl, go, startNew } = keyState.current;
       const t = e.target as HTMLElement;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
       if (e.altKey && /^[1-5]$/.test(e.key) && route.view === 'event' && hash.kind === 'none') {
@@ -140,7 +142,7 @@ export function App({ pageTpl }: { pageTpl?: string }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, []);
 
   const canAdd = () => {
     if (pro || events.length < FREE_LIMIT) return true;
@@ -150,6 +152,7 @@ export function App({ pageTpl }: { pageTpl?: string }) {
   const startNew = (tpl?: string) => {
     if (canAdd()) go({ view: 'new', tpl });
   };
+  keyState.current = { route, hash, pageTpl, go, startNew };
   const closeGuide = () => {
     setGuide(false);
     setItem(KEYS.guide, '1');

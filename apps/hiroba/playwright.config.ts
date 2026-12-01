@@ -25,7 +25,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }, testIgnore: /screenshots/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }, testIgnore: /(screenshots|seo|a11y|other-tools|cls|retention)/ },
   ],
   webServer: {
     command: `npm run build && node scripts/serve-dist.mjs --port ${PORT} --prefix ${BASE_PATH}`,
