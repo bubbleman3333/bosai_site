@@ -7,6 +7,7 @@ import { DEFAULT_SITE_URL, hasPlaceholders, siteConfigFrom, SITE_NAME } from '..
 import { OSHIKATSU_JA } from '../quizzes/oshikatsu/ja.ts';
 import { articleJsonLd, buildAdsTxt, buildRobots, buildSitemap, websiteJsonLd, type SitemapEntry } from './seo.ts';
 import { t } from './i18n.ts';
+import { topBody, typeBody, zukanBody } from './staticBody.ts';
 
 type Alt = { hreflang: string; href: string };
 
@@ -42,16 +43,17 @@ export function buildStaticPages(
 
   for (const def of quizzes) {
     const prefix = quizPrefix(def);
-    const publisher = cfg.operatorName;
+    // 運営者名が仮の文字のままなら構造化データに入れない
+    const publisher = hasPlaceholders(cfg) ? undefined : cfg.operatorName;
 
     const top = topMeta(root, def);
-    page(prefix, { ...top, jsonLd: websiteJsonLd({ name: def.title, url: top.url, description: top.description, inLanguage: def.ui.htmlLang }) }, true, alternates(def, ''));
-    page(`${prefix}types/`, zukanMeta(root, def), true, alternates(def, 'types/'));
+    page(prefix, { ...top, body: topBody(root, def), jsonLd: websiteJsonLd({ name: def.title, url: top.url, description: top.description, inLanguage: def.ui.htmlLang }) }, true, alternates(def, ''));
+    page(`${prefix}types/`, { ...zukanMeta(root, def), body: zukanBody(root, def) }, true, alternates(def, 'types/'));
     for (const type of def.types) {
       const m = typeMeta(type, root, def);
       page(
         `${prefix}t/${type.id}/`,
-        { ...m, jsonLd: articleJsonLd({ headline: m.title, description: m.description, url: m.url, image: m.image, inLanguage: def.ui.htmlLang, publisher }) },
+        { ...m, body: typeBody(type, root, def), jsonLd: articleJsonLd({ headline: m.title, description: m.description, url: m.url, image: m.image, inLanguage: def.ui.htmlLang, publisher }) },
         true,
         alternates(def, `t/${type.id}/`),
       );

@@ -64,6 +64,7 @@ const favSec = document.getElementById('favs');
 const favList = document.getElementById('fav-list');
 if (favSec && favList) {
   favSec.hidden = false;
+  favList.textContent = ''; // 静的に置いた「まだありません」の文を描き直す
   render(<FavList ctx={ctx} />, favList);
 }
 

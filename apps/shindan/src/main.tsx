@@ -14,6 +14,8 @@ import { SITE } from './data/site';
 
 const root = document.getElementById('app')!;
 const og = new URLSearchParams(location.search).get('og');
+// ビルド時に書き出した静的な本文（検索エンジン・JS なし向け）を消してから描く
+root.textContent = '';
 
 if (og) {
   // /?og=<id|default|pair> は OGP 画像生成用の隠しモード（scripts/gen-og.mjs から使う）

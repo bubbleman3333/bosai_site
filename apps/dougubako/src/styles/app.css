@@ -346,3 +346,10 @@ section { margin-top: 32px; }
 .upd-item h3 { margin: 0 0 2px; font-size: 1rem; }
 .upd-item p { margin: 4px 0 0; }
 .upd-meta { font-size: 0.85rem; color: var(--muted); }
+/* テーマボタンは JS が動いてから出す（hidden を外す）。出たときにヘッダーが伸びて
+   下が押し下げられないよう（CLS）、JS が動く環境では最初から場所だけ取っておく */
+@media (scripting: enabled) {
+  .theme-btn[hidden] { display: inline-flex !important; visibility: hidden; }
+  /* お気に入り欄も JS で表示する。空のときと同じ高さを先に取っておく */
+  .favs[hidden] { display: block !important; visibility: hidden; }
+}

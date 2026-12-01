@@ -292,7 +292,7 @@ function topBody(o: SiteOpts): string {
 ${catNav(o)}
 <section class="favs" id="favs" aria-labelledby="h-favs" hidden>
   <div class="sec-head"><h2 id="h-favs">${icon('star')}お気に入り</h2></div>
-  <div id="fav-list"></div>
+  <div id="fav-list"><p class="fav-empty">各ツールの ☆ を押すと、ここに並びます（この端末のブラウザにだけ保存されます）。</p></div>
 </section>
 <section class="fresh" aria-labelledby="h-new">
   <div class="sec-head"><h2 id="h-new">新着</h2></div>

@@ -289,9 +289,9 @@ export const UI_JA: UiStrings = {
 
   metaTitleTop: '{site}｜{tagline}',
   metaDescTop: '通う・叫ぶ・掘る・積む。あなたの推し活の成分を 12 問で診断して、全 12 種のいきものに例えます。約 1 分。',
-  metaTitleType: '{name}｜{site}',
-  metaDescType: '{catch}。あなたの推し方をいきものに例える 12 問の診断。',
-  metaTitleZukan: 'いきもの図鑑｜{site}',
+  metaTitleType: '{name}の特徴とあるある｜{site}',
+  metaDescType: '{catch}。メイン「{main}」× サブ「{sub}」のタイプの特徴・あるある・強み・相性のいいタイプを紹介。{site}は {meta}の無料診断です。',
+  metaTitleZukan: 'いきもの図鑑（全タイプの特徴と相性）｜{site}',
   metaDescZukan: '通う・叫ぶ・掘る・積むの配合で決まる、推し活の 12 種のいきもの。それぞれの特徴とあるある、相性をまとめました。',
   metaTitlePair: '{a} × {b}の相性｜{site}',
   metaDescPair: '{a}と{b}の相性は {pct}%「{label}」。2 人におすすめの推し活も。',
@@ -429,8 +429,8 @@ export const UI_EN: UiStrings = {
 
   metaTitleTop: '{site} | {tagline}',
   metaDescTop: 'Go, Shout, Dig, Collect. Answer 12 questions to find the mix in your fan life and see which of 12 critters you are. About 1 minute.',
-  metaTitleType: '{name} | {site}',
-  metaDescType: '{catch}. A 12-question quiz that compares your fan style to a critter.',
+  metaTitleType: '{name}: Traits and Relatable Moments | {site}',
+  metaDescType: '{catch}. Main: {main} × Sub: {sub}. Traits, relatable moments, strengths and best matches for this type. {site} is a free quiz ({meta}).',
   metaTitleZukan: 'Critter Guide | {site}',
   metaDescZukan: 'The 12 fandom critters, decided by your mix of Go, Shout, Dig and Collect. Traits, relatable moments and matches for each.',
   metaTitlePair: '{a} × {b} | {site}',
