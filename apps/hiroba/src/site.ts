@@ -2,6 +2,8 @@
  * サイトの文言と SEO 用のデータ。vite.config.ts（ビルド時の HTML 生成）から使う。DOM に触れない純粋なデータと関数だけ。
  * 連絡先メールアドレスはソースに書かず、ビルド時の環境変数 VITE_CONTACT_EMAIL から渡す。
  */
+import { DEFAULT_APPS_ROOT, otherToolsSectionHtml, withOtherTools } from './otherTools.ts';
+
 export const APP_NAME = 'Hiroba';
 export const APP_NAME_JA = 'ひろば';
 export const SITE_NAME = `${APP_NAME}（${APP_NAME_JA}）`;
@@ -399,11 +401,6 @@ export function normalizeBase(base: string): string {
   return b;
 }
 
-/** 同じサイトのほかのツールへの基準パス（/bosai_site/hiroba/ → /bosai_site/） */
-export function parentBase(base: string): string {
-  return base.replace(/[^/]+\/$/, '') || '/';
-}
-
 export function mailtoHref(email: string, subject: string): string {
   return email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : '';
 }
@@ -494,7 +491,7 @@ export function heroHtml(p: Page, base: string): string {
 }
 
 /** 説明・使い方・FAQ・用途別リンク（JS なしでも読める静的 HTML） */
-export function seoBodyHtml(p: Page, base: string): string {
+export function seoBodyHtml(p: Page, base: string, appsRoot: string = DEFAULT_APPS_ROOT): string {
   const sections = p.sections
     .map((s, i) => `<section class="seo-block" aria-labelledby="sec-${i}-h"><h2 id="sec-${i}-h">${esc(s.h)}</h2>${s.body.map((b) => `<p>${esc(b)}</p>`).join('')}</section>`)
     .join('\n');
@@ -527,15 +524,15 @@ ${sections}
 <nav class="seo-block related" aria-labelledby="related-h">
   <h2 id="related-h">用途別の使い方</h2>
   <ul>${links}</ul>
-</nav>`;
+</nav>
+${otherToolsSectionHtml(appsRoot)}`;
 }
 
 /** 全ページ共通のフッター */
-export function footerHtml(base: string, email: string, year: number): string {
+export function footerHtml(base: string, email: string, year: number, appsRoot: string = DEFAULT_APPS_ROOT): string {
   const mail = mailtoHref(email, MAIL_SUBJECT);
   const contact = mail ? `<a href="${esc(mail)}">お問い合わせ</a>` : '<span>お問い合わせ（準備中）</span>';
-  const parent = parentBase(base);
-  return `<footer class="site-footer">
+  return withOtherTools(`<footer class="site-footer">
   <nav aria-label="サイト情報">
     <ul>
       <li><a href="${base}">トップ</a></li>
@@ -545,16 +542,8 @@ export function footerHtml(base: string, email: string, year: number): string {
       <li><a href="${base}privacy/">プライバシーポリシー</a></li>
     </ul>
   </nav>
-  <nav class="other-tools" aria-label="ほかの無料ツール">
-    <p class="ot-h">ほかの無料ツール</p>
-    <ul>
-      <li><a href="${parent}tools/">ツール一覧</a></li>
-      <li><a href="${parent}tatekae/">Tatekae（割り勘・立替の精算）</a></li>
-      <li><a href="${parent}hizuke/">Hizuke（日付・日数の計算）</a></li>
-    </ul>
-  </nav>
   <p class="copy">© ${year} ${OPERATOR_PLACEHOLDER} ／ ${SITE_NAME}</p>
-</footer>`;
+</footer>`, appsRoot);
 }
 
 export function contactHtml(email: string): string {
@@ -563,10 +552,10 @@ export function contactHtml(email: string): string {
 }
 
 /** ページの HTML（テンプレートのプレースホルダーを埋める） */
-export function renderPage(template: string, p: Page, o: { siteUrl: string; base: string; noindex: boolean }): string {
+export function renderPage(template: string, p: Page, o: { siteUrl: string; base: string; noindex: boolean; appsRoot?: string }): string {
   return template
     .replace('<!--HEAD-->', headHtml({ siteUrl: o.siteUrl, path: p.path, title: p.title, description: p.description, noindex: o.noindex, page: p }))
     .replace('<!--HERO-->', heroHtml(p, o.base))
-    .replace('<!--SEO_BODY-->', seoBodyHtml(p, o.base))
+    .replace('<!--SEO_BODY-->', seoBodyHtml(p, o.base, o.appsRoot))
     .replace(/data-page="[^"]*"/, `data-page="${p.id}"${p.tpl ? ` data-tpl="${p.tpl}"` : ''}`);
 }
