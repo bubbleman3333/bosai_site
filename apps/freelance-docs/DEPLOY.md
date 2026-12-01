@@ -1,6 +1,6 @@
 # 公開の手順書（Cloudflare Pages）
 
-> **まだデプロイしていません。** この手順書は公開するときのためのものです。
+> 現在は GitHub Pages（`.github/workflows/hourly.yml`）で公開しています。この手順書は Cloudflare Pages に移すときのためのものです。
 > Cloudflare の画面名や `wrangler` の引数は変わることがあります。**必ず公式ドキュメントで最新を確認してください。**
 > この手順書を書いた作業環境からは Cloudflare の公式ドキュメント（developers.cloudflare.com）に接続できず、本文を読めていません。
 
@@ -15,7 +15,7 @@
 | 項目 | 値 |
 |---|---|
 | ルートディレクトリ | `apps/freelance-docs` |
-| ビルドコマンド | `npm run build`（型チェック → Vite ビルド → robots.txt・sitemap.xml の生成） |
+| ビルドコマンド | `npm run build`（型チェック → Vite ビルド → 用途別ページ・robots.txt・sitemap.xml の書き出し） |
 | 出力ディレクトリ | `dist` |
 | 環境変数 | `NODE_VERSION=22` と、下の表の `VITE_*` |
 
@@ -90,7 +90,8 @@ npx wrangler pages deploy dist --project-name <プロジェクト名>
 
 ## 8. 制約
 
-- **ハッシュルーティング**（`#/invoice` など）のため、検索エンジンに載るのはトップページ1件だけです。sitemap もトップのみです。改善するには、パスでのルーティングとページごとの事前レンダリングが必要です（次の段階）。
+- アプリ内の画面はハッシュ（`#/list` など）です。検索エンジン向けには、トップと用途別ページ9件（`/seikyusho/` など）を build 時に静的な HTML として書き出し、sitemap.xml に載せています。
+- `VITE_SITE_URL` のパス部分（例 `/bosai_site/freelance-docs/`）をアセットの base にします。サブパスで配信する場合は必ず設定してください。
 - サービスワーカーは入れていません（古い版が残る事故を避けるため）。オフラインでは使えません。
 - データは利用者の端末の localStorage にだけあります。端末をまたいだ同期はありません。
 

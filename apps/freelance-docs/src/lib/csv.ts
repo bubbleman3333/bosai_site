@@ -1,5 +1,4 @@
-import { TAX_RATES } from '../config/rules'
-import { calcInvoiceTotals, lineAmount, type InvoiceInput } from './invoice'
+import { calcInvoiceTotals, lineAmount, rateLabel, type InvoiceInput } from './invoice'
 
 const DANGEROUS_PREFIX = /^[=+\-@\t\r]/
 
@@ -55,7 +54,7 @@ export function invoiceToCsvRows(inv: InvoiceInput): string[][] {
   const mode = inv.priceMode === 'excluded' ? '税抜' : '税込'
   const rows: string[][] = [['区分', '内容', '数量', `単価（${mode}）`, `金額（${mode}）`, '税率', '消費税額等']]
   for (const it of inv.items.filter((i) => i.description || i.unitPrice)) {
-    rows.push(['明細', it.description, it.quantity, it.unitPrice.replace(/,/g, ''), String(lineAmount(it)), `${TAX_RATES[it.rate].percent}%`, ''])
+    rows.push(['明細', it.description, it.quantity, it.unitPrice.replace(/,/g, ''), String(lineAmount(it)), rateLabel(it.rate), ''])
   }
   for (const r of t.byRate) {
     rows.push([`${r.percent}%対象の合計`, '', '', '', String(r.subtotal), `${r.percent}%`, String(r.tax)])

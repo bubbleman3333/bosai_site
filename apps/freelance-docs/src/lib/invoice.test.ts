@@ -12,6 +12,7 @@ import {
 const item = (unitPrice: string, quantity = '1', rate: InvoiceItem['rate'] = 'standard', description = '作業'): InvoiceItem => ({
   description,
   quantity,
+  unit: '',
   unitPrice,
   rate,
 })

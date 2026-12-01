@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { BASE_INVOICE, ROUTES, VALID_TERMS, draftKey, seed, storeKey } from './helpers'
+import { ALL_PAGES } from '../scripts/siteMeta.mjs'
+import { ROUTES, VALID_TERMS, bizDoc, docRec, draftKey, pageTitle, seed, storeKey } from './helpers'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
@@ -10,45 +11,60 @@ async function check(page: Page) {
   expect(summary).toEqual([])
 }
 
-test.describe('axe（WCAG 2.1 A・AA）', () => {
-  for (const r of ROUTES) {
-    test(`空の状態 #/${r}`, async ({ page }) => {
-      await seed(page, {}, r)
-      await check(page)
-    })
-  }
-
-  test('入力済みの明示書・請求書・台帳・履歴', async ({ page }) => {
-    await seed(page, {
-      [draftKey('terms')]: VALID_TERMS,
-      [draftKey('invoice')]: { ...BASE_INVOICE, withholding: 'on', template: 'simple' },
-      [storeKey('parties')]: [{ id: 'p', name: '株式会社サンプル', address: '東京', memo: 'メモ' }],
-      [storeKey('items')]: [{ id: 'i', description: 'ロゴ', unitPrice: '1000', rate: 'standard' }],
-      [storeKey('history')]: [
-        { id: 'h', kind: 'invoice', counterpart: '株式会社サンプル', docDate: '2026-11-30', total: 1000, sentVia: 'email', sentAt: '2026-11-30', memo: 'm', snapshot: {}, createdAt: '2026-11-30T00:00:00.000Z' },
-      ],
-    })
-    for (const r of ['terms', 'invoice', 'book', 'history']) {
-      await page.goto(`/#/${r}`)
-      await expect(page.locator('main h1')).toBeVisible()
-      await check(page)
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`axe（WCAG 2.1 A・AA）${scheme}`, () => {
+    test.use({ colorScheme: scheme })
+    for (const r of ROUTES) {
+      test(`空の状態 #/${r}`, async ({ page }) => {
+        await seed(page, {}, r)
+        await check(page)
+      })
     }
-  })
 
-  test('エラー表示中', async ({ page }) => {
-    await seed(page, { [draftKey('terms')]: { ...VALID_TERMS, clientName: '', paymentMethod: 'note', receivedDate: '2026-11-01', paymentDueDate: '2027-02-01' } })
-    await expect(page.locator('.issue--error').first()).toBeVisible()
-    await check(page)
-    await page.goto('/#/invoice')
-    await page.fill('#registrationNumber', '1234')
-    await check(page)
-    await page.goto('/#/transitional')
-    await page.getByRole('tab', { name: '年間でまとめて計算' }).click()
-    await page.fill('#yr-date-0', '2026-01-01')
-    await page.fill('#yr-amount-0', '1000')
-    await check(page)
-    await page.goto('/#/relief')
-    await page.fill('#rl-base', '20000000')
-    await check(page)
+    test('サンプルを入れた一覧・集計・ホーム・書類の画面', async ({ page }) => {
+      await seed(page, {}, '', { guide: true })
+      await expect(page.getByRole('dialog', { name: 'はじめての方へ' })).toBeVisible()
+      await check(page)
+      await page.getByRole('button', { name: 'サンプルを入れて試す' }).click()
+      await expect(page.getByTestId('doc-row').first()).toBeVisible()
+      await check(page)
+      for (const r of ['home', 'stats']) {
+        await page.goto(`./#/${r}`)
+        await expect(pageTitle(page)).toBeVisible()
+        await check(page)
+      }
+      await page.getByRole('button', { name: '表で見る' }).click()
+      await check(page)
+      await page.goto('./#/list')
+      await page.locator('.doc-row__title').first().click()
+      await expect(page.locator('.print-sheet')).toBeVisible()
+      await check(page)
+    })
+
+    test('入力済み・エラー表示中', async ({ page }) => {
+      const inv = docRec('invoice', bizDoc('invoice', { withholding: 'on', template: 'modern', registrationNumber: '1234' }), { status: 'issued' })
+      await seed(page, {
+        [draftKey('terms')]: { ...VALID_TERMS, clientName: '', paymentMethod: 'note' },
+        [storeKey('docs')]: [inv],
+        [storeKey('parties')]: [{ id: 'p', name: '株式会社サンプル', address: '東京', memo: 'メモ', honorific: '御中', contact: '', paymentTerms: 'end-1-end' }],
+        [storeKey('items')]: [{ id: 'i', description: 'ロゴ', unitPrice: '1000', unit: '式', rate: 'standard' }],
+      })
+      await expect(page.locator('.issue--error').first()).toBeVisible()
+      await check(page)
+      await page.goto(`./#/doc/${inv.id}`)
+      await expect(page.locator('.issue--error').first()).toBeVisible()
+      await check(page)
+      await page.goto('./#/book')
+      await check(page)
+    })
+
+    test('用途別ページ', async ({ page }) => {
+      await seed(page, {}, 'home')
+      for (const p of ALL_PAGES) {
+        await page.goto(`./${p.path}`)
+        await expect(page.locator('#hero-h')).toBeVisible()
+        await check(page)
+      }
+    })
   })
-})
+}

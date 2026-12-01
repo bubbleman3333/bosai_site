@@ -42,7 +42,7 @@ const entry = (i: number) => ({
 
 describe('store', () => {
   it('T-S1 取引先の保存と読み込み', () => {
-    const list = [{ id: 'a', name: '株式会社サンプル', address: '東京', memo: '' }]
+    const list = [{ id: 'a', name: '株式会社サンプル', address: '東京', memo: '', honorific: '御中' as const, contact: '', paymentTerms: '' }]
     expect(saveParties(list)).toBe(true)
     expect(loadParties()).toEqual(list)
   })
@@ -73,8 +73,8 @@ describe('store', () => {
   })
   it('T-S6 バックアップの書き出しと読み込み', () => {
     saveProfile({ name: '山田', registrationNumber: 'T7000012050002', address: '', bankInfo: '', logo: 'data:image/png;base64,AAAA' })
-    saveParties([{ id: 'p', name: 'A社', address: '', memo: 'm' }])
-    saveItems([{ id: 'i', description: 'デザイン', unitPrice: '1000', rate: 'standard' }])
+    saveParties([{ id: 'p', name: 'A社', address: '', memo: 'm', honorific: '御中', contact: '', paymentTerms: '' }])
+    saveItems([{ id: 'i', description: 'デザイン', unitPrice: '1000', unit: '', rate: 'standard' as const }])
     addHistory(entry(1))
     saveDraft('invoice', { ...emptyInvoice(), issuerName: '山田' })
     const b = exportBackup(new Date('2026-11-30T00:00:00Z'))
@@ -85,7 +85,7 @@ describe('store', () => {
     expect(exportBackup(new Date('2026-11-30T00:00:00Z'))).toEqual(b)
   })
   it('T-S7 不正なバックアップは何も変えない', () => {
-    saveParties([{ id: 'p', name: 'A社', address: '', memo: '' }])
+    saveParties([{ id: 'p', name: 'A社', address: '', memo: '', honorific: '御中', contact: '', paymentTerms: '' }])
     expect(importBackup('{"app":"other"}').ok).toBe(false)
     expect(importBackup('not json').ok).toBe(false)
     const bad = { ...exportBackup(), profile: { ...loadProfile(), logo: 'data:image/svg+xml;base64,AAAA' } }
@@ -93,7 +93,7 @@ describe('store', () => {
     expect(loadParties()).toHaveLength(1)
   })
   it('読み込み中に保存が失敗したら元に戻す', () => {
-    saveParties([{ id: 'p', name: 'A社', address: '', memo: '' }])
+    saveParties([{ id: 'p', name: 'A社', address: '', memo: '', honorific: '御中', contact: '', paymentTerms: '' }])
     const text = JSON.stringify({ ...exportBackup(), parties: [] })
     const orig = ls.setItem.bind(ls)
     let n = 0
@@ -118,9 +118,9 @@ describe('store', () => {
     expect(upsertParty({ name: 'A社', address: '大阪', memo: '' })).toBe('updated')
     expect(loadParties()).toHaveLength(1)
     expect(loadParties()[0].address).toBe('大阪')
-    saveParties(Array.from({ length: PARTY_LIMIT }, (_, i) => ({ id: String(i), name: `社${i}`, address: '', memo: '' })))
+    saveParties(Array.from({ length: PARTY_LIMIT }, (_, i) => ({ id: String(i), name: `社${i}`, address: '', memo: '', honorific: '御中' as const, contact: '', paymentTerms: '' })))
     expect(upsertParty({ name: '新規', address: '', memo: '' })).toBe('limit')
-    expect(saveParties(Array.from({ length: PARTY_LIMIT + 1 }, (_, i) => ({ id: String(i), name: '', address: '', memo: '' })))).toBe(false)
+    expect(saveParties(Array.from({ length: PARTY_LIMIT + 1 }, (_, i) => ({ id: String(i), name: '', address: '', memo: '', honorific: '御中' as const, contact: '', paymentTerms: '' })))).toBe(false)
   })
   it('履歴の写しを請求書として読む', () => {
     addHistory({ ...entry(1), snapshot: { ...emptyInvoice(), issuerName: '写し' } })

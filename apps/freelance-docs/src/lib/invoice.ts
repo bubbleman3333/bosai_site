@@ -16,12 +16,22 @@ const numStr = z
   .string()
   .refine((s) => s === '' || /^-?\d+(\.\d+)?$/.test(s.replace(/,/g, '')), { message: '半角数字で入力してください' })
 
+/** 明細の税区分。exempt は消費税の対象外（立替金・非課税など。税額を計算しない） */
+export const ITEM_RATES = ['standard', 'reduced', 'exempt'] as const
+export type ItemRate = (typeof ITEM_RATES)[number]
+export const ITEM_RATE_LABEL: Record<ItemRate, string> = { standard: '10%', reduced: '8%（軽減）', exempt: '対象外' }
+
 export const invoiceItemSchema = z.object({
   description: z.string(),
   quantity: numStr,
+  /** 単位（式・時間・個など。任意） */
+  unit: z.string().default(''),
   unitPrice: numStr,
-  rate: z.enum(['standard', 'reduced']),
+  rate: z.enum(ITEM_RATES),
 })
+
+export const TEMPLATES = { standard: '標準', simple: 'シンプル（合計を大きく）', modern: 'モダン（色帯）', classic: 'クラシック（罫線）' } as const
+export type TemplateKey = keyof typeof TEMPLATES
 
 export const invoiceSchema = z.object({
   issuerName: z.string(),
@@ -39,9 +49,11 @@ export const invoiceSchema = z.object({
   items: z.array(invoiceItemSchema),
   notes: z.string(),
   /** 見た目のテンプレート。記載事項はどちらでも同じ */
-  template: z.enum(['standard', 'simple']),
+  template: z.enum(['standard', 'simple', 'modern', 'classic']),
   /** 源泉徴収税額を差し引くか */
   withholding: z.enum(['none', 'on']),
+  /** 源泉徴収の対象額: 税抜（消費税額が区分されている場合）か税込か */
+  withholdingBase: z.enum(['excluded', 'included']).default('excluded'),
   showLogo: z.boolean(),
   showSeal: z.boolean(),
 })
@@ -49,7 +61,7 @@ export const invoiceSchema = z.object({
 export type InvoiceInput = z.infer<typeof invoiceSchema>
 export type InvoiceItem = z.infer<typeof invoiceItemSchema>
 
-export const emptyItem = (): InvoiceItem => ({ description: '', quantity: '1', unitPrice: '', rate: 'standard' })
+export const emptyItem = (): InvoiceItem => ({ description: '', quantity: '1', unit: '', unitPrice: '', rate: 'standard' })
 
 export const emptyInvoice = (): InvoiceInput => ({
   issuerName: '',
@@ -68,17 +80,21 @@ export const emptyInvoice = (): InvoiceInput => ({
   notes: '',
   template: 'standard',
   withholding: 'none',
+  withholdingBase: 'excluded',
   showLogo: true,
   showSeal: true,
 })
 
-const toNum = (s: string) => {
-  const n = Number((s ?? '').replace(/,/g, ''))
+export const toNum = (s: string | undefined) => {
+  const n = Number((s ?? '').replace(/[,，\s]/g, ''))
   return Number.isFinite(n) ? n : 0
 }
 
 /** 明細の金額（1円未満は切り捨て） */
-export const lineAmount = (it: InvoiceItem) => Math.floor(toNum(it.quantity) * toNum(it.unitPrice))
+export const lineAmount = (it: Pick<InvoiceItem, 'quantity' | 'unitPrice'>) => {
+  const v = Math.round(toNum(it.quantity) * toNum(it.unitPrice) * 1e6) / 1e6
+  return v < 0 ? -Math.floor(-v) : Math.floor(v)
+}
 
 export interface RateSummary {
   rate: TaxRateKey
@@ -97,8 +113,14 @@ export interface InvoiceTotals {
   byRate: RateSummary[]
   grandTotal: number
   totalTax: number
-  /** 税抜合計 */
+  /** 課税対象の税抜合計 */
   totalExcluded: number
+  /** 消費税の対象外の明細の合計 */
+  exemptTotal: number
+  /** 小計（税抜）= 課税対象の税抜合計 + 対象外 */
+  subtotalExcluded: number
+  /** 源泉徴収の対象額 */
+  withholdingBaseAmount: number
   /** 源泉徴収税額（withholding が on のとき。対象は税抜合計） */
   withholdingTax: number
   /** 差引ご請求額 = 税込合計 − 源泉徴収税額 */
@@ -110,7 +132,7 @@ export interface InvoiceTotals {
  * 適格請求書の端数処理は「一の適格請求書につき、税率ごとに1回」（品目ごとの端数処理の合計は不可）。
  */
 export function calcInvoiceTotals(
-  inv: Pick<InvoiceInput, 'items' | 'priceMode' | 'rounding'> & Partial<Pick<InvoiceInput, 'withholding'>>,
+  inv: Pick<InvoiceInput, 'items' | 'priceMode' | 'rounding'> & Partial<Pick<InvoiceInput, 'withholding' | 'withholdingBase'>>,
 ): InvoiceTotals {
   const byRate: RateSummary[] = []
   for (const key of ['standard', 'reduced'] as TaxRateKey[]) {
@@ -132,14 +154,20 @@ export function calcInvoiceTotals(
     }
     byRate.push({ rate: key, percent: pct, subtotal, tax, totalIncluded, totalExcluded })
   }
-  const grandTotal = byRate.reduce((s, r) => s + r.totalIncluded, 0)
+  const exemptTotal = inv.items.filter((i) => i.rate === 'exempt').reduce((s, it) => s + lineAmount(it), 0)
+  const taxableIncluded = byRate.reduce((s, r) => s + r.totalIncluded, 0)
+  const grandTotal = taxableIncluded + exemptTotal
   const totalExcluded = byRate.reduce((s, r) => s + r.totalExcluded, 0)
-  const withholdingTax = inv.withholding === 'on' ? calcWithholding(Math.max(0, totalExcluded)) : 0
+  const withholdingBaseAmount = Math.max(0, inv.withholdingBase === 'included' ? taxableIncluded : totalExcluded)
+  const withholdingTax = inv.withholding === 'on' ? calcWithholding(withholdingBaseAmount) : 0
   return {
     byRate,
     grandTotal,
     totalTax: byRate.reduce((s, r) => s + r.tax, 0),
     totalExcluded,
+    exemptTotal,
+    subtotalExcluded: totalExcluded + exemptTotal,
+    withholdingBaseAmount,
     withholdingTax,
     netPayable: grandTotal - withholdingTax,
   }
@@ -185,8 +213,14 @@ export function checkInvoice(inv: InvoiceInput): Issue[] {
   if (!blank(inv.transactionDateEnd) && !blank(inv.transactionDate) && inv.transactionDateEnd < inv.transactionDate) {
     issues.push({ field: 'transactionDateEnd', severity: 'warning', message: '取引期間の終わりが始まりより前です。' })
   }
+  if (inv.withholding === 'on' && inv.withholdingBase === 'included') {
+    issues.push({ field: 'withholdingBase', severity: 'info', message: '消費税額を区分して記載している請求書では、源泉徴収の対象を税抜の金額にできます（国税庁 No.6929）。' })
+  }
   if (inv.items.some((i) => i.rate === 'reduced')) {
     issues.push({ severity: 'info', message: '軽減税率の明細には「※」を付け、「※は軽減税率対象」と自動で表記します（記載事項3）。' })
   }
   return issues
 }
+
+/** 税区分の表示（10% / 8% / 対象外） */
+export const rateLabel = (rate: ItemRate) => (rate === 'exempt' ? '対象外' : `${TAX_RATES[rate].percent}%`)

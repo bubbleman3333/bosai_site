@@ -1,26 +1,17 @@
 import { useState } from 'react'
-import { HISTORY_LIMIT, SENT_VIA, addHistory, loadHistory, type HistoryEntry } from '../lib/store'
+import { normalizeTerms, makeRecord, putDoc } from '../lib/docs'
+import type { TermsInput } from '../lib/freelanceTerms'
+import { SENT_VIA, type DocRecord } from '../lib/store'
+import { todayIso } from '../lib/dates'
+import { notify } from '../hooks/useStore'
 
-const today = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-/** 発行・送付を端末内の履歴に記録する */
-export function RecordIssue(props: {
-  kind: HistoryEntry['kind']
-  counterpart: string
-  docDate: string
-  total?: number
-  snapshot: Record<string, unknown>
-}) {
+/** 取引条件明示書の発行・送付を書類一覧に記録する（端末内のみ） */
+export function RecordTerms({ terms }: { terms: TermsInput }) {
   const [open, setOpen] = useState(false)
-  const [sentVia, setSentVia] = useState<HistoryEntry['sentVia']>('email')
-  const [sentAt, setSentAt] = useState(today())
+  const [sentVia, setSentVia] = useState<NonNullable<DocRecord['sentVia']>>('email')
+  const [sentAt, setSentAt] = useState(todayIso())
   const [memo, setMemo] = useState('')
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
-  const full = open && loadHistory().length >= HISTORY_LIMIT
-
   return (
     <div className="record no-print">
       <button type="button" className="btn btn--secondary" aria-expanded={open} onClick={() => { setOpen(!open); setResult(null) }}>
@@ -28,7 +19,7 @@ export function RecordIssue(props: {
       </button>
       {result && (
         <p className={`msg msg--${result.ok ? 'ok' : 'error'}`} role="status">
-          {result.text} {result.ok && <a href="#/history">履歴を見る</a>}
+          {result.text} {result.ok && <a href="#/list">書類一覧を見る</a>}
         </p>
       )}
       {open && (
@@ -36,9 +27,10 @@ export function RecordIssue(props: {
           className="record__form"
           onSubmit={(e) => {
             e.preventDefault()
-            const ok = addHistory({ kind: props.kind, counterpart: props.counterpart, docDate: props.docDate, total: props.total, sentVia, sentAt, memo, snapshot: props.snapshot })
-            setResult(ok ? { ok, text: '履歴に記録しました。' } : { ok, text: '保存できませんでした。画像を小さくするか、履歴を減らしてください。' })
-            if (ok) {
+            const r = putDoc(makeRecord('terms', normalizeTerms(terms), { status: 'issued', sentVia, sentAt, memo }))
+            notify()
+            setResult(r.ok ? { ok: true, text: '書類一覧に記録しました。' } : { ok: false, text: r.error })
+            if (r.ok) {
               setOpen(false)
               setMemo('')
             }
@@ -46,8 +38,8 @@ export function RecordIssue(props: {
         >
           <div className="grid-2">
             <div className="field">
-              <label htmlFor={`rec-via-${props.kind}`}>送付方法</label>
-              <select id={`rec-via-${props.kind}`} value={sentVia} onChange={(e) => setSentVia(e.target.value as HistoryEntry['sentVia'])}>
+              <label htmlFor="rec-via-terms">送付方法</label>
+              <select id="rec-via-terms" value={sentVia} onChange={(e) => setSentVia(e.target.value as typeof sentVia)}>
                 {Object.entries(SENT_VIA).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -56,15 +48,14 @@ export function RecordIssue(props: {
               </select>
             </div>
             <div className="field">
-              <label htmlFor={`rec-at-${props.kind}`}>送付日</label>
-              <input id={`rec-at-${props.kind}`} type="date" value={sentAt} onChange={(e) => setSentAt(e.target.value)} />
+              <label htmlFor="rec-at-terms">送付日</label>
+              <input id="rec-at-terms" type="date" value={sentAt} onChange={(e) => setSentAt(e.target.value)} />
             </div>
           </div>
           <div className="field">
-            <label htmlFor={`rec-memo-${props.kind}`}>メモ（任意）</label>
-            <input id={`rec-memo-${props.kind}`} value={memo} onChange={(e) => setMemo(e.target.value)} />
+            <label htmlFor="rec-memo-terms">メモ（任意）</label>
+            <input id="rec-memo-terms" value={memo} onChange={(e) => setMemo(e.target.value)} />
           </div>
-          {full && <p className="msg msg--warning">履歴が{HISTORY_LIMIT}件あります。記録すると最も古いものが消えます。</p>}
           <p className="hint">記録はこの端末のブラウザの中だけにあります。送付の証拠にはなりません。明示した事実は、送ったメール等を保存してください。</p>
           <button type="submit" className="btn btn--primary">
             この内容で記録

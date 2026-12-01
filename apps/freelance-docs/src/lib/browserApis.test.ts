@@ -4,7 +4,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMemoryStorage, type MemoryStorage } from '../test/memoryStorage'
 import { initAnalytics, setAnalyticsSink, track } from './analytics'
-import { consumeFlash, setFlash } from './flash'
 import { readImageAsDataUrl } from './image'
 import { hasErrors } from './issues'
 import { DRAFT_PREFIX, clearDraft, hasDraft, loadDraft, loadDraftRaw, saveDraft } from './storage'
@@ -12,14 +11,6 @@ import { DRAFT_PREFIX, clearDraft, hasDraft, loadDraft, loadDraftRaw, saveDraft 
 afterEach(() => {
   vi.unstubAllGlobals()
   setAnalyticsSink(null)
-})
-
-describe('flash', () => {
-  it('一度だけ取り出せる', () => {
-    setFlash('a', 'b')
-    expect(consumeFlash()).toEqual(['a', 'b'])
-    expect(consumeFlash()).toEqual([])
-  })
 })
 
 describe('issues', () => {

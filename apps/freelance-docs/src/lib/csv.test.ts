@@ -24,8 +24,8 @@ describe('invoiceToCsvRows', () => {
   const inv: InvoiceInput = {
     ...emptyInvoice(),
     items: [
-      { description: '作業', quantity: '3', unitPrice: '1000', rate: 'standard' },
-      { description: '菓子', quantity: '2', unitPrice: '500', rate: 'reduced' },
+      { description: '作業', quantity: '3', unit: '', unitPrice: '1000', rate: 'standard' },
+      { description: '菓子', quantity: '2', unit: '', unitPrice: '500', rate: 'reduced' },
     ],
   }
   it('T-V5 明細と税率ごとの合計', () => {
@@ -41,7 +41,7 @@ describe('invoiceToCsvRows', () => {
     expect(parseCsv(toCsv(rows))).toEqual(rows)
   })
   it('源泉徴収の行', () => {
-    const rows = invoiceToCsvRows({ ...inv, withholding: 'on', items: [{ description: 'x', quantity: '1', unitPrice: '100000', rate: 'standard' }] })
+    const rows = invoiceToCsvRows({ ...inv, withholding: 'on', items: [{ description: 'x', quantity: '1', unit: '', unitPrice: '100000', rate: 'standard' }] })
     expect(rows.find((r) => r[0] === '源泉徴収税額')?.[4]).toBe('10210')
     expect(rows.find((r) => r[0] === '差引ご請求額')?.[4]).toBe('99790')
   })
