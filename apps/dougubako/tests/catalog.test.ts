@@ -25,6 +25,7 @@ const LANDING_SOURCES: Record<string, string> = {
   hiroba: 'hiroba/src/site.ts',
   kujibiki: 'kujibiki/src/site.ts',
   hakaru: 'hakaru/src/site.ts',
+  iro: 'iro/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
 
@@ -152,6 +153,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     hiroba: 'hiroba/src/otherTools.ts',
     kujibiki: 'kujibiki/src/otherTools.ts',
     hakaru: 'hakaru/src/otherTools.ts',
+    iro: 'iro/src/otherTools.ts',
   };
 
   it('公開中の Web ツールすべてにある（tojiru は別の作業で足す）', () => {
