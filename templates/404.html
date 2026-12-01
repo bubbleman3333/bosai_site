@@ -9,4 +9,19 @@
   <a class="button ghost" href="{{ url('area/') }}">都道府県から見る</a>
   <a class="button ghost" href="{{ url('quake/') }}">最近の地震</a>
 </p>
+{# 同じ GitHub Pages に無料ツール（/bosai_site/<名前>/）が同居しており、その存在しない URL もこの 404 になる。
+   防災サイトは別ドメインでも配信するので、ツールへのリンクは絶対 URL にする #}
+{% set tools = "https://bubbleman3333.github.io/bosai_site/" %}
+<h2>無料ツールをお探しの方へ</h2>
+<p><a href="{{ tools }}tools/">無料ツールの一覧（どうぐばこ）</a>から探せます。</p>
+<ul>
+  <li><a href="{{ tools }}mojikazoe/">文字数カウント</a></li>
+  <li><a href="{{ tools }}hizuke/">日付・日数・年齢の計算</a></li>
+  <li><a href="{{ tools }}sanyo/">消費税・手取り・ローンの計算</a></li>
+  <li><a href="{{ tools }}chijimi/">画像の圧縮・リサイズ・変換</a></li>
+  <li><a href="{{ tools }}tojiru/">PDF の結合・分割</a></li>
+  <li><a href="{{ tools }}qrin/">QR コードの作成・読み取り</a></li>
+  <li><a href="{{ tools }}freelance-docs/">請求書・見積書・領収書の作成</a></li>
+  <li><a href="{{ tools }}tatekae/">割り勘・立替の精算</a></li>
+</ul>
 {% endblock %}

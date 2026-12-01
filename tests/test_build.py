@@ -200,6 +200,14 @@ def test_404は検索避けにする(built):
     assert f"{SITE_URL}/404.html" not in (out / "sitemap.xml").read_text(encoding="utf-8")
 
 
+def test_404から無料ツールの入口へ行ける(built):
+    # 同じ Pages に同居するツールの存在しない URL もこの 404 になるため
+    out, _ = built
+    html = (out / "404.html").read_text(encoding="utf-8")
+    assert 'href="https://bubbleman3333.github.io/bosai_site/tools/"' in html
+    assert 'href="https://bubbleman3333.github.io/bosai_site/mojikazoe/"' in html
+
+
 def test_データが空でもビルドできる(tmp_path):
     out = tmp_path / "dist"
     pages = Builder(out, SITE_URL, now=NOW, data_dir=tmp_path / "からっぽ", root=ROOT).build()
