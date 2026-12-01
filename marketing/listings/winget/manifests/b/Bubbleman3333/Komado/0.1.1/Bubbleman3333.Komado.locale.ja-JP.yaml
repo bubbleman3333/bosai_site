@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Komado
+PackageVersion: 0.1.1
+PackageLocale: ja-JP
+Publisher: bubbleman3333
+PublisherUrl: https://github.com/bubbleman3333
+PublisherSupportUrl: https://github.com/bubbleman3333/bosai_site/issues
+PackageName: Komado
+PackageUrl: https://bubbleman3333.github.io/bosai_site/tools/desktop/
+License: 無料（一部機能は有料の Pro 版で拡張予定）
+ShortDescription: 画面の隅の小さな丸い窓で使うポモドーロタイマーと、作業時間の自動記録のデスクトップアプリ
+Description: 画面の隅の小さな丸い窓で使うポモドーロタイマーと、作業時間の自動記録のデスクトップアプリ。データはパソコンの中だけに保存します。
+Moniker: komado
+Tags:
+  - pomodoro
+  - timer
+  - time-tracking
+  - productivity
+  - japanese
+ReleaseNotesUrl: https://github.com/bubbleman3333/bosai_site/releases/tag/komado-v0.1.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

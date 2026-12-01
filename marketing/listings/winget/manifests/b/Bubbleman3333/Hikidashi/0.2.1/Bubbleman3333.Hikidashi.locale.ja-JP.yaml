@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Hikidashi
+PackageVersion: 0.2.1
+PackageLocale: ja-JP
+Publisher: bubbleman3333
+PublisherUrl: https://github.com/bubbleman3333
+PublisherSupportUrl: https://github.com/bubbleman3333/bosai_site/issues
+PackageName: Hikidashi
+PackageUrl: https://bubbleman3333.github.io/bosai_site/tools/desktop/
+License: 無料（一部機能は有料の Pro 版で拡張予定）
+ShortDescription: Ctrl+Shift+V で、過去にコピーした文字・画像や変数入りの定型文を呼び出して貼り付けるデスクトップアプリ
+Description: Ctrl+Shift+V で、過去にコピーした文字・画像や変数入りの定型文を呼び出して貼り付けるデスクトップアプリ。データはパソコンの中だけに保存します。
+Moniker: hikidashi
+Tags:
+  - clipboard
+  - clipboard-manager
+  - snippets
+  - productivity
+  - japanese
+ReleaseNotesUrl: https://github.com/bubbleman3333/bosai_site/releases/tag/hikidashi-v0.2.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

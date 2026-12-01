@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: Bubbleman3333.Hikidashi
+PackageVersion: 0.2.1
+PackageLocale: en-US
+Publisher: bubbleman3333
+PublisherUrl: https://github.com/bubbleman3333
+PackageName: Hikidashi
+PackageUrl: https://bubbleman3333.github.io/bosai_site/tools/desktop/
+License: Freeware
+ShortDescription: Clipboard history and text snippets with variables, opened with Ctrl+Shift+V
+Description: Hikidashi opens with Ctrl+Shift+V (Cmd+Shift+V on Mac) from any app. Pick a past clipboard item (text or image) or a snippet with variables such as {date} and paste it straight into the previous app. History is stored only on your computer. Japanese UI.
+Tags:
+  - clipboard
+  - clipboard-manager
+  - snippets
+  - productivity
+  - japanese
+ReleaseNotesUrl: https://github.com/bubbleman3333/bosai_site/releases/tag/hikidashi-v0.2.1
+ManifestType: locale
+ManifestVersion: 1.6.0
