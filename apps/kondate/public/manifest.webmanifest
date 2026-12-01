@@ -1,0 +1,17 @@
+{
+  "name": "Kondate（こんだて）分量の換算・献立・買い物リスト",
+  "short_name": "Kondate",
+  "description": "大さじ・小さじのグラム換算、人数換算、1週間の献立の自動作成、買い物リスト。データは端末の中だけ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#a8401f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
