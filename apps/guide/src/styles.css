@@ -383,8 +383,9 @@ summary:focus-visible,
 .toc li {
   margin: 4px 0;
 }
-.toc__d3 {
-  margin-left: 1em !important;
+.toc ul {
+  margin: 2px 0;
+  padding-left: 1.2em;
   list-style: circle;
   font-size: 14px;
 }

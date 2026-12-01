@@ -32,6 +32,7 @@ export function renderMarkdown(md: string, ctx: RenderCtx, where = '本文'): Re
   const articleRefs: string[] = [];
   const errors: string[] = [];
   let n = 0;
+  let tables = 0;
 
   const resolveHref = (href: string): string => {
     if (href.startsWith('tool:')) {
@@ -83,7 +84,8 @@ export function renderMarkdown(md: string, ctx: RenderCtx, where = '本文'): Re
         };
         const head = `<tr>${token.header.map((c) => cell(c, 'th')).join('')}</tr>`;
         const rows = token.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('');
-        return `<div class="table-wrap" tabindex="0" role="region" aria-label="表"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>\n`;
+        const label = `表${++tables}（${token.header.map((c) => c.text).join('・').slice(0, 40)}）`;
+        return `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(label)}"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>\n`;
       },
     },
   });

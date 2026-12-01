@@ -169,7 +169,23 @@ function toolBoxHtml(o: SiteOpts, ref: string): string {
 }
 
 function tocHtml(toc: TocItem[]): string {
-  const items = toc.map((t) => `<li class="toc__d${t.depth}"><a href="#${t.id}">${esc(t.text)}</a></li>`).join('');
+  // H3 は直前の H2 の下に入れ子にする（番号は H2 だけに付く）
+  let items = '';
+  let open = false;
+  for (const t of toc) {
+    const link = `<a href="#${t.id}">${esc(t.text)}</a>`;
+    if (t.depth === 3 && items) {
+      items += `${open ? '' : '<ul>'}<li>${link}</li>`;
+      open = true;
+    } else {
+      if (open) items += '</ul>';
+      if (items) items += '</li>';
+      items += `<li>${link}`;
+      open = false;
+    }
+  }
+  if (open) items += '</ul>';
+  if (items) items += '</li>';
   return `<nav class="toc" aria-labelledby="toc-title"><details open><summary id="toc-title">目次</summary><ol>${items}</ol></details></nav>`;
 }
 
@@ -257,7 +273,7 @@ export function topPage(o: SiteOpts, all: Article[]): Page {
 <p class="search__status" id="search-status" role="status" aria-live="polite"></p>
 </form>
 </section>
-<nav class="cat-nav" aria-labelledby="cat-nav-title"><h2 id="cat-nav-title" class="sr-only">カテゴリ</h2><ul>
+<nav class="cat-nav" aria-labelledby="cat-nav-title"><h2 id="cat-nav-title" class="sr-only">カテゴリから探す</h2><ul>
 ${CATEGORIES.map((c) => `<li><a href="${o.base}${categoryPath(c)}" style="--cat:${c.color}">${esc(c.name)}<span>${counts.get(c.id)} 本</span></a></li>`).join('\n')}
 </ul></nav>
 <section id="articles" class="list" aria-labelledby="articles-title"><h2 id="articles-title">記事一覧<span class="list__count">（${all.length} 本）</span></h2>

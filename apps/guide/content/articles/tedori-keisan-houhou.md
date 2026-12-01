@@ -14,7 +14,6 @@ sources:
     as_of: 2026年12月時点
   - name: 厚生労働省「令和8年度 雇用保険料率のご案内」
     as_of: 2026年12月時点
-    url: https://www.mhlw.go.jp/content/001672589.pdf
   - name: 国税庁「タックスアンサー No.2260 所得税の税率」
     as_of: 2026年12月時点
     url: https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm
