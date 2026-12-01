@@ -1,0 +1,16 @@
+{
+  "name": "Sanyo（さんよう）お金の計算まとめ",
+  "short_name": "Sanyo",
+  "description": "消費税・割引・手取り・ローン・積立・時給換算・％・単価比較・割り勘の計算",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0f6b4f",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
