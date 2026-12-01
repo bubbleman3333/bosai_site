@@ -10,7 +10,7 @@ test('印刷レイアウト: A4 横は幅 281mm、A3 横は 404mm。広告・ボ
   await tab(page, '印刷・出力');
   await page.getByLabel('メモ（連絡事項など。印刷の下に出ます）').fill('12/25 は棚卸しです');
   await page.getByLabel('メモ（連絡事項など。印刷の下に出ます）').blur();
-  await expect(page.locator('#page-size')).toHaveText('@page{size:A4 landscape;margin:8mm}');
+  expect(await page.locator('#page-size').evaluate((e) => e.textContent)).toBe('@page{size:A4 landscape;margin:8mm}');
   await page.emulateMedia({ media: 'print' });
   const sheet = page.locator('#print-root .print-sheet');
   await expect(sheet).toBeVisible();
@@ -36,7 +36,7 @@ test('印刷レイアウト: A4 横は幅 281mm、A3 横は 404mm。広告・ボ
   await page.emulateMedia({ media: 'screen' });
   await page.getByRole('radio', { name: 'A3 横' }).check();
   await page.getByRole('radio', { name: '白黒' }).check();
-  await expect(page.locator('#page-size')).toHaveText('@page{size:A3 landscape;margin:8mm}');
+  await expect.poll(() => page.locator('#page-size').evaluate((e) => e.textContent)).toBe('@page{size:A3 landscape;margin:8mm}');
   await page.emulateMedia({ media: 'print' });
   const w3 = (await sheet.boundingBox())!.width;
   expect(Math.abs(w3 - 404 * PX_PER_MM)).toBeLessThan(2);

@@ -41,3 +41,10 @@ export async function downloadText(page: Page, click: () => Promise<void>): Prom
   const p = await d.path();
   return { name: d.suggestedFilename(), text: readFileSync(p!, 'utf8'), d };
 }
+
+/** セルをクリックして、表にフォーカスが入ったのを確かめる（このあとキーを押す） */
+export async function pick(page: Page, r: number, d: number) {
+  await cell(page, r, d).click();
+  await expect(cell(page, r, d)).toHaveAttribute('aria-selected', 'true');
+  await expect(grid(page)).toBeFocused();
+}

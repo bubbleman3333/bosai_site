@@ -134,7 +134,7 @@ export function Auto({ sheet: s, violations, onChange, notify, goGrid }: Props) 
         {work.length === 0 ? (
           <p class="empty">勤務パターンがありません。「勤務パターン」タブで追加してください。</p>
         ) : (
-          <div class="table-scroll">
+          <div class="table-scroll" tabIndex={0} role="region" aria-label="必要人数の表（横にスクロールできます）">
             <table class="req-table">
               <caption class="sr">勤務パターンごと・曜日ごとの必要人数</caption>
               <thead>

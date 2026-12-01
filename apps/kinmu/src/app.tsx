@@ -53,23 +53,18 @@ export function App({ page, pageTab, pageTemplate, pageView }: Props) {
     toastTimer.current = window.setTimeout(() => setToast(''), 3500);
   }, []);
 
-  // 保存（変更のたびに端末へ）
-  const firstSave = useRef(true);
-  useEffect(() => {
-    if (firstSave.current) {
-      firstSave.current = false;
-      // はじめての人の表は、何か変えるまで保存しない（ランディングを見ただけで表が増えないように）
-      if (!loadIndex().some((m) => m.id === sheet.id)) return;
-    }
-    if (!saveSheet(sheet)) notify('ブラウザに保存できませんでした（容量がいっぱいかもしれません）');
+  // 保存（変更のたびに、その場で端末へ。はじめての人の表は何か変えるまで保存しない）
+  const persist = useCallback((s: Sheet) => {
+    if (!saveSheet(s)) notify('ブラウザに保存できませんでした（容量がいっぱいかもしれません）');
     setIndex(loadIndex());
-  }, [sheet]);
+  }, []);
 
   const update = useCallback((next: Sheet, history = true) => {
     if (history) hist.current.push(sheetRef.current);
     const s = { ...next, updatedAt: Date.now() };
     sheetRef.current = s;
     setSheet(s);
+    persist(s);
     setTick((t) => t + 1);
   }, []);
   const undo = useCallback(() => {
@@ -77,6 +72,7 @@ export function App({ page, pageTab, pageTemplate, pageView }: Props) {
     if (p) {
       sheetRef.current = p;
       setSheet(p);
+      persist(p);
       setTick((t) => t + 1);
     }
   }, []);
@@ -85,6 +81,7 @@ export function App({ page, pageTab, pageTemplate, pageView }: Props) {
     if (p) {
       sheetRef.current = p;
       setSheet(p);
+      persist(p);
       setTick((t) => t + 1);
     }
   }, []);
@@ -196,7 +193,7 @@ export function App({ page, pageTab, pageTemplate, pageView }: Props) {
             >
               {t.label}
               {t.id === 'auto' && errorCount > 0 && (
-                <span class="badge" aria-label={`違反 ${errorCount} 件`}>
+                <span class="badge" aria-hidden="true" title={`守れていない条件 ${errorCount} 件`}>
                   {errorCount}
                 </span>
               )}

@@ -22,7 +22,10 @@ export function SheetBar({ sheet: s, index, onOpen, onCreate, onDelete, onRename
   const [open, setOpen] = useState(false);
   const next = addMonth(s.year, s.month, 1);
   const [form, setForm] = useState({ title: '', year: next.year, month: next.month, template: suggest ?? 'simple', mode: 'copy' as 'copy' | 'template', sample: true });
-  const suggestTpl = suggest ? TEMPLATES.find((t) => t.id === suggest) : undefined;
+  const found = suggest ? TEMPLATES.find((t) => t.id === suggest) : undefined;
+  // いまの表がすでにそのテンプレートの勤務パターンなら案内しない
+  const same = !!found && found.patterns.length === s.patterns.length && found.patterns.every((p) => s.patterns.some((x) => x.id === p.id));
+  const suggestTpl = same ? undefined : found;
 
   const openNew = (mode: 'copy' | 'template', template?: string) => {
     const n = addMonth(s.year, s.month, mode === 'copy' ? 1 : 0);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { cell, downloadText, generate, grid, open, tab, watchExternal } from './helpers.ts';
+import { cell, downloadText, generate, grid, open, pick, tab, watchExternal } from './helpers.ts';
 
 test.describe('シフト表を作る流れ', () => {
   test('メンバー登録 → 自動作成 → 手直し → 集計（外部への通信 0 件）', async ({ page, context }) => {
@@ -22,21 +22,21 @@ test.describe('シフト表を作る流れ', () => {
     await last.getByLabel('時給').blur();
     await last.getByLabel('日数 上限').fill('8');
     await last.getByLabel('日数 上限').blur();
-    await page.getByText('まとめて追加').click();
+    await page.locator('summary', { hasText: 'まとめて追加' }).click();
     await page.getByLabel('名前の一覧').fill('加藤\n吉田');
     await page.getByRole('button', { name: 'まとめて追加' }).click();
     await expect(page.getByRole('heading', { name: 'メンバー（9 人）' })).toBeVisible();
 
     // 希望休（K キー）と、同じ日に入れない組み合わせ
     await tab(page, 'シフト表');
-    await cell(page, 0, 4).click();
+    await pick(page, 0, 4);
     await page.keyboard.press('Shift+ArrowRight');
     await page.keyboard.press('k');
     await expect(cell(page, 0, 4).locator('.wish')).toHaveCount(1);
     await expect(cell(page, 0, 5).locator('.wish')).toHaveCount(1);
     await tab(page, '自動作成');
-    await page.getByLabel('1 人目').selectOption({ label: '佐藤' });
-    await page.getByLabel('2 人目').selectOption({ label: '鈴木' });
+    await page.getByRole('combobox', { name: '1 人目' }).selectOption({ label: '佐藤' });
+    await page.getByRole('combobox', { name: '2 人目' }).selectOption({ label: '鈴木' });
     await page.getByRole('button', { name: '組み合わせを追加' }).click();
     await expect(page.locator('.ov-list')).toContainText('佐藤 と 鈴木');
 
@@ -49,7 +49,7 @@ test.describe('シフト表を作る流れ', () => {
     await expect(page.locator('td.need.short')).toHaveCount(0);
 
     // 手直し: 1/10 の山田を遅番に（数字キー 2）→ 固定される
-    await cell(page, 0, 10).click();
+    await pick(page, 0, 10);
     await page.keyboard.press('2');
     await expect(cell(page, 0, 10).locator('.v')).toHaveText('遅');
     await expect(cell(page, 0, 10)).toHaveClass(/locked/);
@@ -75,7 +75,7 @@ test.describe('シフト表を作る流れ', () => {
 
   test('キーボード入力・元に戻す・やり直し・コピーと貼り付け・なぞってぬる・週間表示', async ({ page }) => {
     await open(page);
-    await cell(page, 0, 1).click();
+    await pick(page, 0, 1);
     await page.keyboard.press('1');
     await page.keyboard.press('2');
     await expect(cell(page, 0, 1).locator('.v')).toHaveText('早');
@@ -145,8 +145,9 @@ test.describe('シフト表を作る流れ', () => {
 
   test('保存と復元（再読み込み・複数の表・翌月の表・削除）', async ({ page }) => {
     await open(page);
-    await cell(page, 0, 1).click();
+    await pick(page, 0, 1);
     await page.keyboard.press('2');
+    await expect(cell(page, 0, 1).locator('.v')).toHaveText('遅');
     await page.reload();
     await expect(page.locator('#app')).toHaveAttribute('data-mounted', '');
     await expect(cell(page, 0, 1).locator('.v')).toHaveText('遅');
@@ -161,20 +162,20 @@ test.describe('シフト表を作る流れ', () => {
     await expect(cell(page, 0, 1).locator('.v')).toHaveText('');
     // テンプレートから新しく作る
     await page.getByRole('button', { name: '新しく作る' }).click();
-    await dlg.getByLabel('テンプレート').selectOption('kaigo');
+    await dlg.getByRole('combobox', { name: 'テンプレート' }).selectOption('kaigo');
     await dlg.getByLabel(/^名前/).fill('2F 介護');
     await dlg.getByRole('button', { name: '作る' }).click();
     await expect(page.locator('.chip', { hasText: '夜勤' })).toBeVisible();
-    const sel = page.getByLabel('シフト表', { exact: true });
+    const sel = page.getByRole('combobox', { name: 'シフト表' });
     await expect(sel.locator('option')).toHaveCount(3);
     await page.reload();
-    await expect(page.getByLabel('シフト表', { exact: true })).toHaveValue(await sel.inputValue());
+    await expect(page.getByRole('combobox', { name: 'シフト表' })).toHaveValue(await sel.inputValue());
     // 1 月の表に戻ると、手で入れた遅番が残っている
-    await page.getByLabel('シフト表', { exact: true }).selectOption({ label: '2027年1月 シフト表（2027年1月）' });
+    await page.getByRole('combobox', { name: 'シフト表' }).selectOption({ label: '2027年1月 シフト表（2027年1月）' });
     await expect(cell(page, 0, 1).locator('.v')).toHaveText('遅');
     page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: '削除', exact: true }).click();
-    await expect(page.getByLabel('シフト表', { exact: true }).locator('option')).toHaveCount(2);
+    await expect(page.getByRole('combobox', { name: 'シフト表' }).locator('option')).toHaveCount(2);
   });
 
   test('希望休の受付: URL を開いて希望を出す → 返信を取り込む → 自動作成で守る', async ({ page, context }) => {
@@ -183,7 +184,7 @@ test.describe('シフト表を作る流れ', () => {
     await open(page);
     await tab(page, '希望休');
     await page.getByRole('button', { name: '受付 URL を作る' }).click();
-    const url = await page.getByLabel('受付 URL').inputValue();
+    const url = await page.getByLabel('受付 URL', { exact: true }).inputValue();
     expect(url).toMatch(/\/bosai_site\/kinmu\/#kibou=[A-Za-z0-9_-]+$/);
     // メンバーの画面
     const staff = await context.newPage();
@@ -191,18 +192,18 @@ test.describe('シフト表を作る流れ', () => {
     await staff.goto(url);
     await expect(staff.getByRole('heading', { name: '2027年1月の希望を出す' })).toBeVisible();
     await expect(staff.getByRole('tablist')).toHaveCount(0);
-    await staff.getByLabel('あなたの名前').selectOption('佐藤');
-    for (const d of [6, 7, 20]) await staff.getByRole('button', { name: new RegExp(`^1月${d}日`) }).click();
+    await staff.getByRole('combobox', { name: 'あなたの名前' }).selectOption('佐藤');
+    for (const d of [6, 7, 20]) await staff.getByRole('button', { name: new RegExp(`^1月\\s*${d}\\s*日`) }).click();
     await staff.getByRole('radio', { name: '早番の希望' }).check();
-    await staff.getByRole('button', { name: /^1月12日/ }).click();
-    await expect(staff.getByRole('button', { name: /^1月6日/ })).toHaveAttribute('aria-pressed', 'true');
+    await staff.getByRole('button', { name: /^1月\s*12\s*日/ }).click();
+    await expect(staff.getByRole('button', { name: /^1月\s*6\s*日/ })).toHaveAttribute('aria-pressed', 'true');
     const reply = await staff.getByLabel(/返信用の文字列/).inputValue();
     expect(reply).toContain('休み希望: 6, 7, 20');
     expect(reply).toContain('早 希望: 12');
     expect(reply).toMatch(/KINMU1:[A-Za-z0-9_-]+/);
     await staff.close();
     // 取り込む（手書きの 1 行もまぜる）
-    await page.getByLabel('返ってきた希望').fill(`${reply}\n高橋 3,4`);
+    await page.getByRole('textbox', { name: '返ってきた希望' }).fill(`${reply}\n高橋 3,4`);
     await page.getByRole('button', { name: '取り込む' }).click();
     await expect(page.getByRole('status').filter({ hasText: '取り込みました' })).toContainText('佐藤、高橋');
     await expect(page.locator('.wish-list')).toContainText('佐藤：休み希望 6日、7日、20日');
@@ -218,14 +219,14 @@ test.describe('シフト表を作る流れ', () => {
     await generate(page);
     await tab(page, '印刷・出力');
     const csv = await downloadText(page, () => page.getByRole('button', { name: 'Excel 用 CSV' }).click());
-    expect(csv.name).toBe('2027年1月_シフト表_2027-01.csv');
+    expect(csv.name).toBe('shift_2027-01.csv');
     expect(csv.text.startsWith('﻿氏名,1/1(金・祝),1/2(土)')).toBe(true);
     expect(csv.text.split('\r\n')[1]).toMatch(/^山田,[早遅休]/);
     const utf8 = await downloadText(page, () => page.getByRole('button', { name: 'CSV（UTF-8）' }).click());
     expect(utf8.text.startsWith('氏名,')).toBe(true);
-    await page.getByLabel('メンバー', { exact: true }).selectOption({ label: '佐藤' });
+    await page.getByRole('combobox', { name: 'メンバー' }).selectOption({ label: '佐藤' });
     const ics = await downloadText(page, () => page.getByRole('button', { name: 'カレンダー用ファイル（.ics）' }).click());
-    expect(ics.name).toBe('佐藤_2027-01.ics');
+    expect(ics.name).toBe('shift_2027-01_member2.ics');
     expect(ics.text).toContain('BEGIN:VCALENDAR');
     expect(ics.text).toMatch(/DTSTART;TZID=Asia\/Tokyo:202701\d\dT(090000|130000)/);
     const [png] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '画像（PNG）' }).click()]);

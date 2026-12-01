@@ -178,11 +178,16 @@ export function KibouForm({ req, base }: { req: KibouRequest; base: string }) {
                 key={d.day}
                 class={`kf-d dow-${d.dow} ${d.holiday ? 'hol' : ''} ${v ? 'on' : ''}`}
                 aria-pressed={!!v}
-                aria-label={`${req.m}月${d.day}日（${WEEK_JA[d.dow]}${d.holiday ? `・${d.holiday}` : ''}）${v ? ` ${v === 'off' ? '休み希望' : `${v}の希望`}` : ''}`}
                 onClick={() => toggle(d.day)}
               >
+                <span class="sr">{req.m}月</span>
                 <span class="kf-n">{d.day}</span>
+                <span class="sr">
+                  日（{WEEK_JA[d.dow]}
+                  {d.holiday ? `・${d.holiday}` : ''}）
+                </span>
                 {v && <span class="kf-m">{label(v)}</span>}
+                {v && <span class="sr">{v === 'off' ? 'み希望' : 'の希望'}</span>}
               </button>
             );
           })}

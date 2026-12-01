@@ -822,7 +822,7 @@ td.need.ok {
   color: var(--ok-fg);
 }
 .need-n {
-  opacity: 0.85;
+  font-weight: 400;
 }
 .keys {
   margin-top: 10px;

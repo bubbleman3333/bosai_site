@@ -288,6 +288,9 @@ export function Grid(p: Props) {
             onCopy={onCopy}
             onPaste={onPaste}
             onPointerMove={onMove}
+            onClick={() => {
+              if (document.activeElement !== tableRef.current) tableRef.current?.focus({ preventScroll: true });
+            }}
           >
             <thead>
               <tr>

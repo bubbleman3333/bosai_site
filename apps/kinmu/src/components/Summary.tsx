@@ -48,7 +48,7 @@ export function Summary({ sheet: s, latePremium, onLatePremium }: Props) {
           <input type="checkbox" checked={latePremium} onChange={(e) => onLatePremium((e.currentTarget as HTMLInputElement).checked)} />
           深夜の割増の目安を入れる
         </label>
-        <div class="table-scroll">
+        <div class="table-scroll" tabIndex={0} role="region" aria-label="人ごとの集計の表（横にスクロールできます）">
           <table class="sum-table">
             <caption class="sr">メンバーごとの勤務日数・時間・人件費の目安</caption>
             <thead>
@@ -125,7 +125,7 @@ export function Summary({ sheet: s, latePremium, onLatePremium }: Props) {
           <span class="lg ok">ちょうど</span>
           <span class="lg over">超過</span>
         </div>
-        <div class="table-scroll">
+        <div class="table-scroll" tabIndex={0} role="region" aria-label="日ごとの過不足の表（横にスクロールできます）">
           <table class="day-table">
             <caption class="sr">日ごと・勤務パターンごとの人数と必要人数</caption>
             <thead>

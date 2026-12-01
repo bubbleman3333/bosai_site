@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { patternsCsv, safeFileName, toCsv, toIcs } from '../lib/exporters.ts';
+import { patternsCsv, toCsv, toIcs } from '../lib/exporters.ts';
 import { sheetPng } from '../lib/png.ts';
 import { PAPER_MM, printLayout } from '../lib/print.ts';
 import { makeBackup, parseBackup, type Prefs } from '../lib/store.ts';
@@ -22,7 +22,8 @@ export function Output({ sheet: s, prefs, onPrefs, onChange, allSheets, onImport
   const [who, setWho] = useState(s.members[0]?.id ?? '');
   const [withOff, setWithOff] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const base = safeFileName(`${s.title}_${s.year}-${String(s.month).padStart(2, '0')}`);
+  // ファイル名は英数字だけ（日本語の名前は一部のブラウザで「download」になるため）
+  const base = `shift_${s.year}-${String(s.month).padStart(2, '0')}`;
   const work = s.patterns.filter((p) => p.kind === 'work' || p.kind === 'night');
   const L = printLayout({ paper: prefs.paper, days: 31, members: s.members.length, footRows: work.length, summary: prefs.printSummary, note: prefs.printNote && !!s.note.trim() });
   const tooMany = L.rowH <= 5 && s.members.length > 0;
@@ -86,7 +87,7 @@ export function Output({ sheet: s, prefs, onPrefs, onChange, allSheets, onImport
           <button type="button" class="btn" onClick={() => download(toCsv(s), `${base}_utf8.csv`, 'text/csv;charset=utf-8')}>
             CSV（UTF-8）
           </button>
-          <button type="button" class="btn" onClick={() => download(toCsv(s, { excel: true, label: 'name' }), `${base}_名前.csv`, 'text/csv;charset=utf-8')}>
+          <button type="button" class="btn" onClick={() => download(toCsv(s, { excel: true, label: 'name' }), `${base}_names.csv`, 'text/csv;charset=utf-8')}>
             CSV（勤務名で）
           </button>
           <button
@@ -102,7 +103,7 @@ export function Output({ sheet: s, prefs, onPrefs, onChange, allSheets, onImport
           >
             画像（PNG）
           </button>
-          <button type="button" class="btn" onClick={() => download(patternsCsv(s), `${safeFileName(s.title)}_勤務パターン.csv`, 'text/csv;charset=utf-8')}>
+          <button type="button" class="btn" onClick={() => download(patternsCsv(s), `${base}_patterns.csv`, 'text/csv;charset=utf-8')}>
             勤務パターンの一覧（CSV）
           </button>
         </div>
@@ -130,7 +131,7 @@ export function Output({ sheet: s, prefs, onPrefs, onChange, allSheets, onImport
             disabled={!who}
             onClick={() => {
               const m = s.members.find((x) => x.id === who);
-              if (m) download(toIcs(s, m.id, { includeOff: withOff }), `${safeFileName(`${m.name}_${s.year}-${String(s.month).padStart(2, '0')}`)}.ics`, 'text/calendar;charset=utf-8');
+              if (m) download(toIcs(s, m.id, { includeOff: withOff }), `${base}_member${s.members.indexOf(m) + 1}.ics`, 'text/calendar;charset=utf-8');
             }}
           >
             カレンダー用ファイル（.ics）
