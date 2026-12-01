@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>Hikidashi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>Hikidashi</div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-history" aria-selected="true" data-tab="history">履歴</button>
+    <button role="tab" id="tab-templates" aria-selected="false" data-tab="templates">定型文</button>
+    <button role="tab" id="tab-settings" aria-selected="false" data-tab="settings">設定</button>
+  </nav>
+</header>
+
+<main>
+  <section id="panel-history" class="panel" role="tabpanel" aria-labelledby="tab-history">
+    <input id="search" class="search" type="search" placeholder="履歴を検索（↑↓で選んで Enter でコピー）" autocomplete="off" aria-label="履歴を検索">
+    <p id="paused-banner" class="banner" hidden>記録を一時停止中です（設定から再開できます）</p>
+    <ul id="history-list" class="list" aria-label="クリップボード履歴"></ul>
+    <p id="history-empty" class="empty" hidden>まだ履歴がありません。何かをコピーすると、ここにたまります。</p>
+    <footer class="panel-foot">
+      <span id="history-count" class="muted"></span>
+      <button id="clear-history" class="btn-ghost">ピン以外を消す</button>
+    </footer>
+  </section>
+
+  <section id="panel-templates" class="panel" role="tabpanel" aria-labelledby="tab-templates" hidden>
+    <input id="tpl-search" class="search" type="search" placeholder="定型文を検索" autocomplete="off" aria-label="定型文を検索">
+    <ul id="template-list" class="list" aria-label="定型文"></ul>
+    <footer class="panel-foot">
+      <span id="template-count" class="muted"></span>
+      <button id="new-template" class="btn">＋ 新しい定型文</button>
+    </footer>
+
+    <form id="tpl-form" class="sheet" hidden>
+      <h2 id="tpl-form-title">定型文を編集</h2>
+      <label>名前<input id="tpl-name" maxlength="80" required></label>
+      <label>本文<textarea id="tpl-body" rows="8" required></textarea></label>
+      <p class="hint">使える変数: <code>{日付}</code> <code>{時刻}</code> <code>{曜日}</code> <code>{クリップボード}</code> <code>{入力:相手の名前}</code>（使うときに入力）</p>
+      <p id="tpl-error" class="error" role="alert"></p>
+      <div class="row">
+        <button type="button" id="tpl-delete" class="btn-ghost danger">削除</button>
+        <span class="spacer"></span>
+        <button type="button" id="tpl-cancel" class="btn-ghost">キャンセル</button>
+        <button type="submit" class="btn">保存</button>
+      </div>
+    </form>
+
+    <form id="input-form" class="sheet" hidden>
+      <h2 id="input-title">入力してください</h2>
+      <div id="input-fields"></div>
+      <div class="preview" id="input-preview" aria-live="polite"></div>
+      <div class="row">
+        <span class="spacer"></span>
+        <button type="button" id="input-cancel" class="btn-ghost">キャンセル</button>
+        <button type="submit" class="btn">コピー</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="panel-settings" class="panel settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <label class="check"><input type="checkbox" id="set-halfwidth"> コピーするとき、全角の英数字・記号を半角にそろえる</label>
+    <label class="check"><input type="checkbox" id="set-paused"> クリップボードの記録を一時停止する（パスワードを扱うときなど）</label>
+    <div class="card">
+      <h2>呼び出し</h2>
+      <p>どのアプリからでも <kbd id="shortcut-label">Ctrl+Shift+V</kbd> で開きます。項目を選んで Enter でコピーし、そのまま貼り付けられます。</p>
+      <p id="shortcut-warning" class="error" hidden>ショートカットを登録できませんでした。ほかのアプリが同じキーを使っている可能性があります。トレイのアイコンからも開けます。</p>
+    </div>
+    <div class="card">
+      <h2>プラン</h2>
+      <p id="plan-text"></p>
+    </div>
+    <div class="card">
+      <h2>データ</h2>
+      <p class="muted">履歴と定型文はこのパソコンの中にだけ保存され、外部には送信しません。</p>
+      <p class="muted small" id="data-file"></p>
+    </div>
+    <p class="muted small" id="version"></p>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="../core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
