@@ -1,0 +1,17 @@
+{
+  "name": "Tedori（てどり）フリマの手数料・利益計算",
+  "short_name": "Tedori",
+  "description": "メルカリ・ラクマ・Yahoo!フリマの手数料・送料・手取り・利益を計算（非公式）",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3fbfa",
+  "theme_color": "#0b7c7c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
