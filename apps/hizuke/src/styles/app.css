@@ -480,3 +480,25 @@ table.hayami.holidays tr.hk-substitute td, table.hayami.holidays tr.hk-citizens 
 @media print {
   .toolbar, .result-actions, .site-footer, .ad-slot, .seo .related { display: none; }
 }
+
+/* ほかの無料ツール（フッターとページ下部。全ツールの入口 Dougubako と関連ツールへのリンク） */
+.other-tools { margin: 0 0 12px; }
+.other-tools-h { margin: 0 0 4px; font-weight: 700; }
+.other-tools-list { margin: 0; padding-left: 1.2em; }
+.other-tools-list li { margin: 6px 0; }
+.other-tools-desc { display: block; font-size: 0.9em; }
+
+/* ツール本体（#app）は JS で描画される。描画前は下の説明文などを隠し、
+   ツールが入ったときに押し下げられる見た目のずれ（CLS）を防ぐ。
+   JS が読めなかったときのために 3 秒後には必ず表示する */
+@media (scripting: enabled) {
+  #app:not([data-mounted]) ~ * {
+    visibility: hidden;
+    animation: app-reveal 0s 3s forwards;
+  }
+}
+@keyframes app-reveal {
+  to {
+    visibility: visible;
+  }
+}

@@ -57,7 +57,11 @@ describe('公開用メタ情報', () => {
     expect(heroHtml(ALL_PAGES[1], '/app/')).toContain('<a href="/app/">')
     const body = seoBodyHtml(ALL_PAGES[1], '/app/')
     expect(body).toContain('よくある質問')
-    expect(body.match(/<li><a /g)).toHaveLength(ALL_PAGES.length - 1)
+    const related = body.slice(body.indexOf('id="related-h"'), body.indexOf('</nav>'))
+    expect(related.match(/<li><a /g)).toHaveLength(ALL_PAGES.length - 1)
+    // ページ下部の「ほかの無料ツール」（全ツールの入口と関連ツール。既定の置き場所は /bosai_site/）
+    expect(body).toContain('<a href="/bosai_site/tools/">')
+    expect(seoBodyHtml(ALL_PAGES[1], '/app/', '/x/')).toContain('<a href="/x/sanyo/">')
   })
   it('テンプレートを埋める', () => {
     const html = renderPage('<head><!--HEAD--></head><div id="seo-hero"><!--HERO--></div><div id="root" data-route="home"></div><!--SEO_BODY-->', ALL_PAGES[1], PROD)

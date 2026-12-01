@@ -2,6 +2,8 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { headTags } from './scripts/lib/meta.mjs';
 import { APP_DESCRIPTION, APP_SHORT_NAME, APP_TITLE } from './src/config';
+import { SEO_DESCRIPTION, SEO_TITLE, aboutHtml, jsonLd } from './src/seo';
+import { siteUrlOf } from './scripts/lib/meta.mjs';
 
 // 単一エントリ（index.html）。作成画面と閲覧ページは location.hash で切り替える。
 // base を相対パスにして、静的ホスティングのどのパスに置いても動くようにする。
@@ -11,7 +13,10 @@ function appMeta(env: Record<string, string>): Plugin {
   return {
     name: 'inbound-signs-meta',
     transformIndexHtml(html) {
-      return html.replace('<!--app-meta-->', headTags(env, { title: APP_TITLE, description: APP_DESCRIPTION, themeColor: '#C8371F' }));
+      const site = siteUrlOf(env.VITE_SITE_URL);
+      return html
+        .replace('<!--app-meta-->', headTags(env, { title: SEO_TITLE, description: SEO_DESCRIPTION, themeColor: '#C8371F', jsonLd: site ? jsonLd(site) : undefined }))
+        .replace('<!--seo-about-->', () => aboutHtml());
     },
   };
 }

@@ -79,7 +79,7 @@ test.describe('タイプページ・404', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.name);
       await expect(page.getByText('あなたの推し活タイプは…')).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'あなたも診断する' })).toHaveCount(2);
-      await expect(page).toHaveTitle(`${t.name}｜推し活いきもの診断`);
+      await expect(page).toHaveTitle(`${t.name}の特徴とあるある｜推し活いきもの診断`);
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${SITE}/og/${t.id}.png`);
     }
     await expectNoHorizontalScroll(page);

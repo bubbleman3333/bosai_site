@@ -68,10 +68,15 @@ describe('search', () => {
     expect(search(index, 'デスクトップアプリ').some((h) => h.href === '/bosai_site/tools/desktop/')).toBe(true);
   });
 
-  it('近日公開は soon の印がつき、同点なら公開中のものが先', () => {
-    const hit = search(index, 'tojiru')[0];
-    expect(hit.key).toBe('tojiru');
+  it('近日公開は soon の印がつく', () => {
+    const hit = search(index, 'tedori')[0];
+    expect(hit.key).toBe('tedori');
     expect(hit.soon).toBe(true);
+    expect(search(index, 'tojiru')[0].soon).toBe(false);
+  });
+
+  it('「pdf 結合」で PDF 結合のページへ直接', () => {
+    expect(hrefs('pdf 結合')[0]).toBe('/bosai_site/tojiru/ketsugou/');
   });
 
   it('見つからない語は 0 件', () => {

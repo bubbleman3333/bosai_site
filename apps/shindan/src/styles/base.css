@@ -219,6 +219,7 @@ ul.reset { padding: 0; margin: 0; }
 .legal-date { color: var(--c-ink-soft); margin-top: 20px; }
 .legal-nav, .footer-links { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 16px 0 8px; }
 .legal-nav a, .footer-links a { font-weight: 700; color: var(--c-purple-deep); min-height: 32px; display: inline-flex; align-items: center; }
+.other-tools-h { width: 100%; text-align: center; font-weight: 700; }
 .table-wrap { overflow-x: auto; }
 .legal table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .legal th, .legal td { border: 1px solid var(--c-line); padding: 6px 8px; text-align: left; vertical-align: top; }

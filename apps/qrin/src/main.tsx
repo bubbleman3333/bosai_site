@@ -5,3 +5,5 @@ import './styles/app.css';
 const root = document.getElementById('app')!;
 root.textContent = '';
 render(<App pageId={root.dataset.page ?? 'top'} />, root);
+// 描画が済んだ印（CSS が説明文の表示をここまで待つ。見た目のずれ防止）
+root.setAttribute('data-mounted', '');

@@ -12,6 +12,7 @@ import { holidaysOfYear, isForecastYear, OFFICIAL_UNTIL } from './lib/holidays.t
 import { yearWarekiLabel, ERAS } from './lib/wareki.ts';
 import { DEFAULT_BIZ, countBusinessDays } from './lib/business.ts';
 import { longWeekends } from './lib/calendar.ts';
+import { DEFAULT_APPS_ROOT, otherToolsSectionHtml, withOtherTools } from './otherTools.ts';
 
 export const APP_NAME = 'Hizuke';
 export const APP_NAME_JA = 'ひづけ';
@@ -582,7 +583,7 @@ export function heroHtml(p: Page, base: string): string {
 }
 
 /** 説明・使い方・FAQ・用途別リンク（JS なしでも読める静的 HTML） */
-export function seoBodyHtml(p: Page, base: string): string {
+function seoBodyCore(p: Page, base: string): string {
   const sections = p.sections
     .map((s, i) => `<section class="seo-block" aria-labelledby="sec-${i}-h"><h2 id="sec-${i}-h">${esc(s.h)}</h2>${s.body.map((b) => `<p>${esc(b)}</p>`).join('')}</section>`)
     .join('\n');
@@ -688,7 +689,7 @@ export function gradeTableHtml(year = new Date().getFullYear()): string {
 }
 
 /** 全ページ共通のフッター */
-export function footerHtml(base: string, email: string, year: number): string {
+function footerCore(base: string, email: string, year: number): string {
   const mail = mailtoHref(email, MAIL_SUBJECT);
   const contact = mail ? `<a href="${esc(mail)}">お問い合わせ</a>` : '<span>お問い合わせ（準備中）</span>';
   return `<footer class="site-footer">
@@ -710,12 +711,22 @@ export function contactHtml(email: string): string {
 }
 
 /** ページの HTML（テンプレートのプレースホルダーを埋める） */
-export function renderPage(template: string, page: Page, o: { siteUrl: string; base: string; noindex: boolean; year: number }): string {
+export function renderPage(template: string, page: Page, o: { siteUrl: string; base: string; noindex: boolean; appsRoot?: string; year: number }): string {
   const p = resolvePage(page, o.year);
   const init = p.init ? ` data-init="${esc(JSON.stringify(p.init))}"` : '';
   return template
     .replace('<!--HEAD-->', headHtml({ siteUrl: o.siteUrl, path: p.path, title: p.title, description: p.description, noindex: o.noindex, page: p }))
     .replace('<!--HERO-->', heroHtml(p, o.base))
-    .replace('<!--SEO_BODY-->', seoBodyHtml(p, o.base))
+    .replace('<!--SEO_BODY-->', seoBodyHtml(p, o.base, o.appsRoot))
     .replace(/data-page="[^"]*"/, `data-page="${p.id}" data-tool="${p.tool}"${init}`);
+}
+
+/** 説明セクション＋ページ下部の「ほかの無料ツール」 */
+export function seoBodyHtml(p: Page, base: string, appsRoot: string = DEFAULT_APPS_ROOT): string {
+  return `${seoBodyCore(p, base)}\n${otherToolsSectionHtml(appsRoot)}`;
+}
+
+/** 全ページ共通のフッター（先頭に「ほかの無料ツール」） */
+export function footerHtml(base: string, email: string, year: number, appsRoot: string = DEFAULT_APPS_ROOT): string {
+  return withOtherTools(footerCore(base, email, year), appsRoot);
 }
