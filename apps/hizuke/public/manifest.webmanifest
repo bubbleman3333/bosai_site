@@ -1,0 +1,15 @@
+{
+  "name": "Hizuke（ひづけ）日付・日数・年齢・和暦の計算",
+  "short_name": "ひづけ",
+  "description": "日数・何日後・営業日・締め切り・年齢・和暦・時間の計算。入力した内容は外部に送信しません。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#1f5a85",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
