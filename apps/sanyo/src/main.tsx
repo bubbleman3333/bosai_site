@@ -1,0 +1,13 @@
+import { render } from 'preact';
+import { App } from './app.tsx';
+import './styles/app.css';
+
+const root = document.getElementById('app')!;
+let init: Record<string, string> | undefined;
+try {
+  init = root.dataset.init ? JSON.parse(root.dataset.init) : undefined;
+} catch {
+  init = undefined;
+}
+root.textContent = '';
+render(<App pageId={root.dataset.page ?? 'top'} pageTool={root.dataset.tool} init={init} />, root);
