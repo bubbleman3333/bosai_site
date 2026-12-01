@@ -1,9 +1,13 @@
 # デスクトップアプリ Hikidashi を Mac・Windows・Linux 向けにビルドし、GitHub Releases に置く。
-# 起動方法: タグ hikidashi-v0.1.0 などを push する、または Actions 画面から手動実行。
+# 起動方法: apps/hikidashi を変更して main に入れる（package.json の version でリリースを作る）、
+# タグ hikidashi-v0.1.0 などを push する、または Actions 画面から手動実行。
+# 同じ version のリリースがすでにあるときは、ビルドだけして上書きしない。
 name: hikidashi-release
 
 on:
   push:
+    branches: [main]
+    paths: ["apps/hikidashi/**", ".github/workflows/hikidashi-release.yml"]
     tags: ["hikidashi-v*"]
   workflow_dispatch:
 
@@ -51,16 +55,32 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/hikidashi-v')
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
     steps:
+      - uses: actions/checkout@v4
+      - name: バージョンを決める
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./apps/hikidashi/package.json').version")
+          echo "tag=hikidashi-v$v" >> "$GITHUB_OUTPUT"
+          if gh release view "hikidashi-v$v" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/download-artifact@v4
+        if: steps.v.outputs.exists == 'false'
         with:
           path: dist
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
+        if: steps.v.outputs.exists == 'false'
         with:
-          name: Hikidashi ${{ github.ref_name }}
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Hikidashi ${{ steps.v.outputs.tag }}
           files: dist/*
           body: |
             クリップボード履歴と、変数入りの定型文をショートカット一発で呼び出すデスクトップアプリです。
