@@ -1,0 +1,17 @@
+{
+  "name": "Keigo（けいご）敬語の言い換えとビジネスメールの文例",
+  "short_name": "Keigo",
+  "description": "敬語の言い換え辞書（尊敬語・謙譲語・二重敬語）、文章の敬語チェック、ビジネスメールの文例メーカー、クッション言葉と時候の挨拶",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#27449c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
