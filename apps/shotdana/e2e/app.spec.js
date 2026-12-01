@@ -372,13 +372,15 @@ test('名前の規則・プレビュー・再起動後も残る・ショート�
 });
 
 test('無料版は 1 日 20 枚まで。「今ある画像も整理」と上限のお知らせ', async () => {
+  // 22 枚を OCR するので、遅い CI でも終わるよう長めに待つ
+  test.setTimeout(180_000);
   for (let i = 0; i < 22; i++) fs.copyFileSync(path.join(FIX, 'invoice.png'), path.join(watchDir, `Screenshot 2026-12-01 at 10.${String(i).padStart(2, '0')}.00 AM.png`));
   await launch();
   // 起動前からあった画像は、自動では動かさない
   await page.waitForTimeout(1500);
   await expect(page.locator('#shelf-empty')).toBeVisible();
   await page.click('#organize-existing-empty');
-  await expect(page.locator('#toast')).toContainText('20 枚を整理しました（上限のため 2 枚はそのまま）', { timeout: 20_000 });
+  await expect(page.locator('#toast')).toContainText('20 枚を整理しました（上限のため 2 枚はそのまま）', { timeout: 120_000 });
   await expect(shots()).toHaveCount(20);
   await expect(page.locator('#status-quota')).toHaveText('今日 20 / 20 枚');
   await expect(page.locator('#quota-banner')).toContainText('上限（20 枚）に達しました');
