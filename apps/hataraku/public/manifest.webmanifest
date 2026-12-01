@@ -1,0 +1,17 @@
+{
+  "name": "Hataraku（はたらく）残業代・有給休暇・勤務時間の計算",
+  "short_name": "Hataraku",
+  "description": "出勤・退勤からの実働とタイムカードの集計、残業代（時間外・深夜・休日・60 時間超）、有給休暇の付与日数と残り、36 協定の上限。入力は外部に送信しません",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f2ea",
+  "theme_color": "#14544d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
