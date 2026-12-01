@@ -1631,3 +1631,18 @@ kbd {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* ツール本体（#app）は JS で描画される。描画前は下の説明文などを隠し、
+   ツールが入ったときに押し下げられる見た目のずれ（CLS）を防ぐ。
+   JS が読めなかったときのために 3 秒後には必ず表示する */
+@media (scripting: enabled) {
+  #app:not([data-mounted]) ~ * {
+    visibility: hidden;
+    animation: app-reveal 0s 3s forwards;
+  }
+}
+@keyframes app-reveal {
+  to {
+    visibility: visible;
+  }
+}

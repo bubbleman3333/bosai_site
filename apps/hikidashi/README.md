@@ -46,6 +46,9 @@
 
 データはこのパソコンの中（`hikidashi.json` と `images/`）にだけ保存し、外部へは送信しません（Pro のライセンス確認のときだけ、キーを Gumroad に送ります）。
 
+**新しい版のお知らせ**: 起動時に、前回から 24 時間以上たっていれば 1 日 1 回だけ GitHub Releases の公開 API（`api.github.com/repos/bubbleman3333/bosai_site/releases`）を読み、新しい版があれば画面の上に小さく知らせます（ダウンロードはボタンを押したときにブラウザで。自動では入れ替えません）。**送るのはリクエストだけ**（`Accept` と固定の `User-Agent: Hikidashi-update-check`）で、設定・履歴・ライセンスなど**あなたの情報は送りません**。設定画面の「新しい版を確認する」でオフにできます。
+**使い方のヒント**: 初回起動から 3 日たってから、1 日 1 つだけ画面の上に出します（閉じる・表示しないを選べます）。設定画面の「ご意見を送る」から、件名に版と OS を入れたメールを送れます。
+
 | | 無料 | Pro |
 |---|---|---|
 | 履歴（文字） | 50 件 | 1,000 件 |
@@ -77,7 +80,7 @@ npm run dist:linux         # インストーラー（Mac/Windows は CI で作�
 - `src/main.js` 常駐・トレイ・ショートカット・クリップボードの監視（0.6 秒ごと、画像は 1.2 秒ごと）・保存。
 - `src/renderer/` 画面（素の HTML/CSS/JS、CSP あり、Node 連携なし）。
 
-E2E 用の環境変数: `HIKIDASHI_USER_DATA`（保存先）、`HIKIDASHI_SHOW_ON_START`、`HIKIDASHI_SKIP_GUIDE`、`HIKIDASHI_FAKE_PASTE`（貼り付けのキー送信を数えるだけにする）、`HIKIDASHI_FAKE_ACTIVE_APP`、`HIKIDASHI_AUTOSTART_DIR`。
+E2E 用の環境変数: `HIKIDASHI_USER_DATA`（保存先）、`HIKIDASHI_SHOW_ON_START`、`HIKIDASHI_SKIP_GUIDE`、`HIKIDASHI_FAKE_PASTE`（貼り付けのキー送信を数えるだけにする）、`HIKIDASHI_FAKE_ACTIVE_APP`、`HIKIDASHI_AUTOSTART_DIR`、`HIKIDASHI_RELEASES_URL`（新しい版の確認先。`off` で確認しない）、`HIKIDASHI_NO_OPEN`（ブラウザ・メールを実際には開かない）。この 2 つはパッケージ化していないときだけ効く。`src/retention.js`・`src/retention-main.js`・`src/renderer/retention.js` は新しい版のお知らせ・ヒント・ご意見（3 アプリ共通）。
 
 ## リリース
 `apps/hikidashi` の変更が main に入ると、`.github/workflows/hikidashi-release.yml` が package.json の version で

@@ -18,6 +18,8 @@ async function launch(env = {}) {
       HIKIDASHI_SKIP_GUIDE: '1',
       HIKIDASHI_FAKE_PASTE: '1',
       HIKIDASHI_AUTOSTART_DIR: path.join(dir, 'autostart'),
+      HIKIDASHI_RELEASES_URL: 'off', // 新しい版の確認で外に出ない（確かめるテストだけローカルに向ける）
+      HIKIDASHI_NO_OPEN: '1',
       ...env,
     },
   });
@@ -648,4 +650,66 @@ test('画面のスクリーンショット', async () => {
   await page.mouse.move(0, 0);
   await page.waitForTimeout(200);
   await shot('screenshot-dark');
+});
+
+test('新しい版のお知らせ（ローカルの確認先）・3 日後からのヒント・ご意見の送り先', async () => {
+  const releases = [
+    { tag_name: 'hikidashi-v99.0.0', html_url: 'https://github.com/bubbleman3333/bosai_site/releases/tag/hikidashi-v99.0.0', draft: false, prerelease: false },
+    { tag_name: 'hikidashi-v100.0.0', html_url: 'https://example.com/pre', draft: false, prerelease: true },
+    { tag_name: 'komado-v200.0.0', html_url: 'https://example.com/komado', draft: false, prerelease: false },
+  ];
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    requests.push({ url: req.url, headers: req.headers, method: req.method });
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify(releases));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${server.address().port}/releases`;
+  // 初回起動から 5 日たったことにする
+  fs.writeFileSync(path.join(dir, 'hikidashi.json'), JSON.stringify({ schemaVersion: 2, retention: { firstLaunchAt: Date.now() - 5 * 86_400_000 } }));
+  try {
+    await launch({ HIKIDASHI_RELEASES_URL: url });
+    await expect(page.locator('#rt-update')).toBeVisible();
+    await expect(page.locator('#rt-update-text')).toContainText('v99.0.0');
+    expect(requests).toHaveLength(1);
+    expect(requests[0].method).toBe('GET');
+    expect(requests[0].headers['user-agent']).toBe('Hikidashi-update-check');
+    await page.locator('#rt-update-open').click();
+    await expect.poll(() => app.evaluate(() => globalThis.retentionTest.opened.at(-1))).toBe(releases[0].html_url);
+    await page.locator('#rt-update-skip').click();
+    await expect(page.locator('#rt-update')).toBeHidden();
+
+    await expect(page.locator('#rt-tip')).toBeVisible();
+    await expect(page.locator('#rt-tip-text')).not.toHaveText('');
+    await page.locator('#rt-tip-close').click();
+    await expect(page.locator('#rt-tip')).toBeHidden();
+
+    await page.locator('#tab-settings').click();
+    await expect(page.locator('#rt-update-check')).toBeChecked();
+    await page.locator('#rt-feedback').click();
+    await expect.poll(() => app.evaluate(() => globalThis.retentionTest.opened.at(-1))).toMatch(/^mailto:[^?]+\?subject=/);
+    const mail = await app.evaluate(() => globalThis.retentionTest.opened.at(-1));
+    expect(decodeURIComponent(mail)).toContain('【ご意見】Hikidashi');
+    await page.locator('#rt-update-check').uncheck();
+
+    // 再起動: 24 時間たっていないので問い合わせない。オフも残る。閉じたヒントはその日は出ない
+    await relaunch({ HIKIDASHI_RELEASES_URL: url });
+    await page.waitForTimeout(1200);
+    expect(requests).toHaveLength(1);
+    await expect(page.locator('#rt-update')).toBeHidden();
+    await expect(page.locator('#rt-tip')).toBeHidden();
+    await page.locator('#tab-settings').click();
+    await expect(page.locator('#rt-update-check')).not.toBeChecked();
+  } finally {
+    server.close();
+  }
+});
+
+test('初回起動の直後はヒントを出さず、確認先が off なら問い合わせない', async () => {
+  await launch();
+  await page.waitForTimeout(800);
+  await expect(page.locator('#rt-tip')).toBeHidden();
+  await expect(page.locator('#rt-update')).toBeHidden();
+  expect(await app.evaluate(() => globalThis.retentionTest.checks)).toBe(0);
 });

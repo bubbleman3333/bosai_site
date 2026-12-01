@@ -21,6 +21,7 @@ const LANDING_SOURCES: Record<string, string> = {
   sanyo: 'sanyo/src/site.ts',
   chijimi: 'chijimi/src/site.ts',
   qrin: 'qrin/src/site.ts',
+  tojiru: 'tojiru/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
 
@@ -29,7 +30,8 @@ const web = TOOLS.filter((t) => t.kind === 'web' && t.status === 'live');
 describe('公開中の Web ツール', () => {
   // GitHub Pages への配置は .github/workflows/hourly.yml の「for app in ...」で apps/<id>/dist を dist/<id> にコピーしている
   const workflow = readFileSync(resolve(REPO, '.github/workflows/hourly.yml'), 'utf8');
-  const deployed = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/);
+  // guide（記事サイト）はツールではないので一覧の対象外
+  const deployed = (workflow.match(/for app in ([^;]+);/)?.[1] ?? '').trim().split(/\s+/).filter((id) => id !== 'guide');
 
   it.each(web.map((t) => [t.id, t] as const))('%s は apps/ にあり、/bosai_site/<id>/ に配置されている', (id) => {
     expect(existsSync(resolve(APPS, id, 'package.json'))).toBe(true);
@@ -129,5 +131,39 @@ describe('データの整合', () => {
   });
   it('公開日時は ISO 形式', () => {
     for (const t of TOOLS) expect(Number.isNaN(Date.parse(t.since))).toBe(false);
+  });
+});
+
+describe('各アプリの「ほかの無料ツール」', () => {
+  // 各アプリのフッター・ページ下部に出す関連ツールの一覧（apps/<id>/.../otherTools.ts）
+  const FILES: Record<string, string> = {
+    mojikazoe: 'mojikazoe/src/otherTools.ts',
+    hizuke: 'hizuke/src/otherTools.ts',
+    sanyo: 'sanyo/src/otherTools.ts',
+    chijimi: 'chijimi/src/otherTools.ts',
+    qrin: 'qrin/src/otherTools.ts',
+    tatekae: 'tatekae/src/otherTools.ts',
+    'freelance-docs': 'freelance-docs/src/config/otherTools.ts',
+    'inbound-signs': 'inbound-signs/src/otherTools.ts',
+    shindan: 'shindan/src/otherTools.ts',
+  };
+
+  it('公開中の Web ツールすべてにある（tojiru は別の作業で足す）', () => {
+    expect(Object.keys(FILES).sort()).toEqual(web.map((t) => t.id).filter((id) => id !== 'tojiru').sort());
+  });
+
+  it.each(Object.entries(FILES))('%s: リンク先は公開中の別のツールで、名前はハブと同じ。入口は tools/', async (id, file) => {
+    const mod = (await import(resolve(APPS, file))) as { OTHER_TOOLS: { id: string; label: string }[]; HUB_DIR: string; DEFAULT_APPS_ROOT: string };
+    expect(mod.HUB_DIR).toBe('tools/');
+    expect(mod.DEFAULT_APPS_ROOT).toBe('/bosai_site/');
+    expect(mod.OTHER_TOOLS.length).toBeGreaterThanOrEqual(2);
+    expect(mod.OTHER_TOOLS.length).toBeLessThanOrEqual(3);
+    for (const o of mod.OTHER_TOOLS) {
+      const t = toolById(o.id);
+      expect(o.id).not.toBe(id);
+      expect(t?.status, o.id).toBe('live');
+      expect(t?.kind).toBe('web');
+      expect(o.label).toBe(t!.label);
+    }
   });
 });

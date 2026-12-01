@@ -30,5 +30,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // ご意見ボックス（mailto）を確かめるため、本番と同じく連絡先を渡してビルドする
+    env: { VITE_CONTACT_EMAIL: 'contact@example.com' },
   },
 });

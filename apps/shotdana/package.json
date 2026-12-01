@@ -1,7 +1,7 @@
 {
   "name": "shotdana",
   "productName": "Shotdana",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "スクリーンショットを OCR で読み取り、わかりやすい名前を付けて年/月のフォルダに自動整理するデスクトップアプリ",
   "main": "src/main.js",
   "private": true,

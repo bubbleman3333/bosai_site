@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('hikidashi', {
   requestAccessibility: call('request-accessibility'),
   hide: call('hide'),
   contact: call('contact'),
+  retention: call('retention'), // (action, arg) 新しい版のお知らせ・ヒント・ご意見
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
   onShown: (fn) => ipcRenderer.on('shown', (_e, tab) => fn(tab)),
 });

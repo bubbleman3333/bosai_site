@@ -3,6 +3,7 @@
  * ここは DOM に触れない純粋なデータと関数だけにする。
  * 連絡先メールアドレスはソースに書かず、ビルド時の環境変数 VITE_CONTACT_EMAIL から渡す。
  */
+import { DEFAULT_APPS_ROOT, otherToolsSectionHtml, withOtherTools } from './otherTools.ts';
 export const APP_NAME = 'Tatekae';
 export const DEFAULT_SITE_URL = 'https://bubbleman3333.github.io/bosai_site/tatekae/';
 export const TITLE = 'Tatekae（たてかえ）｜割り勘・立替の精算をかんたん計算するアプリ';
@@ -147,7 +148,7 @@ export function headHtml(opts: { siteUrl: string; path: string; title: string; d
 }
 
 /** トップの説明セクション（検索エンジンが JS なしでも読める静的 HTML） */
-export function seoBodyHtml(): string {
+function seoBodyCore(): string {
   const cases = USE_CASES.map((c) => `<li class="usecase"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join('');
   const steps = HOWTO.map((h) => `<li><h3>${esc(h.name)}</h3><p>${esc(h.text)}</p></li>`).join('');
   const faq = FAQ.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
@@ -178,7 +179,7 @@ export function seoBodyHtml(): string {
 }
 
 /** 全ページ共通のフッター */
-export function footerHtml(base: string, email: string, year: number): string {
+function footerCore(base: string, email: string, year: number): string {
   const mail = mailtoHref(email, '【お問い合わせ】Tatekae');
   const contact = mail ? `<a href="${esc(mail)}">お問い合わせ</a>` : '<span>お問い合わせ（準備中）</span>';
   return `<footer class="site-footer">
@@ -198,4 +199,14 @@ export function footerHtml(base: string, email: string, year: number): string {
 export function contactHtml(email: string): string {
   const mail = mailtoHref(email, '【お問い合わせ】Tatekae');
   return mail ? `<a href="${esc(mail)}">${esc(email)}</a>（件名「【お問い合わせ】Tatekae」）` : CONTACT_PLACEHOLDER;
+}
+
+/** 説明セクション＋ページ下部の「ほかの無料ツール」 */
+export function seoBodyHtml(appsRoot: string = DEFAULT_APPS_ROOT): string {
+  return `${seoBodyCore()}\n${otherToolsSectionHtml(appsRoot)}`;
+}
+
+/** 全ページ共通のフッター（先頭に「ほかの無料ツール」） */
+export function footerHtml(base: string, email: string, year: number, appsRoot: string = DEFAULT_APPS_ROOT): string {
+  return withOtherTools(footerCore(base, email, year), appsRoot);
 }

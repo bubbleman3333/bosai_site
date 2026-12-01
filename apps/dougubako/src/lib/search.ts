@@ -103,6 +103,11 @@ export function search(index: SearchEntry[], q: string, limit = 12): Hit[] {
       if (!s) return;
       total += s;
     }
+    // 「pdf 結合」→「PDF 結合」のように、語をつなげた形がページ名などと一致するものを上に
+    if (ts.length > 1) {
+      const whole = ts.join('');
+      for (const { text, w } of e.fields) if (text === whole || text.startsWith(whole)) total += (text === whole ? 10 : 6) * w * 2;
+    }
     if (e.soon) total -= 1;
     hits.push({ ...e, score: total });
   });

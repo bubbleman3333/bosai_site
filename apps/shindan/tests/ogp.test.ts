@@ -11,15 +11,15 @@ describe('renderTypeHtml', () => {
   const html = renderTypeHtml(template, TYPE_MAP['go-say'], root);
 
   it('タイプ名入りの title、絶対 URL の og:image / og:url / canonical', () => {
-    expect(html).toContain('<title>実況インコ｜推し活いきもの診断</title>');
+    expect(html).toContain('<title>実況インコの特徴とあるある｜推し活いきもの診断</title>');
     expect(html.match(/<title>/g)).toHaveLength(1);
-    expect(html).toContain('<meta property="og:title" content="実況インコ｜推し活いきもの診断" />');
+    expect(html).toContain('<meta property="og:title" content="実況インコの特徴とあるある｜推し活いきもの診断" />');
     expect(html).toContain('<meta property="og:image" content="https://example.com/og/go-say.png" />');
     expect(html).toContain('<meta property="og:url" content="https://example.com/t/go-say/" />');
     expect(html).toContain('<link rel="canonical" href="https://example.com/t/go-say/" />');
     expect(html).toContain('<meta property="og:type" content="article" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(html).toContain('現場の熱を、そのまま届ける。あなたの推し方をいきものに例える 12 問の診断。');
+    expect(html).toContain('現場の熱を、そのまま届ける。メイン「通う」× サブ「叫ぶ」のタイプの特徴・あるある・強み・相性のいいタイプを紹介。推し活いきもの診断は 12 問・約 1 分・全 12 タイプの無料診断です。');
   });
 
   it('目印コメントが残らない', () => {

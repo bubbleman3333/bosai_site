@@ -14,8 +14,9 @@ import {
   seoBodyHtml,
   sitemapXml,
 } from './src/site.ts';
+import { normalizeAppsRoot } from './src/otherTools.ts';
 
-type Opts = { siteUrl: string; base: string; noindex: boolean; email: string };
+type Opts = { siteUrl: string; base: string; noindex: boolean; email: string; appsRoot: string };
 
 /**
  * HTML の差しこみ（title・canonical・OGP・構造化データ・説明セクション・フッター）と、
@@ -30,8 +31,8 @@ function sitePlugin(o: Opts): Plugin {
       const linkBase = o.base === './' ? '/' : o.base;
       return html
         .replace('<!--HEAD-->', headHtml({ siteUrl: o.siteUrl, path: page.path, title: page.title, description: page.description, noindex: o.noindex, withSchema: page.path === '' }))
-        .replace('<!--SEO_BODY-->', seoBodyHtml())
-        .replace('<!--FOOTER-->', footerHtml(linkBase, o.email, new Date().getFullYear()))
+        .replace('<!--SEO_BODY-->', seoBodyHtml(o.appsRoot))
+        .replace('<!--FOOTER-->', footerHtml(linkBase, o.email, new Date().getFullYear(), o.appsRoot))
         .replace(/<!--CONTACT-->/g, contactHtml(o.email))
         .replace(/%LINK_BASE%/g, linkBase);
     },
@@ -52,7 +53,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL);
   // base は VITE_BASE、無ければ公開 URL のパス（例: /bosai_site/tatekae/）
   const base = normalizeBase(env.VITE_BASE || new URL(siteUrl).pathname);
-  const opts: Opts = { siteUrl, base, noindex: env.VITE_NOINDEX === 'true', email: env.VITE_CONTACT_EMAIL ?? '' };
+  const opts: Opts = { siteUrl, base, noindex: env.VITE_NOINDEX === 'true', email: env.VITE_CONTACT_EMAIL ?? '', appsRoot: normalizeAppsRoot(env.VITE_APPS_ROOT) };
   return {
     base,
     plugins: [preact(), sitePlugin(opts)],

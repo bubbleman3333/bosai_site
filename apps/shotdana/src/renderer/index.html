@@ -30,6 +30,16 @@
   <button id="undo-last" class="btn-ghost small-btn" title="直前の操作を元に戻す（Ctrl+Z）">↶ 元に戻す</button>
 </div>
 <p id="quota-banner" class="banner" hidden></p>
+<div id="rt-update" class="banner rt-note" role="status" hidden>
+  <span id="rt-update-text" class="rt-grow"></span>
+  <button type="button" id="rt-update-open" class="btn small-btn">ダウンロードページを開く</button>
+  <button type="button" id="rt-update-skip" class="btn-ghost small-btn">この版は通知しない</button>
+</div>
+<div id="rt-tip" class="banner rt-note" hidden>
+  <span class="rt-grow"><strong>ヒント</strong> <span id="rt-tip-text"></span></span>
+  <button type="button" id="rt-tip-close" class="btn-ghost small-btn">閉じる</button>
+  <button type="button" id="rt-tip-off" class="btn-ghost small-btn">ヒントを表示しない</button>
+</div>
 
 <main>
   <!-- 棚 -->
@@ -193,6 +203,12 @@
       </div>
 
       <div class="card">
+        <h2>新しい版のお知らせ・ご意見</h2>
+        <label class="check"><input type="checkbox" id="rt-update-check"> <span>新しい版を確認する（1 日 1 回 GitHub に問い合わせます。送るのはリクエストだけで、あなたの情報は送りません）</span></label>
+        <p>使ってみての感想・ほしい機能・不具合を教えてください。<button type="button" id="rt-feedback" class="link">ご意見を送る（メール）</button></p>
+      </div>
+
+      <div class="card">
         <h2>サポート</h2>
         <p>不具合・ご要望はお気軽にどうぞ。<button id="contact" class="link">お問い合わせ（メール）</button></p>
         <p class="muted small" id="version"></p>
@@ -302,5 +318,6 @@
 
 <script src="editor.js"></script>
 <script src="app.js"></script>
+<script src="retention.js" data-api="shotdana"></script>
 </body>
 </html>

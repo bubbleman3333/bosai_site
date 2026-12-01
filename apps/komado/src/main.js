@@ -9,6 +9,8 @@ const store = require('./store');
 const { migrate, migrateSettings, validateBackup, DEFAULT_LICENSE } = require('./migrate');
 const { verifyLicense } = require('./license');
 const { resolveConfig } = require('./config');
+const { setupRetention } = require('./retention-main');
+const { TIPS } = require('./tips');
 
 // テスト時は KOMADO_USER_DATA で保存先を分ける
 if (process.env.KOMADO_USER_DATA) app.setPath('userData', process.env.KOMADO_USER_DATA);
@@ -22,6 +24,7 @@ const cfg = resolveConfig({ isPackaged: app.isPackaged });
 const TICK_MS = 250;
 
 let data = null;
+let retention = null; // 新しい版のお知らせ・ヒント・ご意見
 let win = null;
 let mini = null;
 let tray = null;
@@ -90,6 +93,7 @@ function snapshot() {
     shortcutStatus,
     miniVisible: !!mini && !mini.isDestroyed() && mini.isVisible(),
     sessionCount: data.sessions.length,
+    retention: retention?.view() ?? null,
   };
 }
 
@@ -668,6 +672,7 @@ function registerIpc() {
 app.whenReady().then(() => {
   data = store.load(DATA_FILE());
   if (process.env.KOMADO_SKIP_GUIDE) data.settings.onboarded = true;
+  retention = setupRetention({ app, getData: () => data, changed, tag: 'komado', appName: 'Komado', email: CONTACT_URL.replace(/^mailto:([^?]+).*$/, '$1'), tips: TIPS, envPrefix: 'KOMADO' });
   nativeTheme.themeSource = data.settings.theme;
   // 起動していない間に終わったフェーズは、ここでまとめて処理する
   const r = T.tick(data.timer, data.settings, now());

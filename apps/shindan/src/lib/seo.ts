@@ -42,7 +42,7 @@ export function websiteJsonLd(o: { name: string; url: string; description: strin
   return { '@context': 'https://schema.org', '@type': 'WebSite', ...o };
 }
 
-export function articleJsonLd(o: { headline: string; description: string; url: string; image: string; inLanguage: string; publisher: string }) {
+export function articleJsonLd(o: { headline: string; description: string; url: string; image: string; inLanguage: string; publisher?: string }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -52,8 +52,9 @@ export function articleJsonLd(o: { headline: string; description: string; url: s
     image: o.image,
     inLanguage: o.inLanguage,
     mainEntityOfPage: o.url,
-    author: { '@type': 'Organization', name: o.publisher },
-    publisher: { '@type': 'Organization', name: o.publisher },
+    ...(o.publisher
+      ? { author: { '@type': 'Organization', name: o.publisher }, publisher: { '@type': 'Organization', name: o.publisher } }
+      : {}),
   };
 }
 

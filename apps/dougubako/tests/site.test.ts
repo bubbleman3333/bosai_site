@@ -46,8 +46,8 @@ describe('URL の設定', () => {
 });
 
 describe('ページ', () => {
-  it('トップ・7 カテゴリ・規約 2 ページ', () => {
-    expect(ALL_PAGES.map((p) => p.path)).toEqual(['', 'bunsho/', 'keisan/', 'gazou-pdf/', 'okane/', 'shigoto/', 'kurashi/', 'desktop/', 'terms/', 'privacy/']);
+  it('トップ・7 カテゴリ・更新情報・規約 2 ページ', () => {
+    expect(ALL_PAGES.map((p) => p.path)).toEqual(['', 'bunsho/', 'keisan/', 'gazou-pdf/', 'okane/', 'shigoto/', 'kurashi/', 'desktop/', 'updates/', 'terms/', 'privacy/']);
   });
 
   it.each(ALL_PAGES.map((p) => [p.path || '(top)', p] as const))('%s: title・description・canonical・OGP', (_n, p) => {

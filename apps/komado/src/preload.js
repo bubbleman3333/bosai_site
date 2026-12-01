@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('komado', {
   deactivateLicense: call('deactivate-license'),
   openPurchase: call('open-purchase'),
   contact: call('contact'),
+  retention: call('retention'), // (action, arg) 新しい版のお知らせ・ヒント・ご意見
   hide: call('hide'),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
   onTick: (fn) => ipcRenderer.on('tick', (_e, s) => fn(s)),

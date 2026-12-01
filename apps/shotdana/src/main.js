@@ -13,6 +13,8 @@ const { createWatcher, createOrganizer, listImages } = require('./organizer');
 if (process.env.SHOTDANA_USER_DATA) app.setPath('userData', process.env.SHOTDANA_USER_DATA);
 const DATA_FILE = () => path.join(app.getPath('userData'), 'shotdana.json');
 const THUMB_DIR = () => path.join(app.getPath('userData'), 'thumbs');
+const { setupRetention } = require('./retention-main');
+const { TIPS } = require('./tips');
 const CONTACT_URL = 'mailto:keizaburo.takashiba@gmail.com?subject=' + encodeURIComponent('【お問い合わせ】Shotdana');
 const LIST_LIMIT = 400;
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp' };
@@ -22,6 +24,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'shotdana', privileges: { standa
 let win = null;
 let tray = null;
 let data = null;
+let retention = null; // 新しい版のお知らせ・ヒント・ご意見
 let saveTimer = null;
 let ocr = null;
 let ocrStatus = 'idle';
@@ -122,6 +125,7 @@ function publicState() {
     version: app.getVersion(),
     tokens: core.RULE_TOKENS,
     allTags: core.ALL_TAGS,
+    retention: retention?.view() ?? null,
   };
 }
 
@@ -535,6 +539,7 @@ function watchOnlyNew(name) {
 app.whenReady().then(() => {
   data = store.load(DATA_FILE(), defaultDirs());
   if (process.env.SHOTDANA_SKIP_GUIDE) data.settings.onboarded = true;
+  retention = setupRetention({ app, getData: () => data, changed, tag: 'shotdana', appName: 'Shotdana', email: CONTACT_URL.replace(/^mailto:([^?]+).*$/, '$1'), tips: TIPS, envPrefix: 'SHOTDANA' });
   nativeTheme.themeSource = data.settings.theme || 'system';
   ocr = createOcr({
     cacheDir: path.join(app.getPath('userData'), 'tessdata'),

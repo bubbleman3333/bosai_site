@@ -17,6 +17,19 @@
   <button id="help-btn" class="round" title="キー操作の一覧（F1）" aria-label="キー操作の一覧（F1）">?</button>
 </header>
 
+<div class="rt-bar">
+  <div id="rt-update" class="banner rt-note" role="status" hidden>
+    <span id="rt-update-text" class="rt-grow"></span>
+    <button type="button" id="rt-update-open" class="btn">ダウンロードページを開く</button>
+    <button type="button" id="rt-update-skip" class="btn-ghost">この版は通知しない</button>
+  </div>
+  <div id="rt-tip" class="banner rt-note" hidden>
+    <span class="rt-grow"><strong>ヒント</strong> <span id="rt-tip-text"></span></span>
+    <button type="button" id="rt-tip-close" class="btn-ghost">閉じる</button>
+    <button type="button" id="rt-tip-off" class="btn-ghost">ヒントを表示しない</button>
+  </div>
+</div>
+
 <main>
   <section id="panel-history" class="panel" role="tabpanel" aria-labelledby="tab-history">
     <input id="search" class="search" type="search" placeholder="履歴を検索（↑↓ で選んで Enter）" autocomplete="off" aria-label="履歴を検索" aria-controls="history-list">
@@ -179,6 +192,11 @@
       <p class="muted small" id="data-file"></p>
     </div>
     <div class="card">
+      <h2>新しい版のお知らせ・ご意見</h2>
+      <label class="check"><input type="checkbox" id="rt-update-check"> 新しい版を確認する（1 日 1 回 GitHub に問い合わせます。送るのはリクエストだけで、あなたの情報は送りません）</label>
+      <p>使ってみての感想・ほしい機能・不具合を教えてください。<button type="button" id="rt-feedback" class="link">ご意見を送る（メール）</button></p>
+    </div>
+    <div class="card">
       <h2>お問い合わせ</h2>
       <p>不具合・ご要望は <button type="button" id="contact" class="link">keizaburo.takashiba@gmail.com</button> までお送りください。</p>
     </div>
@@ -261,5 +279,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="../core.js"></script>
 <script src="app.js"></script>
+<script src="retention.js" data-api="hikidashi"></script>
 </body>
 </html>

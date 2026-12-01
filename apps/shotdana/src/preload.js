@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('shotdana', {
   updateSettings: call('update-settings'),
   previewName: call('preview-name'),
   contact: call('contact'),
+  retention: call('retention'), // (action, arg) 新しい版のお知らせ・ヒント・ご意見
   onChanged: (fn) => ipcRenderer.on('changed', (_e, s) => fn(s)),
   onOrganized: (fn) => ipcRenderer.on('organized', (_e, item) => fn(item)),
   onBatchProgress: (fn) => ipcRenderer.on('batch-progress', (_e, p) => fn(p)),
