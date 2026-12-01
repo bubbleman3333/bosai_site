@@ -48,7 +48,7 @@ export async function addExpense(page: Page, e: ExpenseInput) {
   await expect(page.getByRole('status')).toContainText('立替を記録しました');
 }
 
-export async function openTab(page: Page, name: '記録' | '精算' | '設定') {
+export async function openTab(page: Page, name: '記録' | '精算' | '集計' | '設定') {
   await page.getByRole('navigation', { name: 'グループのメニュー' }).getByRole('link', { name: new RegExp(`^${name}`) }).click();
 }
 

@@ -188,12 +188,12 @@ describe('共有文・CSV', () => {
 
   it('CSV: BOM、カンマのエスケープ、数式の無害化、合計', () => {
     const csv = expensesCsv(sample());
-    expect(csv.startsWith('﻿日付,メモ,立て替えた人')).toBe(true);
+    expect(csv.startsWith('\uFEFF日付,カテゴリ,メモ,立て替えた人')).toBe(true);
     expect(csv).toContain('"ホテル, 2泊"');
     expect(csv).toContain("'=SUM(A1)");
-    expect(csv).toContain(',1500,TWD,7080,1770,3540,1770');
-    expect(csv).toContain(',けん,あおい,8460');
-    expect(csv).toContain('精算,払う人,受け取る人,金額(JPY)');
+    expect(csv).toContain('小籠包,けん,1500,TWD,7080,1770,3540,1770');
+    expect(csv).toContain(',,けん,あおい,8460');
+    expect(csv).toContain('精算,,払う人,受け取る人,金額(JPY)');
     expect(csv.split('\r\n').length).toBeGreaterThan(6);
   });
 });

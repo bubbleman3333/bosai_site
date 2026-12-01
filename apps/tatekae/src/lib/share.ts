@@ -3,13 +3,17 @@
  * URL の #ハッシュに入れるので、データがサーバーへ送られることはない（ハッシュは HTTP リクエストに含まれない）。
  * 取り込むときは中身を信用せず、型と上限を検査してから Group に戻す。
  */
-import type { Expense, Group, RemainderRule, Split } from './types.ts';
+import { CATEGORIES } from './categories.ts';
+import type { Expense, Group, Recurring, RemainderRule, Split } from './types.ts';
 
 export const HASH_KEY = 'import';
 export const FORMAT_VERSION = 1;
 
 /** 取り込みの上限（壊れた・悪意のある URL で端末を固めないため） */
 export const LIMITS = { members: 50, expenses: 2000, settlements: 500, currencies: 20, text: 100, payload: 200_000 };
+
+type SplitMode = 'q' | 'a' | 'r';
+type SplitData = Array<number | [number, number]>;
 
 type Packed = {
   v: number;
@@ -20,7 +24,9 @@ type Packed = {
   r: string | number;
   c: Array<[string, number]>;
   m: string[];
-  e: Array<[number, number, string, string, string, 'q' | 'a' | 'r', Array<number | [number, number]>, (string | number)?]>;
+  e: Array<[number, number, string, string, string, SplitMode, SplitData, (string | number | null)?, string?]>;
+  /** 定期支出: [立替者, 金額, 通貨, メモ, 割り方, データ, 日, 最後の月, カテゴリ] */
+  q?: Array<[number, number, string, string, SplitMode, SplitData, number, string, string?]>;
   s: Array<[number, number, number, string]>;
   t: number;
 };
@@ -37,6 +43,12 @@ function unpackRule(r: unknown, ids: string[]): RemainderRule {
   return 'auto';
 }
 
+function packSplit(sp: Split, at: (id: string) => number): [SplitMode, SplitData] {
+  if (sp.mode === 'equal') return ['q', sp.memberIds.map(at)];
+  const rec = sp.mode === 'amount' ? sp.shares : sp.weights;
+  return [sp.mode === 'amount' ? 'a' : 'r', Object.entries(rec).map(([id, v]) => [at(id), v] as [number, number])];
+}
+
 export function pack(g: Group): Packed {
   const idx = new Map(g.members.map((m, i) => [m.id, i]));
   const at = (id: string) => idx.get(id) ?? -1;
@@ -50,16 +62,22 @@ export function pack(g: Group): Packed {
     c: g.currencies.map((c) => [c.code, c.rate]),
     m: g.members.map((m) => m.name),
     e: g.expenses.map((e) => {
-      const s = e.split;
-      const mode = s.mode === 'equal' ? 'q' : s.mode === 'amount' ? 'a' : 'r';
-      const data: Array<number | [number, number]> =
-        s.mode === 'equal'
-          ? s.memberIds.map(at)
-          : Object.entries(s.mode === 'amount' ? s.shares : s.weights).map(([id, v]) => [at(id), v] as [number, number]);
+      const [mode, data] = packSplit(e.split, at);
       const row: Packed['e'][number] = [at(e.payerId), e.amount, e.currency, e.memo, e.date, mode, data];
-      if (e.remainder !== undefined) row.push(packRule(e.remainder, idx));
+      if (e.remainder !== undefined || e.category) row.push(e.remainder !== undefined ? packRule(e.remainder, idx) : null);
+      if (e.category) row.push(e.category);
       return row;
     }),
+    ...(g.recurring?.length
+      ? {
+          q: g.recurring.map((r) => {
+            const [mode, data] = packSplit(r.split, at);
+            const row: NonNullable<Packed['q']>[number] = [at(r.payerId), r.amount, r.currency, r.memo, mode, data, r.day, r.lastMonth];
+            if (r.category) row.push(r.category);
+            return row;
+          }),
+        }
+      : {}),
     s: g.settlements.map((s) => [at(s.from), at(s.to), s.amount, s.date]),
     t: g.updatedAt,
   };
@@ -70,6 +88,22 @@ const isInt = (x: unknown): x is number => Number.isSafeInteger(x);
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const isCode = (x: unknown): x is string => typeof x === 'string' && /^[A-Z]{3}$/.test(x);
 const isDate = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+
+const isCat = (x: unknown): x is string => typeof x === 'string' && CATEGORIES.some((c) => c.id === x);
+
+function unpackSplit(mode: unknown, data: unknown[], mem: (i: unknown) => string): Split {
+  if (mode === 'q') return { mode: 'equal', memberIds: data.map((i) => mem(i)) };
+  if (mode === 'a' || mode === 'r') {
+    const rec: Record<string, number> = {};
+    for (const pair of data) {
+      if (!Array.isArray(pair) || !isNum(pair[1]) || pair[1] < 0) fail('割り方');
+      if (mode === 'a' && !isInt(pair[1])) fail('割り方');
+      rec[mem(pair[0])] = pair[1];
+    }
+    return mode === 'a' ? { mode: 'amount', shares: rec } : { mode: 'ratio', weights: rec };
+  }
+  fail('割り方');
+}
 
 function fail(msg: string): never {
   throw new Error(`共有データを読みこめませんでした（${msg}）`);
@@ -99,23 +133,22 @@ export function unpack(raw: unknown, now = Date.now()): Group {
     if (!Array.isArray(row) || row.length < 7) fail('立替');
     const [payer, amount, currency, memo, date, mode, data, rule] = row;
     if (!isInt(amount) || amount <= 0 || !isCode(currency) || !isStr(memo) || !isDate(date) || !Array.isArray(data)) fail('立替');
-    let split: Split;
-    if (mode === 'q') {
-      split = { mode: 'equal', memberIds: data.map((i) => mem(i)) };
-    } else if (mode === 'a' || mode === 'r') {
-      const rec: Record<string, number> = {};
-      for (const pair of data) {
-        if (!Array.isArray(pair) || !isNum(pair[1]) || pair[1] < 0) fail('割り方');
-        if (mode === 'a' && !isInt(pair[1])) fail('割り方');
-        rec[mem(pair[0])] = pair[1];
-      }
-      split = mode === 'a' ? { mode: 'amount', shares: rec } : { mode: 'ratio', weights: rec };
-    } else {
-      fail('割り方');
-    }
+    const split = unpackSplit(mode, data, mem);
     const e: Expense = { id: `e${k}`, payerId: mem(payer), amount, currency, memo, date, split };
-    if (rule !== undefined) e.remainder = unpackRule(rule, ids);
+    if (rule !== undefined && rule !== null) e.remainder = unpackRule(rule, ids);
+    const cat = row[8];
+    if (cat !== undefined && isCat(cat)) e.category = cat;
     return e;
+  });
+  if (p.q !== undefined && (!Array.isArray(p.q) || p.q.length > LIMITS.currencies * 5)) fail('定期支出');
+  const recurring: Recurring[] = (p.q ?? []).map((row, k) => {
+    if (!Array.isArray(row) || row.length < 8) fail('定期支出');
+    const [payer, amount, currency, memo, mode, data, day, last, cat] = row;
+    if (!isInt(amount) || amount <= 0 || !isCode(currency) || !isStr(memo) || !Array.isArray(data)) fail('定期支出');
+    if (!isInt(day) || day < 1 || day > 28 || typeof last !== 'string' || !/^\d{4}-\d{2}$/.test(last)) fail('定期支出');
+    const r: Recurring = { id: `r${k}`, payerId: mem(payer), amount, currency, memo, split: unpackSplit(mode, data, mem), day, lastMonth: last };
+    if (cat !== undefined && isCat(cat)) r.category = cat;
+    return r;
   });
   const settlements = p.s.map((row, k) => {
     if (!Array.isArray(row) || !isInt(row[2]) || row[2] <= 0 || !isDate(row[3])) fail('精算済み');
@@ -131,6 +164,7 @@ export function unpack(raw: unknown, now = Date.now()): Group {
     members: p.m.map((name, i) => ({ id: ids[i], name })),
     expenses,
     settlements,
+    ...(recurring.length ? { recurring } : {}),
     createdAt: now,
     updatedAt: isInt(p.t) ? p.t : now,
   };

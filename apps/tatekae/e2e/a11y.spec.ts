@@ -17,10 +17,13 @@ for (const scheme of ['light', 'dark'] as const) {
     await check(page, '精算');
     await openTab(page, '記録');
     await check(page, '記録');
+    await openTab(page, '集計');
+    await check(page, '集計');
     await openTab(page, '設定');
     await check(page, '設定');
     await openTab(page, '記録');
     await page.getByRole('button', { name: '立替を記録' }).click();
+    await page.getByLabel('金額', { exact: true }).fill('1200+800');
     await page.getByRole('radio', { name: '比率指定' }).check();
     await check(page, '立替の入力');
     await page.getByRole('link', { name: /‹/ }).click();

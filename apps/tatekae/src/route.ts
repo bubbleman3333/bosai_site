@@ -1,11 +1,11 @@
 /** 画面の切り替えはクエリ（?g=…&t=…&e=…）で行う。#ハッシュは共有データ用に空けておく */
-export type Tab = 'records' | 'settle' | 'settings';
+export type Tab = 'records' | 'settle' | 'stats' | 'settings';
 export type Route =
   | { view: 'home' }
   | { view: 'group'; groupId: string; tab: Tab }
   | { view: 'expense'; groupId: string; expenseId: string | 'new' };
 
-const TABS: Tab[] = ['records', 'settle', 'settings'];
+const TABS: Tab[] = ['records', 'settle', 'stats', 'settings'];
 
 export function parseRoute(search: string): Route {
   const q = new URLSearchParams(search);

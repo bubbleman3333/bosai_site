@@ -5,14 +5,18 @@ import { routeToSearch } from '../route.ts';
 import { CURRENCIES, currencyInfo, formatMoney } from '../lib/money.ts';
 import { UNIT_OPTIONS, expenseShares, expenseTotal, memberInUse, nameOf, participants, settlementPlan } from '../lib/settle.ts';
 import { shareUrl } from '../lib/share.ts';
-import { lineShareUrl, shareText } from '../lib/shareText.ts';
+import { lineShareUrl, shareText, transferMemo } from '../lib/shareText.ts';
+import { categoryOf, guessCategory } from '../lib/categories.ts';
+import { categoryTotals, dailyTotals } from '../lib/stats.ts';
+import { duplicateGroup } from '../lib/group.ts';
+import { canvasToBlob, drawSettleImage } from './settleImage.ts';
 import { expensesCsv } from '../lib/csv.ts';
 import { newId, today } from '../lib/id.ts';
 import type { Expense, Group } from '../lib/types.ts';
 import { AdSlot } from './AdSlot.tsx';
 import { Avatar, copyText, downloadFile } from './ui.tsx';
 
-const TAB_LABEL: Record<Tab, string> = { records: '記録', settle: '精算', settings: '設定' };
+const TAB_LABEL: Record<Tab, string> = { records: '記録', settle: '精算', stats: '集計', settings: '設定' };
 
 export function GroupView({ group, tab, pro, actions }: { group: Group; tab: Tab; pro: boolean; actions: Actions }) {
   const plan = useMemo(() => settlementPlan(group), [group]);
@@ -52,6 +56,7 @@ export function GroupView({ group, tab, pro, actions }: { group: Group; tab: Tab
       </nav>
       {tab === 'records' && <RecordsTab group={group} actions={actions} />}
       {tab === 'settle' && <SettleTab group={group} plan={plan} pro={pro} actions={actions} />}
+      {tab === 'stats' && <StatsTab group={group} plan={plan} />}
       {tab === 'settings' && <SettingsTab group={group} actions={actions} />}
     </div>
   );
@@ -74,7 +79,10 @@ function RecordsTab({ group, actions }: { group: Group; actions: Actions }) {
       ) : (
         [...byDate.entries()].map(([date, list]) => (
           <div class="day" key={date}>
-            <h2 class="day-h">{formatDate(date)}</h2>
+            <h2 class="day-h">
+              <span>{formatDate(date)}</span>
+              <span class="num">{formatMoney(dayTotal(list, group), group.base)}</span>
+            </h2>
             <ul class="expense-list">
               {list.map((e) => (
                 <ExpenseRow key={e.id} e={e} group={group} actions={actions} />
@@ -90,6 +98,18 @@ function RecordsTab({ group, actions }: { group: Group; actions: Actions }) {
   );
 }
 
+function dayTotal(list: Expense[], group: Group): number {
+  let t = 0;
+  for (const e of list) {
+    try {
+      t += expenseTotal(e, group);
+    } catch {
+      /* 換算できないものは数えない */
+    }
+  }
+  return t;
+}
+
 function ExpenseRow({ e, group, actions }: { e: Expense; group: Group; actions: Actions }) {
   let converted = '';
   try {
@@ -100,6 +120,7 @@ function ExpenseRow({ e, group, actions }: { e: Expense; group: Group; actions: 
   const who = participants(e);
   const modeLabel = e.split.mode === 'equal' ? '均等' : e.split.mode === 'amount' ? '金額指定' : '比率指定';
   const payer = nameOf(group.members, e.payerId);
+  const cat = categoryOf(e.category ?? guessCategory(e.memo));
   return (
     <li>
       <a
@@ -110,9 +131,14 @@ function ExpenseRow({ e, group, actions }: { e: Expense; group: Group; actions: 
           actions.nav({ view: 'expense', groupId: group.id, expenseId: e.id });
         }}
       >
-        <Avatar name={payer} />
+        <span class="cat-icon" style={{ background: cat.color }} aria-hidden="true">
+          {cat.icon}
+        </span>
         <span class="ex-main">
-          <span class="ex-memo">{e.memo || '（メモなし）'}</span>
+          <span class="ex-memo">
+            {e.memo || cat.label}
+            {e.recurringId && <span class="tag">毎月</span>}
+          </span>
           <span class="ex-meta">
             {payer}が立替・{who.length === group.members.length ? '全員' : `${who.length}人`}で{modeLabel}
           </span>
@@ -124,6 +150,11 @@ function ExpenseRow({ e, group, actions }: { e: Expense; group: Group; actions: 
       </a>
     </li>
   );
+}
+
+function shortDate(d: string): string {
+  const [y, m, day] = d.split('-').map(Number);
+  return `${m}/${day}（${'日月火水木金土'[new Date(y, m - 1, day).getDay()]}）`;
 }
 
 function formatDate(d: string): string {
@@ -147,14 +178,33 @@ function SettleTab({ group, plan, pro, actions }: { group: Group; plan: ReturnTy
   const text = shareText(group, url || undefined);
 
   const settle = (t: { from: string; to: string; amount: number }) => {
-    actions.updateGroup({ ...group, settlements: [...group.settlements, { id: newId('s'), ...t, date: today() }] });
-    actions.toast(`${name(t.from)} → ${name(t.to)} を精算済みにしました`);
+    actions.updateGroup({ ...group, settlements: [...group.settlements, { id: newId('s'), ...t, date: today() }] }, `${name(t.from)} → ${name(t.to)} を精算済みにしました`);
   };
   const undo = (id: string) => {
-    actions.updateGroup({ ...group, settlements: group.settlements.filter((s) => s.id !== id) });
-    actions.toast('精算済みを取り消しました');
+    actions.updateGroup({ ...group, settlements: group.settlements.filter((s) => s.id !== id) }, '精算済みを取り消しました');
   };
   const copy = async (s: string, label: string) => actions.toast((await copyText(s)) ? `${label}をコピーしました` : 'コピーできませんでした');
+  const saveImage = async () => {
+    try {
+      const blob = await canvasToBlob(drawSettleImage(group, plan));
+      const file = new File([blob], 'tatekae-seisan.png', { type: 'image/png' });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }) && !navigator.webdriver) {
+        await navigator.share({ files: [file], title: `${group.name}の精算` });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tatekae-seisan.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      actions.toast('画像を保存しました');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') actions.toast('画像を作れませんでした');
+    }
+  };
 
   return (
     <div class="settle">
@@ -169,7 +219,7 @@ function SettleTab({ group, plan, pro, actions }: { group: Group; plan: ReturnTy
         ) : (
           <>
             <p class="hint">
-              送金 <strong>{plan.transfers.length} 回</strong>で精算が終わります（最少回数）。
+              送金 <strong>{plan.transfers.length} 回</strong>で精算が終わります（最少回数）。「送金メモ」は PayPay などのメッセージ欄に貼れる文です。
             </p>
             <ul class="transfers">
               {plan.transfers.map((t) => (
@@ -184,9 +234,19 @@ function SettleTab({ group, plan, pro, actions }: { group: Group; plan: ReturnTy
                     <span class="tf-name">{name(t.to)}</span>
                   </span>
                   <span class="tf-amount num">{formatMoney(t.amount, group.base)}</span>
-                  <button type="button" class="btn small check" onClick={() => settle(t)} aria-label={`${name(t.from)}から${name(t.to)}へ${formatMoney(t.amount, group.base)}を精算済みにする`}>
-                    <span aria-hidden="true">✓ </span>精算済みにする
-                  </button>
+                  <span class="tf-actions">
+                    <button
+                      type="button"
+                      class="btn small ghost"
+                      onClick={() => copy(transferMemo(group, t), '送金メモ')}
+                      aria-label={`${name(t.from)}から${name(t.to)}への送金メモをコピー`}
+                    >
+                      送金メモ
+                    </button>
+                    <button type="button" class="btn small check" onClick={() => settle(t)} aria-label={`${name(t.from)}から${name(t.to)}へ${formatMoney(t.amount, group.base)}を精算済みにする`}>
+                      <span aria-hidden="true">✓ </span>精算済みにする
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -207,6 +267,9 @@ function SettleTab({ group, plan, pro, actions }: { group: Group; plan: ReturnTy
             </button>
             <button type="button" class="btn" disabled={!url} onClick={() => copy(url, 'URL')}>
               URL をコピー
+            </button>
+            <button type="button" class="btn" onClick={saveImage}>
+              画像で保存
             </button>
             {typeof navigator.share === 'function' && (
               <button type="button" class="btn ghost" onClick={() => navigator.share({ title: `${group.name}の精算`, text: shareText(group), url }).catch(() => {})}>
@@ -288,6 +351,179 @@ function SettleTab({ group, plan, pro, actions }: { group: Group; plan: ReturnTy
 }
 
 // ---------------- 設定 ----------------
+
+function RecurringSection({ group, actions }: { group: Group; actions: Actions }) {
+  const list = group.recurring ?? [];
+  return (
+    <section class="card" aria-labelledby="s-rec-h">
+      <h2 id="s-rec-h">毎月の定期支出</h2>
+      {list.length === 0 ? (
+        <p class="hint">家賃や光熱費など毎月の支出は、立替の入力で「毎月くり返す」にチェックすると、毎月その日に自動で追加されます。</p>
+      ) : (
+        <ul class="settled">
+          {list.map((r) => (
+            <li key={r.id}>
+              <span>
+                毎月 {r.day} 日 {r.memo || categoryOf(r.category).label} <span class="num">{formatMoney(r.amount, r.currency)}</span>
+                <span class="muted">（{nameOf(group.members, r.payerId)}が立替）</span>
+              </span>
+              <button
+                type="button"
+                class="btn small ghost"
+                aria-label={`定期支出「${r.memo}」をやめる`}
+                onClick={() => actions.updateGroup({ ...group, recurring: list.filter((x) => x.id !== r.id) }, '定期支出をやめました')}
+              >
+                やめる
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function DuplicateSection({ group, actions }: { group: Group; actions: Actions }) {
+  const [name, setName] = useState(`${group.name}（コピー）`);
+  return (
+    <section class="card" aria-labelledby="s-dup-h">
+      <h2 id="s-dup-h">グループを複製</h2>
+      <p class="hint">メンバー・通貨・端数の設定・定期支出をそのままに、記録が空の新しいグループを作ります（毎月の同居費用などに）。</p>
+      <form
+        class="inline-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          const g = duplicateGroup(group, name);
+          if (actions.addGroup(g)) {
+            actions.toast(`「${g.name}」を作りました`);
+            actions.nav({ view: 'group', groupId: g.id, tab: 'records' });
+          }
+        }}
+      >
+        <label for="s-dup" class="sr-only">
+          複製したグループの名前
+        </label>
+        <input id="s-dup" value={name} maxLength={40} onInput={(e) => setName(e.currentTarget.value)} />
+        <button type="submit" class="btn small">
+          複製
+        </button>
+      </form>
+    </section>
+  );
+}
+
+// ---------------- 集計 ----------------
+
+function StatsTab({ group, plan }: { group: Group; plan: ReturnType<typeof settlementPlan> }) {
+  if (!group.expenses.length) {
+    return (
+      <div class="empty card">
+        <p class="empty-title">集計する記録がまだありません</p>
+        <p>立替を記録すると、メンバーごとの収支やカテゴリ別の内訳がグラフで見られます。</p>
+      </div>
+    );
+  }
+  const name = (id: string) => nameOf(group.members, id);
+  const maxNet = Math.max(1, ...plan.balances.map((b) => Math.abs(b.net)));
+  const maxPaid = Math.max(1, ...plan.balances.map((b) => Math.max(b.paid, b.owed)));
+  const cats = categoryTotals(group);
+  const catSum = cats.reduce((s, c) => s + c.total, 0) || 1;
+  const days = dailyTotals(group);
+  const maxDay = Math.max(1, ...days.map((d) => d.total));
+  return (
+    <div class="stats">
+      <section class="card" aria-labelledby="st-bal-h">
+        <h2 id="st-bal-h">メンバーごとの収支</h2>
+        <ul class="chart diverging">
+          {plan.balances.map((b) => (
+            <li key={b.memberId}>
+              <span class="chart-label">{name(b.memberId)}</span>
+              <span class="dv-track" aria-hidden="true">
+                <span class={`dv-bar ${b.net >= 0 ? 'plus' : 'minus'}`} style={{ width: `${(Math.abs(b.net) / maxNet) * 50}%` }} />
+              </span>
+              <span class={`chart-value num ${b.net > 0 ? 'plus' : b.net < 0 ? 'minus' : ''}`}>
+                {b.net > 0 ? `+${formatMoney(b.net, group.base)}` : b.net < 0 ? formatMoney(b.net, group.base) : '±0'}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="hint">＋は受け取る人、−は払う人です（精算済みの送金を反映）。</p>
+      </section>
+
+      <section class="card" aria-labelledby="st-pay-h">
+        <h2 id="st-pay-h">立替と負担</h2>
+        <ul class="chart pair">
+          {plan.balances.map((b) => (
+            <li key={b.memberId}>
+              <span class="chart-label">{name(b.memberId)}</span>
+              <span class="pair-bars" aria-hidden="true">
+                <span class="bar paid" style={{ width: `${(b.paid / maxPaid) * 100}%` }} />
+                <span class="bar owed" style={{ width: `${(b.owed / maxPaid) * 100}%` }} />
+              </span>
+              <span class="chart-value num small">
+                立替 {formatMoney(b.paid, group.base)}
+                <br />
+                負担 {formatMoney(b.owed, group.base)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="legend" aria-hidden="true">
+          <span class="sw paid" /> 立て替えた額 <span class="sw owed" /> 自分の負担
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="st-cat-h">
+        <h2 id="st-cat-h">カテゴリ別の内訳</h2>
+        <div class="stack" aria-hidden="true">
+          {cats.map((c) => (
+            <span key={c.id} style={{ width: `${(c.total / catSum) * 100}%`, background: categoryOf(c.id).color }} />
+          ))}
+        </div>
+        <ul class="chart">
+          {cats.map((c) => {
+            const cat = categoryOf(c.id);
+            return (
+              <li key={c.id}>
+                <span class="chart-label">
+                  <span aria-hidden="true">{cat.icon} </span>
+                  {cat.label}
+                </span>
+                <span class="track" aria-hidden="true">
+                  <span class="bar" style={{ width: `${(c.total / cats[0].total) * 100}%`, background: cat.color }} />
+                </span>
+                <span class="chart-value num">
+                  {formatMoney(c.total, group.base)}
+                  <span class="muted"> {Math.round((c.total / catSum) * 100)}%</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p class="hint">カテゴリを選ばなかった立替は、メモから推測して分けています。</p>
+      </section>
+
+      <section class="card" aria-labelledby="st-day-h">
+        <h2 id="st-day-h">日ごとの支出</h2>
+        <ul class="chart">
+          {days.map((d) => (
+            <li key={d.date}>
+              <span class="chart-label">{shortDate(d.date)}</span>
+              <span class="track" aria-hidden="true">
+                <span class="bar" style={{ width: `${(d.total / maxDay) * 100}%` }} />
+              </span>
+              <span class="chart-value num">
+                {formatMoney(d.total, group.base)}
+                <span class="muted"> {d.count}件</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
 
 function SettingsTab({ group, actions }: { group: Group; actions: Actions }) {
   const [newMember, setNewMember] = useState('');
@@ -479,18 +715,18 @@ function SettingsTab({ group, actions }: { group: Group; actions: Actions }) {
         </div>
       </section>
 
+      <RecurringSection group={group} actions={actions} />
+      <DuplicateSection group={group} actions={actions} />
+
       <section class="card danger" aria-labelledby="s-del-h">
         <h2 id="s-del-h">グループの削除</h2>
-        <p class="hint">この端末からグループと記録を削除します。共有した URL は消えません。</p>
+        <p class="hint">この端末からグループと記録を削除します（直後なら「元に戻す」で戻せます）。共有した URL は消えません。</p>
         <button
           type="button"
           class="btn danger"
           onClick={() => {
-            if (confirm(`「${group.name}」を削除します。よろしいですか？`)) {
-              actions.deleteGroup(group.id);
-              actions.toast(`「${group.name}」を削除しました`);
-              actions.nav({ view: 'home' }, { replace: true });
-            }
+            actions.deleteGroup(group.id, `「${group.name}」を削除しました`);
+            actions.nav({ view: 'home' }, { replace: true });
           }}
         >
           このグループを削除
