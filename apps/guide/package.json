@@ -1,0 +1,29 @@
+{
+  "name": "guide",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "node scripts/serve-dist.mjs --prefix /bosai_site/guide/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "gen:og": "node scripts/gen-og.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^26.6.11",
+    "marked": "^18.4.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}
