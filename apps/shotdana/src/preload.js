@@ -37,5 +37,6 @@ contextBridge.exposeInMainWorld('shotdana', {
   contact: call('contact'),
   onChanged: (fn) => ipcRenderer.on('changed', (_e, s) => fn(s)),
   onOrganized: (fn) => ipcRenderer.on('organized', (_e, item) => fn(item)),
+  onBatchProgress: (fn) => ipcRenderer.on('batch-progress', (_e, p) => fn(p)),
   onSummonLatest: (fn) => ipcRenderer.on('summon-latest', () => fn()),
 });

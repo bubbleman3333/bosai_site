@@ -21,7 +21,7 @@ function createMockOcr(mockFile) {
       const base = path.basename(file);
       const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
       const key = map[hash] != null ? hash : Object.keys(map).find((k) => base.includes(k));
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => setTimeout(r, Number(process.env.SHOTDANA_OCR_DELAY) || 50)); // 遅い PC の再現用に変えられる
       return key ? map[key] : '';
     },
     languagesReady: () => true,

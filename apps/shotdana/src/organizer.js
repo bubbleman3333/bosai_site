@@ -21,6 +21,17 @@ function uniquePathIn(dir, name) {
   return path.join(dir, core.uniqueName(name, (n) => fs.existsSync(path.join(dir, n))));
 }
 
+// フォルダ直下の対象画像（フルパス）
+function listImages(dir, filter = () => true) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true })
+      .filter((d) => d.isFile() && core.isImageFile(d.name) && filter(d.name))
+      .map((d) => path.join(dir, d.name));
+  } catch {
+    return [];
+  }
+}
+
 // 監視: 一定間隔でフォルダを見て、新しく現れた画像を（書き込みが終わってから）知らせる。
 // 起動時にすでにあるファイルは対象外（「今あるファイルを整理」で明示的に整理する）。
 function createWatcher({ intervalMs = 800, onFile, filter = () => true }) {
@@ -82,7 +93,7 @@ function createWatcher({ intervalMs = 800, onFile, filter = () => true }) {
 
   // 自分で戻したファイルなどを「新しいファイル」として拾わないようにする
   function ignore(name) { known.add(name); }
-  function existing() { return list().filter((n) => core.isImageFile(n) && filter(n)).map((n) => path.join(dir, n)); }
+  function existing() { return listImages(dir, filter); }
 
   return { start, stop, scan, ignore, existing, get dir() { return dir; } };
 }
@@ -341,7 +352,10 @@ function createOrganizer({ data, ocr, now = () => new Date(), fingerprint = () =
     return { ok: true, count };
   }
 
-  return { organize, undo, undoOp, undoLast, applyRules, moveTo, rename, addEdited, setFavorite, setTags, trash };
+  // 処理中のファイル（見張りと一括処理が同じファイルを二重に扱わないように）
+  const isBusy = (file) => busy.has(file);
+
+  return { organize, isBusy, undo, undoOp, undoLast, applyRules, moveTo, rename, addEdited, setFavorite, setTags, trash };
 }
 
 function pruneEmptyDirs(dir, root) {
@@ -356,4 +370,4 @@ function pruneEmptyDirs(dir, root) {
   }
 }
 
-module.exports = { createWatcher, createOrganizer, moveFile, pruneEmptyDirs };
+module.exports = { createWatcher, createOrganizer, listImages, moveFile, pruneEmptyDirs };
