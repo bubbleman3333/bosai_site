@@ -1,0 +1,17 @@
+{
+  "name": "Nenga（ねんが）年賀状の文例と年末年始の便利帳",
+  "short_name": "Nenga",
+  "description": "年賀状の文例メーカー（上司・取引先・友人・親戚・先生）、一言・添え書き、年賀状じまい・喪中はがき・寒中見舞いの文例、宛名の縦書きプレビュー、干支・お年玉・投函の目安",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f1",
+  "theme_color": "#b3261e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
