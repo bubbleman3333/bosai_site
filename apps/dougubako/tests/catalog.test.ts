@@ -36,6 +36,7 @@ const LANDING_SOURCES: Record<string, string> = {
   mochimono: 'mochimono/src/site.ts',
   sumai: 'sumai/src/site.ts',
   rireki: 'rireki/src/site.ts',
+  keigo: 'keigo/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -185,6 +186,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     mochimono: 'mochimono/src/otherTools.ts',
     sumai: 'sumai/src/otherTools.ts',
     rireki: 'rireki/src/otherTools.ts',
+    keigo: 'keigo/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
