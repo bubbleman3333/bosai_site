@@ -8,6 +8,7 @@ const store = require('./store');
 if (process.env.HIKIDASHI_USER_DATA) app.setPath('userData', process.env.HIKIDASHI_USER_DATA);
 const DATA_FILE = () => path.join(app.getPath('userData'), 'hikidashi.json');
 const POLL_MS = 600;
+const CONTACT_EMAIL = 'keizaburo.takashiba@gmail.com';
 
 let win = null;
 let tray = null;
@@ -169,6 +170,7 @@ function registerIpc() {
     persistSoon(); broadcast();
   });
   ipcMain.handle('hide', () => hideWindow());
+  ipcMain.handle('contact', () => shell.openExternal(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`【お問い合わせ】Hikidashi ${app.getVersion()}`)}`));
 }
 
 app.whenReady().then(() => {

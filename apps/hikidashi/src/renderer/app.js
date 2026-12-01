@@ -195,6 +195,7 @@
     copy(text, `「${t.name}」をコピーしました`);
   });
   $('set-halfwidth').addEventListener('change', (e) => api.updateSettings({ halfWidthOnCopy: e.target.checked }));
+  $('contact').addEventListener('click', () => api.contact());
   $('set-paused').addEventListener('change', (e) => api.updateSettings({ paused: e.target.checked }));
 
   document.addEventListener('keydown', (e) => {
