@@ -29,6 +29,7 @@ const LANDING_SOURCES: Record<string, string> = {
   tatan: 'tatan/src/site.ts',
   tokei: 'tokei/src/site.ts',
   karada: 'karada/src/site.ts',
+  kawaru: 'kawaru/src/site.ts',
   tedori: 'tedori-web/src/site.ts',
   'freelance-docs': 'freelance-docs/scripts/pages.mjs',
 };
@@ -171,6 +172,7 @@ describe('各アプリの「ほかの無料ツール」', () => {
     tatan: 'tatan/src/otherTools.ts',
     tokei: 'tokei/src/otherTools.ts',
     karada: 'karada/src/otherTools.ts',
+    kawaru: 'kawaru/src/otherTools.ts',
     tedori: 'tedori-web/src/otherTools.ts',
   };
 
