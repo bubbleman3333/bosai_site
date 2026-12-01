@@ -1524,3 +1524,10 @@ kbd {
 .viewer-stats .error {
   grid-column: 1 / -1;
 }
+
+/* ほかの無料ツール（フッターとページ下部。全ツールの入口 Dougubako と関連ツールへのリンク） */
+.other-tools { margin: 0 0 12px; }
+.other-tools-h { margin: 0 0 4px; font-weight: 700; }
+.other-tools-list { margin: 0; padding-left: 1.2em; }
+.other-tools-list li { margin: 6px 0; }
+.other-tools-desc { display: block; font-size: 0.9em; }
