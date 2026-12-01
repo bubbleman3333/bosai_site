@@ -38,7 +38,7 @@ test.describe('リピーター化', () => {
     await expect(page.locator('#rt-updates .rt-new')).toHaveText('NEW');
     await tip.getByRole('button', { name: 'ヒントを表示しない' }).click();
     await expect(tip).toHaveCount(0);
-    await page.locator('#rt-install').getByRole('button', { name: '閉じる' }).click();
+    await page.locator('#rt-install').getByRole('button', { name: '案内を出さない' }).click();
     await expect(page.locator('#rt-install')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('#rt')).toBeVisible();

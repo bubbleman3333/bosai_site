@@ -5,11 +5,14 @@
 import { render } from 'preact';
 import { Search } from './components/Search.tsx';
 import { FavList } from './components/FavList.tsx';
+import { RecentList } from './components/RecentList.tsx';
+import { RECENT_KEY, UPDATES_SEEN_KEY, nextSeen, parseRecent } from './lib/recent.ts';
 import { favs } from './lib/favs.ts';
 import { initTheme } from './lib/theme.ts';
 import { detectOs, OS_LABEL } from './lib/os.ts';
 import type { LinkCtx } from './lib/links.ts';
 import './styles/app.css';
+import './retention/index.ts';
 
 initTheme(document.getElementById('theme-btn') as HTMLButtonElement | null);
 
@@ -62,6 +65,35 @@ const favList = document.getElementById('fav-list');
 if (favSec && favList) {
   favSec.hidden = false;
   render(<FavList ctx={ctx} />, favList);
+}
+
+// 最近使ったツール（お気に入りの下に。各ツールを開いた記録があるときだけ）
+if (favSec) {
+  let recent: ReturnType<typeof parseRecent> = [];
+  try {
+    recent = parseRecent(localStorage.getItem(RECENT_KEY));
+  } catch {
+    /* 読めなければ出さない */
+  }
+  if (recent.length) {
+    const sec = document.createElement('section');
+    sec.className = 'favs recent';
+    sec.id = 'recent';
+    sec.setAttribute('aria-labelledby', 'h-recent');
+    sec.innerHTML = '<div class="sec-head"><h2 id="h-recent">最近使ったツール</h2></div><div id="recent-list"></div>';
+    favSec.after(sec);
+    render(<RecentList ctx={ctx} tools={recent} />, sec.querySelector('#recent-list')!);
+  }
+}
+
+// 更新情報のページを開いたら、ここまで見たことにする（各ツールの NEW が消える）
+const updates = document.querySelector<HTMLElement>('article.updates[data-latest]');
+if (updates?.dataset.latest) {
+  try {
+    localStorage.setItem(UPDATES_SEEN_KEY, JSON.stringify(nextSeen(localStorage.getItem(UPDATES_SEEN_KEY), updates.dataset.latest)));
+  } catch {
+    /* 保存できなくても表示は続ける */
+  }
 }
 
 // デスクトップアプリ: お使いの OS の配布ファイルを「おすすめ」にする

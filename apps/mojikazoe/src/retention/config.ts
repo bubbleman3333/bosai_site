@@ -14,6 +14,6 @@ export const RETENTION: RetentionConfig = {
   ],
   next: [
     { id: 'hizuke', name: 'Hizuke（ひづけ）', reason: '締め切りまであと何日か、営業日で数えられます。' },
-    { id: 'freelance-docs', name: '見積書・請求書メーカー', reason: '書いた文章を添えて、請求書や見積書をすぐ作れます。' },
+    { id: 'freelance-docs', name: 'フリーランス取引書類キット', reason: '請求書・見積書をその場で作って PDF にできます。' },
   ],
 };

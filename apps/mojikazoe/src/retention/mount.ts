@@ -86,7 +86,7 @@ export function mountRetention(cfg: RetentionConfig, opt: MountOptions): HTMLEle
   if (mode !== 'installed' && !prefs.installDismissed) {
     const text = h('p', { class: 'rt-text' });
     const add = h('button', { type: 'button', class: 'rt-btn rt-primary', hidden: true }, 'ホーム画面に追加');
-    const close = h('button', { type: 'button', class: 'rt-btn' }, '閉じる');
+    const close = h('button', { type: 'button', class: 'rt-btn' }, '案内を出さない');
     const box = h('div', { class: 'rt-item', id: 'rt-install' }, h('h3', { class: 'rt-h3' }, 'すぐ開けるようにする'), text, h('p', { class: 'rt-actions' }, add, close));
     const render = () => {
       if (deferred) {
@@ -150,8 +150,9 @@ export function mountRetention(cfg: RetentionConfig, opt: MountOptions): HTMLEle
   const updates = h('a', { href: `${root}tools/updates/`, id: 'rt-updates' }, '更新情報');
   if (upd.isNew) updates.append(' ', h('span', { class: 'rt-new' }, 'NEW'));
   const mail = feedbackHref(opt.email, cfg.name, location.pathname);
-  const tools = h('a', { href: `${root}tools/` }, 'ほかのツール');
-  const links = h('p', { class: 'rt-links' }, updates, h('span', { 'aria-hidden': 'true' }, ' ・ '), tools);
+  const links = h('p', { class: 'rt-links' }, updates);
+  // 入口ハブ自身（id: tools）では「ほかのツール」を出さない
+  if (cfg.id !== 'tools') links.append(h('span', { 'aria-hidden': 'true' }, ' ・ '), h('a', { href: `${root}tools/` }, 'ほかのツール'));
   if (mail) links.append(h('span', { 'aria-hidden': 'true' }, ' ・ '), h('a', { href: mail, id: 'rt-feedback' }, 'ご意見を送る'));
 
   const section = h(

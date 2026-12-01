@@ -1,0 +1,17 @@
+{
+  "name": "Dougubako（どうぐばこ）無料ツールの入口",
+  "short_name": "どうぐばこ",
+  "description": "文字数・計算・画像・QR・請求書など、登録不要で使える無料ツールの入口",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f1",
+  "theme_color": "#0b6b5b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
