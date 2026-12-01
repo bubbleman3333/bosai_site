@@ -1,0 +1,85 @@
+{
+  "name": "komado",
+  "productName": "Komado",
+  "version": "0.1.0",
+  "description": "画面の隅の小窓で使う集中タイマー（ポモドーロ）と作業記録のデスクトップアプリ",
+  "main": "src/main.js",
+  "private": true,
+  "author": "Komado",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "e2e": "playwright test --trace off",
+    "icons": "node scripts/gen-icons.mjs",
+    "shots": "node scripts/screenshots.js",
+    "dist": "electron-builder --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never"
+  },
+  "build": {
+    "appId": "app.komado.desktop",
+    "productName": "Komado",
+    "copyright": "Komado",
+    "files": [
+      "src/**/*",
+      "build/*.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Komado-Setup-${version}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "Komado-${version}-mac.${ext}"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "artifactName": "Komado-${version}.${ext}"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bubbleman3333/bosai_site.git"
+  }
+}
