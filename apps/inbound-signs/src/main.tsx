@@ -6,6 +6,7 @@ import { initAnalytics } from './lib/analytics';
 import { Viewer } from './components/Viewer';
 import './styles/base.css';
 import './styles/print.css';
+import './retention/index.ts';
 
 function Root() {
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));

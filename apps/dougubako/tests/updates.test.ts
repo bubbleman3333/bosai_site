@@ -2,7 +2,7 @@
  * 更新情報と、各アプリのリピーター化の部品（apps/<id>/src/retention/）の整合を確かめる。
  * - 各アプリの latestUpdate は、更新情報のそのツールの最新日と同じ（NEW の出し分けが正しくなる）
  * - 「あわせて使うと便利」の行き先は、公開中の Web ツール
- * - 部品の共通ファイル（core・mount・style・index）は、どのアプリでも同じ中身
+ * - 部品の共通ファイル（core・mount・style。index は差し込み場所がアプリごとに違う）は、どのアプリでも同じ中身
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,7 +15,7 @@ import { updatesBody, UPDATES_PAGE } from '../src/updatesPage.ts';
 const APPS = resolve(import.meta.dirname, '..', '..');
 const web = TOOLS.filter((t) => t.kind === 'web' && t.status === 'live');
 const retentionApps = ['dougubako', ...web.map((t) => t.id)];
-const SHARED = ['core.ts', 'mount.ts', 'style.ts', 'index.ts'];
+const SHARED = ['core.ts', 'mount.ts', 'style.ts'];
 
 const readCfg = (dir: string) => readFileSync(resolve(APPS, dir, 'src/retention/config.ts'), 'utf8');
 
@@ -43,8 +43,10 @@ describe('更新情報', () => {
 
 describe('各アプリのリピーター化の部品', () => {
   it.each(retentionApps)('%s: 部品・Service Worker・manifest がある', (dir) => {
-    for (const f of [...SHARED, 'config.ts']) expect(existsSync(resolve(APPS, dir, 'src/retention', f)), `${dir}/${f}`).toBe(true);
-    expect(existsSync(resolve(APPS, dir, 'public/sw.js')), `${dir}/public/sw.js`).toBe(true);
+    for (const f of [...SHARED, 'index.ts', 'config.ts']) expect(existsSync(resolve(APPS, dir, 'src/retention', f)), `${dir}/${f}`).toBe(true);
+    // inbound-signs は vite-plugin-pwa（workbox）の Service Worker をそのまま使う
+    const pwaPlugin = readFileSync(resolve(APPS, dir, 'package.json'), 'utf8').includes('vite-plugin-pwa');
+    expect(pwaPlugin || existsSync(resolve(APPS, dir, 'public/sw.js')), `${dir}/public/sw.js`).toBe(true);
     expect(existsSync(resolve(APPS, dir, 'public/manifest.webmanifest')) || existsSync(resolve(APPS, dir, 'index.html')), dir).toBe(true);
     const html = readFileSync(resolve(APPS, dir, 'index.html'), 'utf8');
     expect(html, `${dir}: manifest のリンク`).toMatch(/rel="manifest"/);
