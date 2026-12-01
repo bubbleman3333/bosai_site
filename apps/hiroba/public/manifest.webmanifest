@@ -1,0 +1,17 @@
+{
+  "name": "Hiroba（ひろば）日程調整と出欠のまとめ",
+  "short_name": "Hiroba",
+  "description": "登録なしの日程調整と出欠確認。URL を送って回答コードを貼るだけで集計",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#b8401a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

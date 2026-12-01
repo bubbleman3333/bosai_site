@@ -142,6 +142,23 @@ export const TOOLS: GuideTool[] = [
     ],
   },
   {
+    id: 'hiroba',
+    name: 'Hiroba',
+    label: '日程調整と出欠',
+    pages: [
+      { path: 'nittei-chousei/', name: '日程調整ツール' },
+      { path: 'nomikai/', name: '飲み会の日程調整・出欠' },
+      { path: 'bounenkai/', name: '忘年会・新年会の日程調整' },
+      { path: 'shukketsu/', name: '出欠確認ツール' },
+      { path: 'kouhobi/', name: '候補日アンケート' },
+      { path: 'pta/', name: 'PTA・保護者会の日程調整' },
+      { path: 'kaigi/', name: '会議・打ち合わせの日程調整' },
+      { path: 'offkai/', name: 'オフ会・イベントの日程調整' },
+      { path: 'kanji-tool/', name: '幹事の便利ツール' },
+      { path: 'tsukaikata/', name: '使い方（回答の集め方）' },
+    ],
+  },
+  {
     id: 'tatekae',
     name: 'Tatekae',
     label: '割り勘・立替の精算',
