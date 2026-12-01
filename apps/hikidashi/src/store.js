@@ -1,29 +1,35 @@
 'use strict';
-// userData/hikidashi.json に設定・履歴・定型文を保存する。壊れていたら既定値で始める。
+// userData/hikidashi.json に設定・履歴・定型文を保存する。
+// 壊れていたら既定値で始める（壊れたファイルは .broken-日時.json として残す）。
+// 古い版のデータは、移行する前の内容を hikidashi.v<版>.bak.json として一度だけ残してから最新の形にする。
 const fs = require('node:fs');
 const path = require('node:path');
-const { DEFAULT_TEMPLATES } = require('./core');
+const { CURRENT_SCHEMA, defaults, migrate, needsMigration } = require('./migrate');
 
-const DEFAULTS = Object.freeze({
-  schemaVersion: 1,
-  history: [],
-  templates: DEFAULT_TEMPLATES,
-  settings: { halfWidthOnCopy: false, paused: false, shortcut: 'CommandOrControl+Shift+V', pro: false },
-});
+const DEFAULTS = Object.freeze(defaults());
 
 function load(file) {
+  let text;
   try {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return {
-      ...structuredClone(DEFAULTS),
-      ...raw,
-      history: Array.isArray(raw.history) ? raw.history.filter((h) => h && typeof h.text === 'string') : [],
-      templates: Array.isArray(raw.templates) ? raw.templates.filter((t) => t && typeof t.body === 'string') : structuredClone(DEFAULTS.templates),
-      settings: { ...DEFAULTS.settings, ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}) },
-    };
+    text = fs.readFileSync(file, 'utf8');
   } catch {
-    return structuredClone(DEFAULTS);
+    return defaults();
   }
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    try { fs.copyFileSync(file, file.replace(/\.json$/, '') + `.broken-${Date.now()}.json`); } catch { /* 残せなくても続ける */ }
+    return defaults();
+  }
+  if (needsMigration(raw)) {
+    const from = Number.isInteger(raw?.schemaVersion) ? raw.schemaVersion : 1;
+    if (from < CURRENT_SCHEMA) {
+      const bak = path.join(path.dirname(file), `hikidashi.v${from}.bak.json`);
+      try { if (!fs.existsSync(bak)) fs.writeFileSync(bak, text); } catch { /* 残せなくても続ける */ }
+    }
+  }
+  return migrate(raw);
 }
 
 function save(file, data) {
