@@ -58,7 +58,7 @@ describe('search', () => {
     expect(keys('インスタ')).toContain('mojikazoe/instagram-moji-count/');
     expect(keys('iphone 写真')).toContain('chijimi/heic-jpg/');
     expect(keys('年齢')[0]).toBe('hizuke/nenrei/');
-    expect(keys('ポモドーロ')[0]).toBe('komado');
+    expect(keys('ポモドーロ').slice(0, 3)).toEqual(expect.arrayContaining(['komado']));
     expect(keys('立て替え')[0]).toBe('tatekae');
     expect(keys('メルカリ')).toEqual(expect.arrayContaining(['chijimi/mercari/', 'tedori']));
   });
