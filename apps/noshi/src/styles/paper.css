@@ -1,0 +1,43 @@
+/*
+ * のし紙の紙面。画面では見本として縮小し、印刷では紙の実寸（--w × --h、mm）にする。
+ * ダークモードでも紙は白・文字は黒のまま。広告・操作部品は印刷に出さない。
+ */
+.sheet {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: var(--ratio);
+  background: #fff;
+  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.5);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#print-root {
+  display: none;
+}
+
+@media print {
+  body::before { display: none; }
+  body { background: #fff; color: #000; }
+  .tabs, .toolbar, .site-header, .seo, .site-footer, .ad-slot, .adsbygoogle, #rt, .toast, .skip, dialog { display: none !important; }
+  /* のし紙のタブを開いているときは、のし紙だけを印刷する */
+  body.print-noshi > :not(#print-root) { display: none !important; }
+  html:has(body.print-noshi), body.print-noshi { margin: 0; background: #fff; }
+  body.print-noshi::before { display: none !important; }
+  body.print-noshi #print-root { display: block !important; }
+  #print-root .sheet {
+    width: var(--w);
+    height: var(--h);
+    max-width: none;
+    aspect-ratio: auto;
+    box-shadow: none;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+  #print-root .sheet:last-child { break-after: auto; page-break-after: auto; }
+}
