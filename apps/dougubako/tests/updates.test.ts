@@ -49,7 +49,7 @@ describe('各アプリのリピーター化の部品', () => {
     expect(pwaPlugin || existsSync(resolve(APPS, dir, 'public/sw.js')), `${dir}/public/sw.js`).toBe(true);
     expect(existsSync(resolve(APPS, dir, 'public/manifest.webmanifest')) || existsSync(resolve(APPS, dir, 'index.html')), dir).toBe(true);
     const html = readFileSync(resolve(APPS, dir, 'index.html'), 'utf8');
-    expect(html, `${dir}: manifest のリンク`).toMatch(/rel="manifest"/);
+    if (!pwaPlugin) expect(html, `${dir}: manifest のリンク`).toMatch(/rel="manifest"/);
   });
 
   it.each(retentionApps)('%s: 共通ファイルは dougubako と同じ中身', (dir) => {
