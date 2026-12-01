@@ -1,0 +1,15 @@
+{
+  "name": "Mojikazoe（もじかぞえ）文字数カウント＆文章チェック",
+  "short_name": "もじかぞえ",
+  "description": "文字数・原稿用紙換算・SNS の上限チェックと文章チェック。入力した文章は外部に送信しません。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f1",
+  "theme_color": "#b83a12",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

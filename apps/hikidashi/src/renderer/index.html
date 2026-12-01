@@ -8,75 +8,174 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"></span>Hikidashi</div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" id="tab-history" aria-selected="true" data-tab="history">履歴</button>
-    <button role="tab" id="tab-templates" aria-selected="false" data-tab="templates">定型文</button>
-    <button role="tab" id="tab-settings" aria-selected="false" data-tab="settings">設定</button>
+  <div class="brand"><span class="logo" aria-hidden="true"></span>Hikidashi<span id="pro-badge" class="badge" hidden>Pro</span></div>
+  <nav class="tabs" role="tablist" aria-label="画面の切り替え（Ctrl+Tab）">
+    <button role="tab" id="tab-history" aria-selected="true" aria-controls="panel-history" data-tab="history">履歴</button>
+    <button role="tab" id="tab-templates" aria-selected="false" aria-controls="panel-templates" data-tab="templates">定型文</button>
+    <button role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" data-tab="settings">設定</button>
   </nav>
+  <button id="help-btn" class="round" title="キー操作の一覧（F1）" aria-label="キー操作の一覧（F1）">?</button>
 </header>
 
 <main>
   <section id="panel-history" class="panel" role="tabpanel" aria-labelledby="tab-history">
-    <input id="search" class="search" type="search" placeholder="履歴を検索（↑↓で選んで Enter でコピー）" autocomplete="off" aria-label="履歴を検索">
+    <input id="search" class="search" type="search" placeholder="履歴を検索（↑↓ で選んで Enter）" autocomplete="off" aria-label="履歴を検索" aria-controls="history-list">
+    <div id="history-filters" class="chips" role="toolbar" aria-label="絞り込み（Alt+← →）"></div>
     <p id="paused-banner" class="banner" hidden>記録を一時停止中です（設定から再開できます）</p>
-    <ul id="history-list" class="list" aria-label="クリップボード履歴"></ul>
+    <ul id="history-list" class="list" role="listbox" aria-label="クリップボード履歴"></ul>
     <p id="history-empty" class="empty" hidden>まだ履歴がありません。何かをコピーすると、ここにたまります。</p>
+    <div id="history-preview" class="preview-pane" aria-label="選んだ項目の全体" aria-live="polite"></div>
     <footer class="panel-foot">
       <span id="history-count" class="muted"></span>
+      <span id="history-hint" class="keyhint"></span>
       <button id="clear-history" class="btn-ghost">ピン以外を消す</button>
     </footer>
   </section>
 
   <section id="panel-templates" class="panel" role="tabpanel" aria-labelledby="tab-templates" hidden>
-    <input id="tpl-search" class="search" type="search" placeholder="定型文を検索" autocomplete="off" aria-label="定型文を検索">
-    <ul id="template-list" class="list" aria-label="定型文"></ul>
+    <div class="searchrow">
+      <input id="tpl-search" class="search" type="search" placeholder="定型文を検索" autocomplete="off" aria-label="定型文を検索" aria-controls="template-list">
+      <select id="tpl-sort" aria-label="並び順">
+        <option value="manual">並べ替えた順</option>
+        <option value="frequent">よく使う順</option>
+      </select>
+    </div>
+    <div id="tpl-filters" class="chips" role="toolbar" aria-label="フォルダ（Alt+← →）"></div>
+    <ul id="template-list" class="list" role="listbox" aria-label="定型文"></ul>
+    <p id="template-empty" class="empty" hidden>定型文がありません。「＋ 新しい定型文」から作れます。</p>
+    <div id="template-preview" class="preview-pane" aria-label="展開したときの見本" aria-live="polite"></div>
     <footer class="panel-foot">
       <span id="template-count" class="muted"></span>
-      <button id="new-template" class="btn">＋ 新しい定型文</button>
+      <span class="spacer"></span>
+      <button id="import-templates" class="btn-ghost" title="JSON ファイルから読み込む">読み込む</button>
+      <button id="export-templates" class="btn-ghost" title="JSON ファイルに書き出す">書き出す</button>
+      <button id="new-template" class="btn" title="Ctrl+N">＋ 新しい定型文</button>
     </footer>
 
     <form id="tpl-form" class="sheet" hidden>
       <h2 id="tpl-form-title">定型文を編集</h2>
-      <label>名前<input id="tpl-name" maxlength="80" required></label>
-      <label>本文<textarea id="tpl-body" rows="8" required></textarea></label>
-      <p class="hint">使える変数: <code>{日付}</code> <code>{時刻}</code> <code>{曜日}</code> <code>{クリップボード}</code> <code>{入力:相手の名前}</code>（使うときに入力）</p>
+      <div class="row2">
+        <label>名前<input id="tpl-name" maxlength="80" required></label>
+        <label>フォルダ<input id="tpl-folder" maxlength="40" list="tpl-folder-list" placeholder="なし"></label>
+        <datalist id="tpl-folder-list"></datalist>
+      </div>
+      <label>本文<textarea id="tpl-body" rows="7" required></textarea></label>
+      <div class="hint">変数を入れる（クリックでカーソルの位置に入ります）:
+        <div id="var-buttons" class="var-buttons"></div>
+      </div>
+      <div class="preview" id="tpl-live-preview" aria-label="見本" aria-live="polite"></div>
       <p id="tpl-error" class="error" role="alert"></p>
       <div class="row">
         <button type="button" id="tpl-delete" class="btn-ghost danger">削除</button>
         <span class="spacer"></span>
         <button type="button" id="tpl-cancel" class="btn-ghost">キャンセル</button>
-        <button type="submit" class="btn">保存</button>
+        <button type="submit" class="btn" title="Ctrl+Enter">保存</button>
       </div>
     </form>
 
     <form id="input-form" class="sheet" hidden>
       <h2 id="input-title">入力してください</h2>
-      <div id="input-fields"></div>
+      <div id="input-fields" class="fields"></div>
       <div class="preview" id="input-preview" aria-live="polite"></div>
       <div class="row">
         <span class="spacer"></span>
         <button type="button" id="input-cancel" class="btn-ghost">キャンセル</button>
-        <button type="submit" class="btn">コピー</button>
+        <button type="button" id="input-copy" class="btn-ghost" title="Shift+Enter">コピーのみ</button>
+        <button type="submit" class="btn" id="input-submit">貼り付け</button>
       </div>
     </form>
   </section>
 
   <section id="panel-settings" class="panel settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-    <label class="check"><input type="checkbox" id="set-halfwidth"> コピーするとき、全角の英数字・記号を半角にそろえる</label>
-    <label class="check"><input type="checkbox" id="set-paused"> クリップボードの記録を一時停止する（パスワードを扱うときなど）</label>
+    <div class="card">
+      <h2>貼り付け</h2>
+      <label class="check"><input type="checkbox" id="set-autopaste"> 選んだ項目を、そのまま前のアプリに貼り付ける（自動貼り付け）</label>
+      <p id="paste-note" class="muted small"></p>
+      <button type="button" id="paste-permission" class="btn-ghost" hidden>アクセシビリティの許可を求める</button>
+      <p class="muted small">Enter で貼り付け、Shift+Enter でコピーだけ行います。</p>
+      <label class="check"><input type="checkbox" id="set-halfwidth"> コピーするとき、全角の英数字・記号を半角にそろえる</label>
+    </div>
+
     <div class="card">
       <h2>呼び出し</h2>
-      <p>どのアプリからでも <kbd id="shortcut-label">Ctrl+Shift+V</kbd> で開きます。項目を選んで Enter でコピーし、そのまま貼り付けられます。</p>
-      <p id="shortcut-warning" class="error" hidden>ショートカットを登録できませんでした。ほかのアプリが同じキーを使っている可能性があります。トレイのアイコンからも開けます。</p>
+      <p>どのアプリからでも <kbd id="shortcut-label">Ctrl + Shift + V</kbd> で開きます。</p>
+      <div class="row">
+        <button type="button" id="shortcut-change" class="btn-ghost">ショートカットを変更</button>
+        <button type="button" id="shortcut-reset" class="btn-ghost">元に戻す</button>
+      </div>
+      <p id="shortcut-capture" class="capture" hidden aria-live="assertive"></p>
+      <p id="shortcut-warning" class="error" hidden>ショートカットを登録できませんでした。ほかのアプリが同じキーを使っている可能性があります。別のキーに変更するか、トレイのアイコンから開いてください。</p>
+      <label class="field">ウィンドウを出す場所
+        <select id="set-position">
+          <option value="cursor">マウスの近く</option>
+          <option value="center">画面の中央</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="set-numberkeys"> 数字キー 1〜9 ですぐに選ぶ（検索欄が空のとき。Ctrl+数字はいつでも使えます）</label>
+      <label class="check"><input type="checkbox" id="set-preview"> 選んだ項目の全体をプレビュー欄に出す</label>
     </div>
+
     <div class="card">
+      <h2>記録</h2>
+      <label class="check"><input type="checkbox" id="set-paused"> クリップボードの記録を一時停止する</label>
+      <label class="check"><input type="checkbox" id="set-images"> 画像も記録する（<span id="image-limit-text">無料版は直近 5 件</span>）</label>
+      <label class="field">履歴を残す期間（ピン留めは消えません）
+        <select id="set-retention">
+          <option value="0">無期限</option>
+          <option value="1">1 日</option>
+          <option value="7">1 週間</option>
+          <option value="30">30 日</option>
+          <option value="90">90 日</option>
+          <option value="365">1 年</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="set-concealed"> パスワード管理アプリが「記録しないで」と印を付けたものは記録しない</label>
+      <label class="check"><input type="checkbox" id="set-cards"> クレジットカード番号らしいものは記録しない</label>
+      <label class="check"><input type="checkbox" id="set-passwords"> パスワードらしい文字列（空白なし 8 文字以上で、大文字・小文字・数字か記号が混ざる）は記録しない</label>
+      <label class="field">記録しない文字（1 行に 1 つ。含んでいたら記録しません。<code>/正規表現/</code> も使えます）
+        <textarea id="set-patterns" rows="3" placeholder="例: 社外秘&#10;/^PW:/"></textarea>
+      </label>
+      <label class="field">記録しないアプリ（1 行に 1 つ。アプリ名の一部で OK）
+        <textarea id="set-apps" rows="2" placeholder="例: 1Password&#10;KeePassXC"></textarea>
+      </label>
+      <p id="apps-note" class="muted small"></p>
+    </div>
+
+    <div class="card">
+      <h2>見た目と起動</h2>
+      <label class="field">テーマ
+        <select id="set-theme">
+          <option value="system">OS に合わせる</option>
+          <option value="light">ライト</option>
+          <option value="dark">ダーク</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="set-login"> パソコンの起動時に Hikidashi を起動する（裏で待機）</label>
+      <button type="button" id="show-guide" class="btn-ghost">はじめのガイドをもう一度見る</button>
+    </div>
+
+    <div class="card" id="plan-card">
       <h2>プラン</h2>
       <p id="plan-text"></p>
+      <div id="license-pending" hidden><p class="muted">Pro 版のライセンスの受付は準備中です。</p></div>
+      <form id="license-form" class="row" hidden>
+        <input id="license-key" class="grow" placeholder="ライセンスキー（XXXXXXXX-XXXXXXXX-…）" autocomplete="off" aria-label="ライセンスキー">
+        <button type="submit" id="license-activate" class="btn">有効にする</button>
+      </form>
+      <div id="license-active" hidden>
+        <p id="license-info"></p>
+        <div class="row">
+          <button type="button" id="license-recheck" class="btn-ghost">今すぐ確認</button>
+          <button type="button" id="license-remove" class="btn-ghost danger">このパソコンで解除</button>
+        </div>
+      </div>
+      <p id="license-error" class="error" role="alert"></p>
+      <button type="button" id="purchase" class="btn" hidden>Pro 版を購入する</button>
     </div>
+
     <div class="card">
       <h2>データ</h2>
-      <p class="muted">履歴と定型文はこのパソコンの中にだけ保存され、外部には送信しません。</p>
+      <p class="muted">履歴と定型文はこのパソコンの中にだけ保存され、外部には送信しません（Pro のライセンス確認のときだけ、キーを Gumroad に送ります）。</p>
       <p class="muted small" id="data-file"></p>
     </div>
     <div class="card">
@@ -86,6 +185,78 @@
     <p class="muted small" id="version"></p>
   </section>
 </main>
+
+<div id="menu" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <h2 id="menu-title"></h2>
+    <input id="menu-input" class="search" hidden autocomplete="off">
+    <ul id="menu-list" class="menu-list" role="listbox" tabindex="0"></ul>
+    <p class="muted small">↑↓ で選んで Enter ・ 数字キーですぐ選ぶ ・ Esc で閉じる</p>
+  </div>
+</div>
+
+<div id="guide" class="overlay" hidden>
+  <div class="dialog guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <p class="steps" id="guide-steps" aria-hidden="true"></p>
+    <div class="guide-page" data-step="0">
+      <h2 id="guide-title">Hikidashi へようこそ</h2>
+      <p>どのアプリからでも <kbd class="guide-shortcut">Ctrl + Shift + V</kbd> で開けます。コピーした文字や画像がたまり、定型文もすぐ呼び出せます。</p>
+      <p class="muted">ウィンドウは閉じてもトレイ（メニューバー）に残り、裏で待機します。</p>
+    </div>
+    <div class="guide-page" data-step="1" hidden>
+      <h2>選んだら、そのまま貼り付け</h2>
+      <p>項目を選んで Enter を押すと、前のアプリにそのまま貼り付けられます。</p>
+      <label class="check"><input type="checkbox" id="guide-autopaste"> 自動貼り付けを使う</label>
+      <p id="guide-paste-note" class="muted small"></p>
+    </div>
+    <div class="guide-page" data-step="2" hidden>
+      <h2>定型文と変数</h2>
+      <p>よく書く文章を登録しておけます。<code>{日付}</code> <code>{明日}</code> <code>{来週の月曜}</code> <code>{時刻+1時間}</code> <code>{連番}</code> などは使うときの値に、<code>{入力:相手の名前}</code> は使うときに入力できます。</p>
+    </div>
+    <div class="guide-page" data-step="3" hidden>
+      <h2>キーボードだけで操作できます</h2>
+      <ul class="keys-short">
+        <li><kbd>↑</kbd><kbd>↓</kbd> 選ぶ ・ <kbd>Enter</kbd> 貼り付け ・ <kbd>Shift+Enter</kbd> コピーのみ</li>
+        <li><kbd>1</kbd>〜<kbd>9</kbd> その番号をすぐ使う</li>
+        <li><kbd>Ctrl+T</kbd> 文字を変換 ・ <kbd>Ctrl+P</kbd> ピン留め</li>
+        <li><kbd>Ctrl+Tab</kbd> 画面の切り替え ・ <kbd>F1</kbd> キー操作の一覧</li>
+      </ul>
+      <p class="muted small">データはこのパソコンの中にだけ保存されます。</p>
+    </div>
+    <div class="row">
+      <button type="button" id="guide-skip" class="btn-ghost">閉じる</button>
+      <span class="spacer"></span>
+      <button type="button" id="guide-back" class="btn-ghost">戻る</button>
+      <button type="button" id="guide-next" class="btn">次へ</button>
+    </div>
+  </div>
+</div>
+
+<div id="keys-help" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="keys-title">
+    <h2 id="keys-title">キー操作の一覧</h2>
+    <table class="keys">
+      <tbody>
+        <tr><th><kbd id="help-shortcut">Ctrl+Shift+V</kbd></th><td>どこからでも開く・閉じる</td></tr>
+        <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>選ぶ（PageUp / PageDown で大きく移動）</td></tr>
+        <tr><th><kbd>Enter</kbd></th><td>貼り付け（自動貼り付けがオフならコピー）</td></tr>
+        <tr><th><kbd>Shift+Enter</kbd></th><td>コピーだけ</td></tr>
+        <tr><th><kbd>1</kbd>〜<kbd>9</kbd> / <kbd><span class="mod">Ctrl</span>+1</kbd>〜<kbd>9</kbd></th><td>その番号の項目をすぐ使う</td></tr>
+        <tr><th><kbd><span class="mod">Ctrl</span>+T</kbd></th><td>文字を変換して使う（全角⇔半角など）</td></tr>
+        <tr><th><kbd><span class="mod">Ctrl</span>+P</kbd></th><td>ピン留め・外す</td></tr>
+        <tr><th><kbd><span class="mod">Ctrl</span>+G</kbd></th><td>ピン留めをフォルダに入れる</td></tr>
+        <tr><th><kbd><span class="mod">Ctrl</span>+D</kbd></th><td>削除</td></tr>
+        <tr><th><kbd><span class="mod">Ctrl</span>+N</kbd> / <kbd><span class="mod">Ctrl</span>+E</kbd></th><td>定型文を新しく作る / 編集する</td></tr>
+        <tr><th><kbd>Alt+↑</kbd> <kbd>Alt+↓</kbd></th><td>定型文の並べ替え</td></tr>
+        <tr><th><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></th><td>絞り込み・フォルダの切り替え</td></tr>
+        <tr><th><kbd>Ctrl+Tab</kbd></th><td>履歴・定型文・設定の切り替え</td></tr>
+        <tr><th><kbd><span class="mod">Ctrl</span>+F</kbd></th><td>検索欄へ</td></tr>
+        <tr><th><kbd>Esc</kbd></th><td>閉じる（検索中なら検索を消す）</td></tr>
+      </tbody>
+    </table>
+    <div class="row"><span class="spacer"></span><button type="button" id="keys-close" class="btn">閉じる</button></div>
+  </div>
+</div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="../core.js"></script>
