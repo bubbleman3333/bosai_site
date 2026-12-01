@@ -1,7 +1,8 @@
 'use strict';
-const { app, BrowserWindow, Tray, Menu, clipboard, dialog, ipcMain, nativeImage, protocol, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, clipboard, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, protocol, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const core = require('./core');
 const store = require('./store');
@@ -13,9 +14,10 @@ if (process.env.SHOTDANA_USER_DATA) app.setPath('userData', process.env.SHOTDANA
 const DATA_FILE = () => path.join(app.getPath('userData'), 'shotdana.json');
 const THUMB_DIR = () => path.join(app.getPath('userData'), 'thumbs');
 const CONTACT_URL = 'mailto:keizaburo.takashiba@gmail.com?subject=' + encodeURIComponent('【お問い合わせ】Shotdana');
-const LIST_LIMIT = 300;
+const LIST_LIMIT = 400;
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp' };
 
-protocol.registerSchemesAsPrivileged([{ scheme: 'shotdana', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'shotdana', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
 let win = null;
 let tray = null;
@@ -26,20 +28,26 @@ let ocrStatus = 'idle';
 let watcher = null;
 let organizer = null;
 let working = 0;
+let shortcutOk = false;
+let notifyBatch = [];
+let notifyTimer = null;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => showWindow());
 
+// ---- フォルダ ----
+
+function macScreenshotDir() {
+  try {
+    const loc = execFileSync('defaults', ['read', 'com.apple.screencapture', 'location'], { encoding: 'utf8', timeout: 2000 }).trim();
+    if (loc) return loc.replace(/^~(?=$|\/)/, app.getPath('home'));
+  } catch { /* 未設定 */ }
+  return null;
+}
+
 // OS ごとのスクリーンショットの保存先
 function defaultWatchDir() {
-  const home = app.getPath('home');
-  if (process.platform === 'darwin') {
-    try {
-      const loc = execFileSync('defaults', ['read', 'com.apple.screencapture', 'location'], { encoding: 'utf8', timeout: 2000 }).trim();
-      if (loc) return loc.replace(/^~(?=$|\/)/, home);
-    } catch { /* 未設定ならデスクトップ */ }
-    return app.getPath('desktop');
-  }
+  if (process.platform === 'darwin') return macScreenshotDir() || app.getPath('desktop');
   const pics = app.getPath('pictures');
   const shots = path.join(pics, 'Screenshots');
   if (process.platform === 'win32' || fs.existsSync(shots)) return shots;
@@ -53,6 +61,42 @@ function defaultDirs() {
   };
 }
 
+function countShots(dir) {
+  try {
+    const names = fs.readdirSync(dir).filter((n) => core.isImageFile(n));
+    return { images: names.length, shots: names.filter((n) => core.looksLikeScreenshot(n)).length };
+  } catch {
+    return null;
+  }
+}
+
+// 初回ガイド用: スクリーンショットがありそうなフォルダの候補（多い順）
+function detectFolders() {
+  const home = app.getPath('home');
+  const pics = app.getPath('pictures');
+  const cands = [
+    [data.settings.watchDir, '現在の設定'],
+    [macScreenshotDir(), 'Mac のスクリーンショット保存先'],
+    [app.getPath('desktop'), 'デスクトップ'],
+    [path.join(pics, 'Screenshots'), 'ピクチャ / Screenshots'],
+    [path.join(home, 'OneDrive', 'Pictures', 'Screenshots'), 'OneDrive / Screenshots'],
+    [path.join(home, 'OneDrive', '画像', 'スクリーンショット'), 'OneDrive / スクリーンショット'],
+    [pics, 'ピクチャ'],
+  ];
+  const seen = new Set();
+  const out = [];
+  for (const [dir, label] of cands) {
+    if (!dir || seen.has(path.resolve(dir))) continue;
+    seen.add(path.resolve(dir));
+    const c = countShots(dir);
+    if (!c) continue;
+    out.push({ dir, label, ...c, current: path.resolve(dir) === path.resolve(data.settings.watchDir) });
+  }
+  return out.sort((a, b) => b.shots - a.shots || Number(b.current) - Number(a.current));
+}
+
+// ---- 状態 ----
+
 function persistSoon() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => store.save(DATA_FILE(), data), 300);
@@ -61,6 +105,7 @@ function persistSoon() {
 function publicState() {
   const q = core.quotaState(data.usage, new Date(), data.settings.pro);
   const skipped = data.skippedToday?.day === q.day ? data.skippedToday.count : 0;
+  const lastOp = [...data.ops].reverse().find((o) => !o.undone);
   return {
     settings: data.settings,
     quota: { count: q.count, limit: q.limit, remaining: q.remaining === Infinity ? null : q.remaining, skipped },
@@ -70,9 +115,12 @@ function publicState() {
     ocrError: data.lastOcrError || '',
     working,
     watchOk: fs.existsSync(data.settings.watchDir),
+    shortcutOk,
+    lastOp: lastOp ? { id: lastOp.id, label: lastOp.label } : null,
     platform: process.platform,
     version: app.getVersion(),
-    tokens: ['{年}', '{月}', '{日}', '{時}', '{分}', '{秒}', '{文字}', '{元の名前}'],
+    tokens: core.RULE_TOKENS,
+    allTags: core.ALL_TAGS,
   };
 }
 
@@ -82,20 +130,26 @@ function changed() {
   updateTray();
 }
 
+function send(ch, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(ch, payload);
+}
+
 function iconPath(name) {
   return path.join(__dirname, '..', 'build', name);
 }
 
+// ---- ウィンドウ・トレイ・ショートカット・通知 ----
+
 function createWindow() {
   win = new BrowserWindow({
-    width: 1040,
-    height: 720,
-    minWidth: 640,
-    minHeight: 480,
+    width: 1180,
+    height: 760,
+    minWidth: 720,
+    minHeight: 500,
     show: false,
     title: 'Shotdana',
     icon: iconPath('icon.png'),
-    backgroundColor: '#F4F1EA',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#171C21' : '#F4F1EA',
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
@@ -113,18 +167,34 @@ function createWindow() {
 
 function showWindow() {
   if (!win) return;
+  if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
 }
 
+function latestItem() {
+  return [...data.items].sort((a, b) => b.organizedAt - a.organizedAt)[0] || null;
+}
+
+function copyLatest() {
+  const it = latestItem();
+  const img = it ? nativeImage.createFromPath(it.path) : null;
+  if (!img || img.isEmpty()) return false;
+  clipboard.writeImage(img);
+  return true;
+}
+
 function updateTray() {
   if (!tray) return;
-  const q = publicState().quota;
+  const q = core.quotaState(data.usage, new Date(), data.settings.pro);
   tray.setToolTip(`Shotdana — 今日 ${q.count} 枚を整理${data.settings.paused ? '（一時停止中）' : ''}`);
+  const last = [...data.ops].reverse().find((o) => !o.undone);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Shotdana を開く', click: showWindow },
+    { label: '直近のスクショをコピー', click: copyLatest, enabled: data.items.length > 0 },
+    { type: 'separator' },
     { label: data.settings.paused ? '自動整理を再開する' : '自動整理を一時停止する', click: () => setPaused(!data.settings.paused) },
-    { label: '直前の整理を元に戻す', click: () => organizer.undoLast() },
+    { label: last ? `元に戻す: ${last.label}` : '元に戻す', enabled: !!last, click: () => organizer.undoLast() },
     { type: 'separator' },
     { label: '終了', click: () => { app.isQuitting = true; app.quit(); } },
   ]));
@@ -138,6 +208,44 @@ function buildTray() {
   } catch {
     tray = null;
   }
+}
+
+// グローバルショートカット: 直近のスクショを画面に呼び出す（選んだ状態で開く）
+function registerShortcut() {
+  globalShortcut.unregisterAll();
+  shortcutOk = false;
+  const acc = data.settings.shortcut;
+  if (!acc) return;
+  try {
+    shortcutOk = globalShortcut.register(acc, summonLatest);
+  } catch {
+    shortcutOk = false;
+  }
+}
+
+function summonLatest() {
+  showWindow();
+  send('summon-latest');
+}
+
+// 通知はまとめて 1 回（「3 枚整理しました」）。画面を見ているときは出さない
+function queueNotify(item) {
+  if (!data.settings.notify || !Notification.isSupported()) return;
+  notifyBatch.push(item);
+  clearTimeout(notifyTimer);
+  notifyTimer = setTimeout(() => {
+    const batch = notifyBatch;
+    notifyBatch = [];
+    if (!batch.length || (win && win.isVisible() && win.isFocused())) return;
+    const n = new Notification({
+      title: batch.length === 1 ? 'スクリーンショットを整理しました' : `${batch.length} 枚整理しました`,
+      body: batch.length === 1 ? batch[0].name : batch.slice(0, 3).map((i) => i.name).join('\n') + (batch.length > 3 ? '\n…' : ''),
+      silent: true,
+      icon: iconPath('icon.png'),
+    });
+    n.on('click', showWindow);
+    n.show();
+  }, 1500);
 }
 
 function setPaused(p) {
@@ -166,8 +274,21 @@ async function organize(file, opts) {
   }
 }
 
+// ---- 画像 ----
+
 function findItem(id) {
   return data.items.find((i) => i.id === id);
+}
+
+function fingerprint(file) {
+  const buf = fs.readFileSync(file);
+  const hash = crypto.createHash('sha256').update(buf).digest('hex');
+  const img = nativeImage.createFromBuffer(buf);
+  if (img.isEmpty()) return { hash };
+  const bmp = img.resize({ width: 9, height: 8, quality: 'good' }).toBitmap(); // BGRA
+  const gray = [];
+  for (let i = 0; i < 72; i++) gray.push(0.114 * bmp[i * 4] + 0.587 * bmp[i * 4 + 1] + 0.299 * bmp[i * 4 + 2]);
+  return { hash, dhash: core.dHashFromGray(gray) };
 }
 
 function thumbFor(item) {
@@ -176,40 +297,82 @@ function thumbFor(item) {
   const img = nativeImage.createFromPath(item.path);
   if (img.isEmpty()) return null;
   const { width } = img.getSize();
-  const buf = (width > 360 ? img.resize({ width: 360, quality: 'good' }) : img).toJPEG(82);
+  const buf = (width > 400 ? img.resize({ width: 400, quality: 'good' }) : img).toJPEG(84);
   fs.mkdirSync(THUMB_DIR(), { recursive: true });
   fs.writeFileSync(file, buf);
   return buf;
 }
 
-function removeThumb(id) {
-  try { fs.unlinkSync(path.join(THUMB_DIR(), `${id}.jpg`)); } catch { /* 無い */ }
+function removeThumbs() {
+  // 一覧から消えた項目のサムネイルを片付ける
+  try {
+    const ids = new Set(data.items.map((i) => i.id));
+    for (const f of fs.readdirSync(THUMB_DIR())) if (!ids.has(f.replace(/\.jpg$/, ''))) fs.unlinkSync(path.join(THUMB_DIR(), f));
+  } catch { /* 無い */ }
 }
 
-function listItems(query) {
-  const found = core.searchItems(data.items, query);
+function itemView(i) {
+  return {
+    id: i.id, name: i.name, path: i.path, originalName: i.originalName, takenAt: i.takenAt, organizedAt: i.organizedAt,
+    tags: i.tags || [], favorite: !!i.favorite, duplicateOf: i.duplicateOf || null, editedFrom: i.editedFrom || null,
+    folder: core.folderOf(i.path, data.settings.outputDir),
+    excerpt: core.excerpt(i.ocrText, 110), missing: !fs.existsSync(i.path),
+  };
+}
+
+function listItems(params = {}) {
+  const filtered = core.filterItems(data.items, params.filter || {}, { outputDir: data.settings.outputDir });
+  const found = core.searchItems(filtered, String(params.query ?? ''));
   return {
     total: found.length,
-    items: found.slice(0, LIST_LIMIT).map((i) => ({
-      id: i.id, name: i.name, path: i.path, originalName: i.originalName, takenAt: i.takenAt, organizedAt: i.organizedAt,
-      excerpt: core.excerpt(i.ocrText, 90), missing: !fs.existsSync(i.path),
-    })),
+    items: found.slice(0, LIST_LIMIT).map(itemView),
+    facets: core.facets(data.items, data.settings.outputDir),
   };
 }
 
 function cleanSettings(patch) {
-  const s = data.settings;
   const out = {};
   if (typeof patch?.nameRule === 'string') out.nameRule = patch.nameRule.slice(0, 200).trim() || core.DEFAULT_NAME_RULE;
   if (typeof patch?.folderRule === 'string') out.folderRule = patch.folderRule.slice(0, 200).trim();
   if (Number.isFinite(patch?.titleLength)) out.titleLength = Math.max(4, Math.min(60, Math.round(patch.titleLength)));
-  if (typeof patch?.onlyScreenshots === 'boolean') out.onlyScreenshots = patch.onlyScreenshots;
-  return { ...s, ...out };
+  for (const k of ['onlyScreenshots', 'duplicateCheck', 'notify', 'onboarded']) if (typeof patch?.[k] === 'boolean') out[k] = patch[k];
+  if (['system', 'light', 'dark'].includes(patch?.theme)) out.theme = patch.theme;
+  if (typeof patch?.shortcut === 'string') out.shortcut = patch.shortcut.slice(0, 60).trim();
+  return out;
+}
+
+const ids = (v) => (Array.isArray(v) ? v : [v]).map(String).slice(0, 5000);
+
+// 見張るフォルダの画像を最大 n 枚、実際には動かさずに読み取って名前を試す
+async function dryRun(rules, n = 4) {
+  const tmp = createWatcher({ filter: watchFilter, onFile: () => {} });
+  if (!fs.existsSync(data.settings.watchDir)) return [];
+  tmp.start(data.settings.watchDir);
+  const files = tmp.existing().slice(0, n);
+  tmp.stop();
+  const out = [];
+  for (const f of files) {
+    let text = '';
+    try { text = await ocr.recognize(f); } catch { text = ''; }
+    const st = fs.statSync(f);
+    const originalName = path.basename(f);
+    const date = core.parseDateFromName(originalName) || new Date(st.mtimeMs);
+    const item = { name: originalName, originalName, takenAt: date.getTime(), title: core.pickTitle(text, { maxLength: rules.titleLength || data.settings.titleLength }), tags: core.detectTags(text) };
+    out.push({ from: originalName, to: core.plannedRelPath(rules, item).join('/'), tags: item.tags });
+  }
+  return out;
 }
 
 function registerIpc() {
   ipcMain.handle('get-state', () => publicState());
-  ipcMain.handle('list', (_e, q) => listItems(String(q ?? '')));
+  ipcMain.handle('list', (_e, params) => listItems(params || {}));
+  ipcMain.handle('get-item', (_e, id) => {
+    const i = findItem(id);
+    if (!i) return null;
+    const dupOf = i.duplicateOf ? findItem(i.duplicateOf) : null;
+    const dupes = data.items.filter((x) => x.duplicateOf === i.id).map((x) => ({ id: x.id, name: x.name }));
+    return { ...itemView(i), text: core.cleanOcrText(i.ocrText).join('\n'), size: i.size, originalPath: i.originalPath, duplicateOfName: dupOf?.name || null, duplicates: dupes };
+  });
   ipcMain.handle('open-item', (_e, id) => { const i = findItem(id); return i ? shell.openPath(i.path) : null; });
   ipcMain.handle('show-item', (_e, id) => { const i = findItem(id); if (i) shell.showItemInFolder(i.path); });
   ipcMain.handle('copy-item', (_e, id) => {
@@ -219,11 +382,79 @@ function registerIpc() {
     clipboard.writeImage(img);
     return true;
   });
-  ipcMain.handle('copy-text', (_e, id) => { const i = findItem(id); if (!i) return false; clipboard.writeText(core.cleanOcrText(i.ocrText).join('\n')); return true; });
-  ipcMain.handle('undo', (_e, id) => { const r = organizer.undo(String(id)); removeThumb(id); changed(); return r; });
-  ipcMain.handle('undo-last', () => { const r = organizer.undoLast(); changed(); return r; });
+  ipcMain.handle('copy-text', (_e, id, text) => {
+    const i = findItem(id);
+    if (!i) return false;
+    clipboard.writeText(typeof text === 'string' && text ? text : core.cleanOcrText(i.ocrText).join('\n'));
+    return true;
+  });
+  ipcMain.handle('copy-latest', () => copyLatest());
+  ipcMain.handle('copy-png', (_e, dataUrl) => {
+    const img = nativeImage.createFromDataURL(String(dataUrl));
+    if (img.isEmpty()) return false;
+    clipboard.writeImage(img);
+    return true;
+  });
+  ipcMain.handle('undo', (_e, id) => { const r = organizer.undo(String(id)); removeThumbs(); changed(); return r; });
+  ipcMain.handle('undo-op', (_e, opId) => { const r = organizer.undoOp(String(opId)); removeThumbs(); changed(); return r; });
+  ipcMain.handle('undo-last', () => { const r = organizer.undoLast(); removeThumbs(); changed(); return r; });
+  ipcMain.handle('history', () => [...data.ops].reverse().slice(0, 200).map((o) => ({
+    id: o.id, kind: o.kind, label: o.label, at: o.at, undone: o.undone, count: o.entries.length,
+    entries: o.entries.slice(0, 5).map((e) => ({ from: e.from ? path.basename(e.from) : '', to: path.basename(e.to) })),
+  })));
+  ipcMain.handle('apply-rules', (_e, idList, rules) => {
+    const r = rules && typeof rules === 'object' ? { ...data.settings, ...cleanSettings(rules) } : data.settings;
+    const res = organizer.applyRules(ids(idList), r);
+    removeThumbs();
+    return res;
+  });
+  ipcMain.handle('preview-rules', (_e, rules, idList) => {
+    const r = { ...data.settings, ...cleanSettings(rules || {}) };
+    const list = idList && idList.length ? ids(idList).map(findItem).filter(Boolean) : [...data.items].sort((a, b) => b.organizedAt - a.organizedAt).slice(0, 6);
+    return list.map((i) => ({ id: i.id, from: core.folderOf(i.path, data.settings.outputDir) + '/' + i.name, to: core.plannedRelPath(r, i).join('/') }));
+  });
+  ipcMain.handle('dry-run', (_e, rules) => dryRun({ ...data.settings, ...cleanSettings(rules || {}) }));
+  ipcMain.handle('move-to', async (_e, idList, dir) => {
+    let target = typeof dir === 'string' && path.isAbsolute(dir) ? dir : null;
+    if (!target) {
+      const r = await dialog.showOpenDialog(win, { title: '移動先のフォルダ', properties: ['openDirectory', 'createDirectory'], defaultPath: data.settings.outputDir });
+      if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+      target = r.filePaths[0];
+    }
+    return organizer.moveTo(ids(idList), target);
+  });
+  ipcMain.handle('rename', (_e, id, base) => organizer.rename(String(id), String(base ?? '')));
+  ipcMain.handle('set-favorite', (_e, idList, v) => { organizer.setFavorite(ids(idList), !!v); changed(); });
+  ipcMain.handle('set-tags', (_e, id, tags) => { organizer.setTags(String(id), Array.isArray(tags) ? tags : []); changed(); });
+  ipcMain.handle('trash', async (_e, idList) => {
+    const r = await organizer.trash(ids(idList), (p) => shell.trashItem(p));
+    removeThumbs();
+    changed();
+    return r;
+  });
+  ipcMain.handle('save-edited', async (_e, id, dataUrl) => {
+    const m = /^data:image\/png;base64,(.+)$/.exec(String(dataUrl));
+    if (!m) return { ok: false, error: '画像を保存できませんでした' };
+    working++;
+    changed();
+    try {
+      const r = await organizer.addEdited(String(id), Buffer.from(m[1], 'base64'));
+      return r.ok ? { ok: true, item: itemView(r.item) } : r;
+    } finally {
+      working--;
+      changed();
+    }
+  });
+  ipcMain.on('start-drag', (e, id) => {
+    const i = findItem(id);
+    if (!i || !fs.existsSync(i.path)) return;
+    let icon = nativeImage.createFromPath(path.join(THUMB_DIR(), `${i.id}.jpg`));
+    if (icon.isEmpty()) icon = nativeImage.createFromPath(iconPath('tray.png'));
+    else icon = icon.resize({ width: 96 });
+    e.sender.startDrag({ file: i.path, icon });
+  });
   ipcMain.handle('organize-existing', async () => {
-    if (!fs.existsSync(data.settings.watchDir)) return { ok: 0, skipped: 0 };
+    if (!fs.existsSync(data.settings.watchDir)) return { ok: 0, skipped: 0, found: 0 };
     const tmp = createWatcher({ filter: watchFilter, onFile: () => {} });
     tmp.start(data.settings.watchDir);
     const files = tmp.existing();
@@ -235,6 +466,7 @@ function registerIpc() {
     }
     return { ok, skipped, found: files.length };
   });
+  ipcMain.handle('detect-folders', () => detectFolders());
   ipcMain.handle('choose-folder', async (_e, kind) => {
     if (kind !== 'watchDir' && kind !== 'outputDir') return null;
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], defaultPath: data.settings[kind] });
@@ -245,7 +477,6 @@ function registerIpc() {
     return r.filePaths[0];
   });
   ipcMain.handle('set-folder', (_e, kind, dir) => {
-    // テストと「既定に戻す」用
     if ((kind !== 'watchDir' && kind !== 'outputDir') || typeof dir !== 'string' || !path.isAbsolute(dir)) return false;
     data.settings[kind] = dir;
     if (kind === 'watchDir') startWatching();
@@ -253,13 +484,17 @@ function registerIpc() {
     return true;
   });
   ipcMain.handle('update-settings', (_e, patch) => {
-    data.settings = cleanSettings(patch);
+    const clean = cleanSettings(patch);
+    const shortcutChanged = clean.shortcut != null && clean.shortcut !== data.settings.shortcut;
+    data.settings = { ...data.settings, ...clean };
+    if (clean.theme) nativeTheme.themeSource = clean.theme;
+    if (shortcutChanged) registerShortcut();
     if (typeof patch?.paused === 'boolean' && patch.paused !== data.settings.paused) setPaused(patch.paused);
     changed();
     return publicState();
   });
   ipcMain.handle('preview-name', (_e, rules) => {
-    const ctx = { date: new Date(), title: '請求書の件', originalName: 'スクリーンショット.png' };
+    const ctx = { date: new Date(), title: '請求書の件', originalName: 'スクリーンショット.png', tags: ['請求書'] };
     const name = core.buildFileName(String(rules?.nameRule || ''), ctx, '.png');
     const folder = core.buildFolderParts(String(rules?.folderRule ?? ''), ctx);
     return [...folder, name].join('/');
@@ -277,6 +512,8 @@ function watchFilter(name) {
 
 app.whenReady().then(() => {
   data = store.load(DATA_FILE(), defaultDirs());
+  if (process.env.SHOTDANA_SKIP_GUIDE) data.settings.onboarded = true;
+  nativeTheme.themeSource = data.settings.theme || 'system';
   ocr = createOcr({
     cacheDir: path.join(app.getPath('userData'), 'tessdata'),
     onStatus: (s, err) => {
@@ -287,10 +524,13 @@ app.whenReady().then(() => {
   });
   if (ocr.mode === 'mock') ocrStatus = 'ready';
 
+  // shotdana://thumb/<id> はサムネイル、shotdana://full/<id> は元の画像（編集・拡大表示用）
   protocol.handle('shotdana', (req) => {
-    const id = decodeURIComponent(new URL(req.url).pathname.replace(/^\//, ''));
-    const item = findItem(id);
-    const buf = item && fs.existsSync(item.path) ? thumbFor(item) : null;
+    const u = new URL(req.url);
+    const item = findItem(decodeURIComponent(u.pathname.replace(/^\//, '')));
+    if (!item || !fs.existsSync(item.path)) return new Response('not found', { status: 404 });
+    if (u.host === 'full') return new Response(fs.readFileSync(item.path), { headers: { 'content-type': MIME[core.extOf(item.path)] || 'application/octet-stream', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
+    const buf = thumbFor(item);
     if (!buf) return new Response('not found', { status: 404 });
     return new Response(buf, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=86400' } });
   });
@@ -300,18 +540,23 @@ app.whenReady().then(() => {
     data,
     ocr,
     watcher,
+    fingerprint,
     onChange: () => {},
-    onOrganized: (item) => { if (win && !win.isDestroyed()) win.webContents.send('organized', { id: item.id, name: item.name, path: item.path }); },
+    onOrganized: (item) => {
+      send('organized', { id: item.id, name: item.name, path: item.path, tags: item.tags, duplicate: !!item.duplicateOf });
+      queueNotify(item);
+    },
   });
 
   if (process.platform === 'darwin' && !process.env.SHOTDANA_SHOW_DOCK) app.dock?.hide();
   createWindow();
   buildTray();
   registerIpc();
+  registerShortcut();
   startWatching();
   // 言語データを先に用意しておく（初回だけ取得、以後はローカルのキャッシュ）
   if (ocr.warmUp) setTimeout(() => ocr.warmUp(), 1500);
-  if (!data.settings.launched || process.env.SHOTDANA_SHOW_ON_START) {
+  if (!data.settings.launched || !data.settings.onboarded || process.env.SHOTDANA_SHOW_ON_START) {
     data.settings.launched = true;
     persistSoon();
     win.once('ready-to-show', showWindow);
@@ -325,5 +570,6 @@ app.on('before-quit', () => {
   ocr?.terminate();
   if (data) store.save(DATA_FILE(), data);
 });
+app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', (e) => { if (!tray) app.quit(); else e.preventDefault?.(); });
 app.on('activate', showWindow);
