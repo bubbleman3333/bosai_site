@@ -42,7 +42,7 @@ export type Page = {
 const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`;
 const yen2 = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円`;
 const f2 = (n: number) => n.toLocaleString('ja-JP', { maximumFractionDigits: 2 });
-const T = ' ｜Hataraku（はたらく）';
+const T = '｜Hataraku';
 
 // ---- よく出る質問 ----
 
