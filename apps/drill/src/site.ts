@@ -298,7 +298,7 @@ const gradePages: L[] = [1, 2, 3, 4, 5, 6].map((g) => {
     topic: t.topic,
     level: t.level,
     grade: g,
-    title: `${g}年生の計算プリント無料｜${t.items.split('、').slice(0, 3).join('・')}｜Drill`,
+    title: `${g}年生の計算プリント無料｜${t.items.split('、').slice(0, 2).join('・')}｜Drill`,
     description: `小学${g}年生向けの計算プリント・学習プリントを無料で作成・印刷。${t.items}。学習指導要領を参考にした学年の目安からワンタップで選べて、答えのページつき。画面で解いて自動採点も。`,
     h1: `${g}年生の計算プリント`,
     lead: t.lead,
