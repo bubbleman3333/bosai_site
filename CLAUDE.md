@@ -15,7 +15,7 @@
 
 ## 新しい Web アプリを公開する手順（1 PR にまとめる）
 1. `apps/<name>` を追加（`dist/`・`node_modules/` はコミットしない）。
-2. `.github/workflows/hourly.yml`: ビルド行 `(cd apps/<name> && npm ci --no-audit --no-fund && VITE_SITE_URL="$PAGES_ROOT/<name>/" npm run build)` を足し、`for app in ...` のループの最後に `<name>` を追加。
+2. `.github/workflows/hourly.yml`: ビルド行 `(cd apps/<name> && npm ci --no-audit --no-fund && VITE_SITE_URL="$PAGES_ROOT/<name>/" npm run build)` を足し、`for app in ...` のループの最後と、`inject_analytics.py` の引数に `<name>` を追加。
 3. `seo/sitemap-apps.xml` に `<sitemap><loc>…/<name>/sitemap.xml</loc></sitemap>`。
 4. `apps/dougubako/src/data/tools.ts` に登録（landings は site.ts のページと一致させる）。`apps/dougubako/tests/catalog.test.ts` の `LANDING_SOURCES` と otherTools の `FILES` にも追加。キーワードが既存ツールの検索順位を奪わないこと（search.test.ts）。
 5. `apps/guide/src/data/tools.ts` に pages を、`apps/guide/tests/links.test.ts` の `actualPages` に `case '<name>':` を追加。
@@ -30,7 +30,8 @@
 ## 守ること
 - 運営者名は `【運営者名】` のまま（ユーザーが決める）。連絡先はビルド時の `VITE_CONTACT_EMAIL` から入れ、ソースにメールアドレスを書かない。
 - `seo/googlef447a328fab76e95.html`（Search Console の所有確認）を消さない。
-- 入力内容は外部に送らない（外部通信 0 を E2E で確認）。広告枠は既定オフで、印刷・書き出し画像には出さない。
+- 入力内容は外部に送らない（各アプリの E2E で外部通信 0 を確認）。広告枠は既定オフで、印刷・書き出し画像には出さない。
+- アクセス解析は GoatCounter（https://dougubako.goatcounter.com）。公開直前に `.github/scripts/inject_analytics.py` が計測タグとプライバシーポリシーの説明を入れる（送るのはページのパスだけ。? と # の後ろは送らない）。Kagi は「外部通信ゼロ」を約束しているので対象外。新しいアプリは hourly.yml のこのスクリプトの引数にも追加する。
 - 法律・税・医療・お金の数値は「一般的な目安」とし、出典名を示して断定しない。年度で変わる値は年度を書く。
 - 他社の製品名・商標をアプリ名に使わない。サンプルの文章・データ・画像は自作。
 - 名前の取り違えに注意: Tedori はフリマの手数料・利益計算。給与の手取りは sanyo の tedori/ ページ。

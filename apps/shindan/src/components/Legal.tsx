@@ -22,6 +22,7 @@ function Contact() {
 /** 外部送信の一覧（環境変数で有効になっているサービスだけ行が出る） */
 export function externalServices() {
   const rows: { name: string; to: string; info: string; purpose: string }[] = [];
+  rows.push({ name: 'GoatCounter', to: 'GoatCounter（Arp242）', info: '表示したページの URL、参照元、画面の大きさ、ブラウザの種類・言語（Cookie は使わず、診断の回答は送らない）', purpose: 'ページごとの閲覧数の把握とサイトの改善' });
   if (SITE.gaId) rows.push({ name: 'Google アナリティクス 4', to: 'Google LLC', info: '閲覧したページ、操作したイベント（診断の開始・完了、シェアボタンの押下など）、端末・ブラウザの情報、Cookie 等の識別子', purpose: 'アクセス状況の分析とサイトの改善' });
   if (SITE.plausibleDomain) rows.push({ name: 'Plausible Analytics', to: 'Plausible Insights OÜ', info: '閲覧したページ、操作したイベント、参照元、端末・ブラウザの種類（Cookie は使わない）', purpose: 'アクセス状況の分析とサイトの改善' });
   if (SITE.adsenseClient) rows.push({ name: 'Google AdSense', to: 'Google LLC および第三者配信事業者', info: '閲覧したページ、Cookie 等の識別子、端末・ブラウザの情報', purpose: '広告の配信と効果の測定' });
@@ -108,7 +109,7 @@ function Privacy() {
       </div>
       <p>これらはブラウザの設定（サイトデータの削除）や、結果画面の「履歴を消す」ボタンでいつでも削除できます。</p>
       <h2>3. アクセス解析</h2>
-      <p>本サービスは、利用状況を把握してサービスを改善するために、アクセス解析ツールを使う場合があります。Google アナリティクスを使う場合、Google が Cookie 等を使って閲覧情報を収集します。収集を止めたい場合は、Google が提供する「Google アナリティクス オプトアウト アドオン」をご利用ください。</p>
+      <p>本サービスは、ページごとの閲覧数を知るためにアクセス解析ツール GoatCounter を使っています（Cookie は使わず、診断の回答は送りません）。このほか、利用状況を把握してサービスを改善するために、別のアクセス解析ツールを使う場合があります。Google アナリティクスを使う場合、Google が Cookie 等を使って閲覧情報を収集します。収集を止めたい場合は、Google が提供する「Google アナリティクス オプトアウト アドオン」をご利用ください。</p>
       <h2>4. 広告配信</h2>
       <p>本サービスは、第三者配信の広告サービス（Google AdSense など）を使う場合があります。Google などの第三者配信事業者は、Cookie を使って、利用者が本サービスや他のサイトに過去にアクセスした情報にもとづく広告を配信します。利用者は Google の「広告設定」でパーソナライズ広告を無効にできます。</p>
       <h2>5. アフィリエイト</h2>
