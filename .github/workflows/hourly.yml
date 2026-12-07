@@ -158,6 +158,12 @@ jobs:
           cp apps/chrome-ext/store/privacy-policy.html dist/tedori/privacy.html
           # Search Console に登録するサイトマップの索引と、IndexNow の鍵ファイル
           cp seo/* dist/
+          # アクセス解析（GoatCounter）の計測タグとプライバシーポリシーの説明を各ツールに入れる。
+          # Kagi は「外部への通信ゼロ」を約束しているので入れない。
+          python3 .github/scripts/inject_analytics.py dist \
+            freelance-docs inbound-signs shindan tatekae mojikazoe hizuke sanyo chijimi qrin tojiru guide hiroba kujibiki \
+            hakaru iro tatan tokei karada kawaru nenga kakeibo hyou mochimono sumai rireki keigo drill kinmu atena noshi \
+            kondate shoumei kuruma oboeru koyomi hataraku petto sekiji tools tedori
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
