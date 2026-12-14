@@ -805,6 +805,23 @@ export const TOOLS: GuideTool[] = [
     ],
   },
   {
+    id: 'nerau',
+    name: 'Nerau',
+    label: '3D シューティングゲーム（FPS）',
+    pages: [
+      { path: 'asobikata/', name: '遊び方と操作方法' },
+      { path: 'buki/', name: '武器の一覧と使い分け' },
+      { path: 'teki/', name: '敵の種類と倒し方' },
+      { path: 'boss/', name: 'ボス「タイタン・コア」の倒し方' },
+      { path: 'kyouka/', name: '強化カードの一覧と選び方' },
+      { path: 'kouryaku/', name: '初心者向けの攻略のコツ' },
+      { path: 'sumaho/', name: 'スマホ・タブレットで遊ぶ' },
+      { path: 'gamepad/', name: 'コントローラーで遊ぶ' },
+      { path: 'settei/', name: '設定と、重いときの対処' },
+      { path: 'ongaku/', name: '音楽と効果音のしくみ' },
+    ],
+  },
+  {
     id: 'tools',
     name: 'Dougubako',
     label: '無料ツールの入口',
