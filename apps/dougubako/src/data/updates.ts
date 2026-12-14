@@ -10,6 +10,12 @@ export type Update = { date: string; tool: string; title: string; text: string }
 
 export const UPDATES: Update[] = [
   {
+    date: '2026-12-14',
+    tool: 'nerau',
+    title: 'Nerau（ねらう）を公開しました',
+    text: 'ブラウザで遊べる 3D のシューティングゲーム（FPS）です。押し寄せる敵の波を倒し、強化カードを選んで進みます。4 種類の武器、7 種類の敵、5 ウェーブごとのボス、戦いに合わせて変わる音楽。キーボードとマウス・ゲームパッド・スマホのタッチ操作で遊べ、記録はこの端末のブラウザにだけ保存されます。',
+  },
+  {
     date: '2026-12-01',
     tool: 'sanyo',
     title: 'Sanyo に「年末の税金」の計算を追加しました',
