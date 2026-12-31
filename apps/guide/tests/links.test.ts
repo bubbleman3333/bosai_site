@@ -29,6 +29,7 @@ async function actualPages(id: string): Promise<string[]> {
     case 'iro':
     case 'tatan':
     case 'nerau':
+    case 'genba':
     case 'tokei':
     case 'karada':
     case 'kawaru':

@@ -10,6 +10,12 @@ export type Update = { date: string; tool: string; title: string; text: string }
 
 export const UPDATES: Update[] = [
   {
+    date: '2026-12-31',
+    tool: 'genba',
+    title: 'Genba（げんば）の試作版を公開しました',
+    text: 'SES エンジニアの毎日を体験するゲームです。出社かテレワークかを選び、上司や営業からの連絡に返事をしながら、ログ調査・レビュー・テスト・見積もりなどの仕事を進めます。3 つの経験レベルと、AI のルールが違う 3 つの現場から選べ、月末には給与明細が届きます。途中経過はこの端末のブラウザにだけ保存されます。',
+  },
+  {
     date: '2026-12-14',
     tool: 'nerau',
     title: 'Nerau（ねらう）を公開しました',
