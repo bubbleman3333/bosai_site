@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { day, fillSheet, open, passScenes, show, start, toClose, watchExternal } from './helpers.ts';
+import { day, fillSheet, open, openLong, passScenes, show, start, toClose, watchExternal } from './helpers.ts';
 
 test('新人の 1 日: 出社 → テストの仕事を提出 → 退勤 → 給与明細 → 次の月。外部通信なし', async ({ page }) => {
   test.setTimeout(120_000);
@@ -61,9 +61,8 @@ test('中断と再開: 「戻る」でページにもどり、つづきから同
   const t = (await day(page)).t;
   await page.goBack();
   await expect(page.locator('.gb-root')).toHaveCount(0);
-  await expect(page.getByTestId('play')).toHaveText('つづきから出勤する');
   await page.reload();
-  await page.getByTestId('play').click();
+  await openLong(page);
   await page.getByRole('button', { name: 'つづきから', exact: true }).click();
   expect((await day(page)).t).toBe(t);
   await page.getByRole('button', { name: '中断' }).click();

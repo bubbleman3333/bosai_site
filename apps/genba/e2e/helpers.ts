@@ -20,9 +20,16 @@ export async function tab(page: Page, name: string) {
 }
 export const day = (page: Page) => page.evaluate(() => (window as unknown as { __genba: { day: () => Day } }).__genba.day());
 
+/** ページから「1 日をじっくり」を開く */
+export async function openLong(page: Page) {
+  await page.getByTestId('play').click();
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  await page.getByRole('button', { name: 'オフィスを歩いて、1 日をじっくり遊ぶ' }).click();
+}
+
 /** 本人と配属先を選んで出勤し、最初の場面まで進む */
 export async function start(page: Page, person = '1 年目', project = '振込システムの保守', flat = true) {
-  await page.getByTestId('play').click();
+  await openLong(page);
   await page.locator('.gb-card', { hasText: person }).first().click();
   await page.locator('.gb-card', { hasText: project }).click();
   await page.getByRole('checkbox', { name: /3D を使わずに/ }).setChecked(flat);

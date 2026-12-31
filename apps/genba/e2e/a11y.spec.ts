@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { fillSheet, open, passScenes, show, start, tab, toClose } from './helpers.ts';
+import { fillSheet, open, openLong, passScenes, show, start, tab, toClose } from './helpers.ts';
 
 async function check(page: Page, label: string, include?: string) {
   let b = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
@@ -29,7 +29,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test.setTimeout(180_000);
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await open(page);
-    await page.getByTestId('play').click();
+    await openLong(page);
     await check(page, '準備', '.gb-root');
     await page.getByRole('button', { name: 'ページにもどる' }).click();
     for (const [project, ids] of [['振込システムの保守', ['bank-test', 'bank-log', 'bank-review']], ['受発注システムの追加開発', ['maker-extract', 'maker-est']]] as const) {
@@ -48,7 +48,7 @@ for (const scheme of ['light', 'dark'] as const) {
         localStorage.setItem('genba:save', JSON.stringify(s));
       }, ids as unknown as string[]);
       await page.reload();
-      await page.getByTestId('play').click();
+      await openLong(page);
       await page.getByRole('button', { name: 'つづきから', exact: true }).click();
       await check(page, 'チャット', '.gb-root');
       await show(page, '仕事');
@@ -73,6 +73,27 @@ for (const scheme of ['light', 'dark'] as const) {
     await check(page, '結果', '.gb-root');
     await page.getByRole('button', { name: '月末へ（給与明細）' }).click();
     await check(page, '月末', '.gb-root');
+  });
+
+  test(`axe（${scheme}）: ストーリー（場面・結果・仕事・明細・メニュー・結末）`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await open(page);
+    await page.getByTestId('play').click();
+    await page.getByRole('button', { name: 'メニュー' }).click();
+    await check(page, 'メニュー', '.gb-root');
+    await page.getByLabel('3D を使わずに、絵で遊ぶ').check();
+    await page.getByLabel(/時間に制限/).uncheck();
+    await page.getByRole('button', { name: 'つづける' }).click();
+    const seen = new Set<string>();
+    for (let i = 0; i < 140 && !(await page.locator('.gs-end').count()); i++) {
+      const id = `${await page.locator('.gs').getAttribute('data-beat')}`;
+      const ph = `${await page.locator('.gs').getAttribute('data-phase')}`;
+      if (['start-beat', 'keireki-out', 'job-log-beat'].includes(`${id}-${ph}`) || (ph === 'slip' && !seen.has(ph))) await check(page, id + ph, '.gb-root');
+      seen.add(ph);
+      await page.locator(ph === 'beat' ? '.gs-pick [data-i="0"]' : '.gs-next').click();
+    }
+    await check(page, '結末', '.gb-root');
   });
 
   test(`axe（${scheme}）: 3D の画面（歩く・会話・PC）`, async ({ page }) => {

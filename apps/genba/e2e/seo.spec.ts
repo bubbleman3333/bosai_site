@@ -9,11 +9,11 @@ test('トップ: title・canonical・OGP・構造化データ・説明（JS な�
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('./');
-  await expect(page).toHaveTitle(/SES エンジニアの仕事体験 3D ゲーム/);
+  await expect(page).toHaveTitle(/SES の裏側を体験する 3D ゲーム/);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', SITE);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${SITE}og.jpg`);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', SITE);
-  await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /SES エンジニアの 1 日/);
+  await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /3D ストーリーゲーム/);
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((x) => JSON.parse(x));
   expect(ld.map((x) => x['@type'])).toEqual([['VideoGame', 'WebApplication'], 'HowTo', 'FAQPage']);
   for (const q of ld[2].mainEntity) await expect(page.locator('.faq summary', { hasText: q.name })).toHaveCount(1);

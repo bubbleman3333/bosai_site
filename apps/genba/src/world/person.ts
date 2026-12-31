@@ -232,5 +232,8 @@ export const CAST: Record<string, Look> = {
   leader: { jacket: '#27395a', pants: '#232a36', tie: '#7a2632', hair: '#2b2422', glasses: true, card: '#2a6fb0' },
   member: { jacket: '#b9c9b6', pants: '#54503f', hair: '#3b2c25', long: true, card: '#d9534a' },
   sales: { jacket: '#5b7fb5', pants: '#2b3547', tie: '#e0a030', hair: '#191b22' },
+  boss: { jacket: '#6a5f57', pants: '#2e3238', tie: '#8a3b2e', hair: '#6b6a6c', glasses: true },
+  kouhai: { jacket: '#1f2a3a', pants: '#1d222c', hair: '#1d1a1c', long: true, shirt: '#ffffff' },
+  friend: { jacket: '#3f7a72', pants: '#3a3f4a', hair: '#3b2c25' },
   guard: { jacket: '#23406a', pants: '#1c2c48', tie: '#11192a', hair: '#1d1a1c', card: '#e0b030' },
 };
