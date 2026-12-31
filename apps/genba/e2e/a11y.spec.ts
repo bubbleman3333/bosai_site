@@ -74,4 +74,21 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: '月末へ（給与明細）' }).click();
     await check(page, '月末', '.gb-root');
   });
+
+  test(`axe（${scheme}）: 3D の画面（歩く・会話・PC）`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await open(page);
+    await start(page, '10 年目', '予約サービスの開発', false);
+    await expect(page.locator('.gb-use')).toBeVisible();
+    await check(page, '歩く', '.gb-root');
+    await page.locator('.gb-use').click();
+    await check(page, '会話', '.gb-root');
+    await page.locator('.gb-talk [data-i="0"]').click();
+    await page.getByRole('button', { name: '近道' }).click();
+    await page.locator('.gb-use').click();
+    await page.locator('.gb-talk [data-i="0"]').click();
+    await expect(page.locator('.gb-pc')).toBeVisible();
+    await check(page, 'PC', '.gb-root');
+  });
 }

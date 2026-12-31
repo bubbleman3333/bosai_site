@@ -99,7 +99,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 /* ゲームの入口 */
 .stage { margin: 4px 0 0; }
 .stage-box { position: relative; border-radius: var(--radius); overflow: hidden; background: #101a1c; }
-.stage-box .gb-art { display: block; width: 100%; height: auto; aspect-ratio: 8 / 3; }
+.stage-img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 3; object-fit: cover; }
 .stage-ui { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
 .play-btn { font: inherit; font-weight: 700; font-size: 20px; min-height: 56px; padding: 10px 36px; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
 .play-btn:hover { background: var(--accent-2); }

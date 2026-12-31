@@ -21,12 +21,14 @@ export async function tab(page: Page, name: string) {
 export const day = (page: Page) => page.evaluate(() => (window as unknown as { __genba: { day: () => Day } }).__genba.day());
 
 /** 本人と配属先を選んで出勤し、最初の場面まで進む */
-export async function start(page: Page, person = '1 年目', project = '振込システムの保守') {
+export async function start(page: Page, person = '1 年目', project = '振込システムの保守', flat = true) {
   await page.getByTestId('play').click();
   await page.locator('.gb-card', { hasText: person }).first().click();
   await page.locator('.gb-card', { hasText: project }).click();
+  await page.getByRole('checkbox', { name: /3D を使わずに/ }).setChecked(flat);
   await page.getByRole('button', { name: /^(はじめから)?出勤する$/ }).last().click();
-  await expect(page.locator('[data-scene="wake"]')).toBeVisible();
+  if (flat) await expect(page.locator('[data-scene="wake"]')).toBeVisible();
+  else await page.waitForFunction(() => '__genba3d' in window);
 }
 /** 場面を、いちばん上の選択肢で進める（なければ何もしない） */
 export async function passScenes(page: Page) {

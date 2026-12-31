@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { clearAll, loadRecords, loadSave, type Records } from './lib/storage.ts';
 import type { Tab } from './site.ts';
 import { AXES, AXIS_ORDER, PEOPLE, PERSON_ORDER, PROJECTS, PROJECT_ORDER } from './sim/people.ts';
-import { Art } from './ui/art.tsx';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'how', label: '1 日の流れ' },
@@ -74,10 +73,10 @@ function Stage({ onClose, resume }: { onClose: () => void; resume: boolean }) {
   }, []);
   return (
     <section class="stage" aria-label="ゲーム">
-      <div class="stage-box"><Art id="train" t={500} /></div>
+      <div class="stage-box"><img class="stage-img" src={`${import.meta.env.BASE_URL}poster.jpg`} width={1600} height={600} alt="ゲームの画面。窓の大きなオフィスに机が並び、同僚が PC に向かっている" /></div>
       <div class="stage-ui">
         <button ref={btn} type="button" class="play-btn" onClick={play} disabled={state !== 'idle'} data-testid="play">{state === 'loading' ? '読みこみ中…' : resume ? 'つづきから出勤する' : '出勤する'}</button>
-        <p class="stage-note">無料・登録なし。1 日ぶん 10〜20 分ほど。音が出ます（ゲーム内でオフにできます）</p>
+        <p class="stage-note">一人称の 3D。無料・登録なし。1 日ぶん 10〜20 分ほど。音が出ます（ゲーム内でオフにできます）</p>
       </div>
       <p class="stage-msg" role="status" aria-live="polite">{error}</p>
     </section>
@@ -86,11 +85,18 @@ function Stage({ onClose, resume }: { onClose: () => void; resume: boolean }) {
 
 const How = () => (
   <>
+    <h2 class="panel-h">操作</h2>
+    <table class="keys"><tbody>
+      <tr><th scope="row">PC</th><td>W A S D で歩く・マウスで見まわす・Shift で早歩き・E で使う（矢印キーだけでも歩けます）</td></tr>
+      <tr><th scope="row">スマホ</th><td>左のスティックで歩く・画面をなぞって見まわす・ボタンで使う</td></tr>
+      <tr><th scope="row">近道</th><td>目印の前まで、歩かずに移る。3D を使わない表示も、はじめの画面で選べます</td></tr>
+    </tbody></table>
     <h2 class="panel-h">1 日の流れ</h2>
     <ol class="flow">
-      <li><b>朝</b>アラームで起きる。出社するか、家で働くか。電車の遅れや VPN の不調が待っている。</li>
-      <li><b>9:00 始業</b>チャットに返事をしながら、チケットの仕事を進める。</li>
-      <li><b>9:30 朝会</b>遅れている仕事を、どう報告するか。</li>
+      <li><b>朝</b>自宅で起き、アラームを止める。出社するなら、駅まで歩いて満員電車へ。家で働くなら、机へ。</li>
+      <li><b>8:38 客先のビル</b>入館証をかざしてゲートを通り、エレベーターでオフィスの階へ。</li>
+      <li><b>9:00 始業</b>自席に座って PC を開く。チャットに返事をしながら、チケットの仕事を進める。</li>
+      <li><b>9:30 朝会</b>会議室へ歩く。遅れている仕事を、どう報告するか。</li>
       <li><b>12:00 昼休み</b>しっかり休むか、現場の人と話すか。</li>
       <li><b>午後</b>仕様変更、AI への期待、営業からの連絡。割り込みは毎回変わる。</li>
       <li><b>18:00 定時</b>帰るか、残るか。勤怠と日報を出して退勤。</li>

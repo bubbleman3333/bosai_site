@@ -4,7 +4,7 @@ import { PEOPLE, PROJECTS, COMPANIES } from '../sim/people.ts';
 import type { Day, Pace } from '../sim/types.ts';
 
 export type Save = { v: 1; career: Career; day: Day | null };
-export type Settings = { pace: Pace; sound: boolean };
+export type Settings = { pace: Pace; sound: boolean; flat: boolean };
 export type Records = { days: number; best: number; bestTitle: string; maxLv: number; maxMonth: number };
 const K = { save: 'genba:save', settings: 'genba:settings', records: 'genba:records' };
 
@@ -27,7 +27,7 @@ const num = (x: unknown, d = 0) => (typeof x === 'number' && Number.isFinite(x) 
 
 export function normalizeSettings(x: unknown): Settings {
   const o = obj(x);
-  return { pace: o.pace === 'normal' || o.pace === 'busy' ? o.pace : 'calm', sound: o.sound !== false };
+  return { pace: o.pace === 'normal' || o.pace === 'busy' ? o.pace : 'calm', sound: o.sound !== false, flat: o.flat === true };
 }
 export function normalizeRecords(x: unknown): Records {
   const o = obj(x);

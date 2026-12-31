@@ -11,6 +11,8 @@ import { loadRecords, loadSave, loadSettings, saveGame, saveRecords, saveSetting
 import { Art, sky } from './art.tsx';
 import { ambience, chime, done, ping, setSound } from './sound.ts';
 import { TaskView } from './tasks.tsx';
+import { World3D } from './world.tsx';
+import { has3D } from '../world/engine.ts';
 import './game.css';
 
 const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')} 円`;
@@ -19,7 +21,7 @@ const PACES: { id: Pace; name: string; desc: string }[] = [
   { id: 'normal', name: 'ふつう', desc: '1 秒で 1 分進む' },
   { id: 'busy', name: 'いそがしい', desc: '1 秒で 2 分進む' },
 ];
-type Screen = 'setup' | 'day' | 'result' | 'month';
+type Screen = 'setup' | 'day' | 'after' | 'result' | 'month';
 
 function Meter({ name, v }: { name: string; v: number }) {
   const n = Math.round(v);
@@ -100,7 +102,7 @@ function SkillBars({ skills, project }: { skills: Career['skills']; project: Pro
   );
 }
 
-function Scene({ d, send }: { d: Day; send: (a: Action) => void }) {
+function Scene({ d, send, flat }: { d: Day; send: (a: Action) => void; flat: boolean }) {
   const def = sceneById(d.scene!);
   const c = ctxOf(d);
   const cs = def.choices(c);
@@ -109,18 +111,17 @@ function Scene({ d, send }: { d: Day; send: (a: Action) => void }) {
     h.current?.focus({ preventScroll: true });
     h.current?.closest('.gb-scene-wrap')?.scrollTo(0, 0);
   }, [d.scene]);
-  return (
-    <div class="gb-scene-wrap">
-      <section class="gb-scene" data-scene={def.id} role="dialog" aria-modal="true" aria-labelledby="gb-scene-h">
-        <Art id={def.art} t={d.t} />
-        <div class="gb-scene-b">
-          <h2 id="gb-scene-h" ref={h} tabIndex={-1}>{def.title}</h2>
-          {def.text(c).map((x) => <p key={x}>{x}</p>)}
-          <ul class="gb-choices">{order(d.seed, def.id, cs.length).map((i) => <li key={i}><button type="button" data-i={i} onClick={() => send({ k: 'scene', i })}>{cs[i].label}</button></li>)}</ul>
-        </div>
-      </section>
-    </div>
+  const box = (
+    <section class="gb-scene" data-scene={def.id} role="dialog" aria-modal="true" aria-labelledby="gb-scene-h">
+      {flat && <Art id={def.art} t={d.t} />}
+      <div class="gb-scene-b">
+        <h2 id="gb-scene-h" ref={h} tabIndex={-1}>{def.title}</h2>
+        {def.text(c).map((x) => <p key={x}>{x}</p>)}
+        <ul class="gb-choices">{order(d.seed, def.id, cs.length).map((i) => <li key={i}><button type="button" data-i={i} onClick={() => send({ k: 'scene', i })}>{cs[i].label}</button></li>)}</ul>
+      </div>
+    </section>
   );
+  return flat ? <div class="gb-scene-wrap">{box}</div> : box;
 }
 
 function Chat({ d, send }: { d: Day; send: (a: Action) => void }) {
@@ -213,7 +214,6 @@ function Close({ d, send }: { d: Day; send: (a: Action) => void }) {
   const f = (k: keyof Sheet, label: string) => <label><span>{label}</span><input type="time" value={String(s[k])} onInput={(e) => setS({ ...s, [k]: e.currentTarget.value })} /></label>;
   return (
     <div class="gb-page gb-close">
-      <Art id="night" t={1140} />
       <h2>退勤の前に: 勤怠と日報</h2>
       <p>業務の開始は <b>{clock(d.clockIn)}</b>、終了は <b>{clock(d.clockOut)}</b>。昼休みは{d.flags.nolunch ? '取らずに作業しました' : ' 1 時間取りました'}。</p>
       <p class="gb-small">SES では、勤怠を 2 か所に出すことがよくあります。客先向けは 15 分単位（開始は切り上げ、終了は切り捨て）、自社は 1 分単位、というきまりの現場です。</p>
@@ -330,6 +330,8 @@ function Game({ onExit }: { onExit: () => void }) {
   const [day, setDay] = useState<Day | null>(null);
   const [last, setLast] = useState<{ d: Day; r: Result } | null>(null);
   const [settings, setS] = useState<Settings>(() => loadSettings());
+  const can3D = useMemo(has3D, []);
+  const flat = settings.flat || !can3D;
   const [toast, setToast] = useState('');
   const dayRef = useRef<Day | null>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -344,7 +346,7 @@ function Game({ onExit }: { onExit: () => void }) {
     return () => ambience(null);
   }, []);
   // 場面に合わせた環境音
-  const amb = screen === 'day' && day ? (day.scene === 'train' || day.scene === 'platform' ? 'train' : day.phase === 'work' ? (day.style === 'office' ? 'office' : 'room') : null) : null;
+  const amb = (screen === 'day' || screen === 'after') && day ? (day.scene === 'train' || day.scene === 'platform' ? 'train' : day.phase === 'work' ? (day.style === 'office' ? 'office' : 'room') : null) : null;
   useEffect(() => ambience(settings.sound ? amb : null), [amb, settings.sound]);
   useEffect(() => {
     top.current?.scrollTo(0, 0);
@@ -389,12 +391,12 @@ function Game({ onExit }: { onExit: () => void }) {
       saveRecords({ days: rec.days + 1, best: better ? x.result.score : rec.best, bestTitle: better ? x.result.title : rec.bestTitle, maxLv: Math.max(rec.maxLv, x.result.lvTo), maxMonth: Math.max(rec.maxMonth, d.month) });
       setCareer(x.career);
       setLast({ d, r: x.result });
-      setScreen('result');
+      setScreen(flat ? 'result' : 'after');
       saveGame({ v: 1, career: x.career, day: null });
       return;
     }
     if (a.k !== 'tick' || Math.floor(d.t) % 5 === 0) saveGame({ v: 1, career, day: d });
-  }, [career]);
+  }, [career, flat]);
 
   // 時計。場面が開いているとき・ページが裏にあるときは止まる
   useEffect(() => {
@@ -420,12 +422,23 @@ function Game({ onExit }: { onExit: () => void }) {
             <legend>時計の進み方</legend>
             <div>{PACES.map((p) => <label key={p.id} class="gb-card"><input type="radio" name="gb-pace" checked={settings.pace === p.id} onChange={() => setSettings({ ...settings, pace: p.id })} /><b>{p.name}</b><span>{p.desc}</span></label>)}</div>
           </fieldset>
+          <p class="gb-pace">{can3D
+            ? <label class="gb-check"><input type="checkbox" checked={settings.flat} onChange={(e) => setSettings({ ...settings, flat: e.currentTarget.checked })} /> 3D を使わずに、文字と絵だけで遊ぶ（画面酔いしやすい人・動きが重いとき）</label>
+            : 'このブラウザでは 3D（WebGL 2）を使えないため、文字と絵だけの画面で遊べます。'}</p>
         </>
       )}
-      {screen === 'day' && day && (day.phase === 'close' ? <Close d={day} send={send} /> : (
+      {!flat && (screen === 'day' || screen === 'after') && day && (
+        <World3D
+          key={`${day.seed}-${day.month}`} d={day} send={send} after={screen === 'after'} onAfter={() => setScreen('result')} onExit={onExit}
+          talkable={day.scene && <Scene d={day} send={send} flat={false} />}
+          pc={day.phase === 'close' ? <Close d={day} send={send} /> : <Work d={day} send={send} settings={settings} setSettings={setSettings} onExit={onExit} />}
+          hud={day.phase === 'work' && <div class="gb-meters gb-hud-m"><Meter name="体力" v={day.hp} /><Meter name="気力" v={day.mp} /><Meter name="客先" v={day.client} /><Meter name="自社" v={day.home} /></div>}
+        />
+      )}
+      {flat && screen === 'day' && day && (day.phase === 'close' ? <Close d={day} send={send} /> : (
         <>
           {day.phase === 'work' && <Work d={day} send={send} settings={settings} setSettings={setSettings} onExit={onExit} />}
-          {day.scene && <Scene d={day} send={send} />}
+          {day.scene && <Scene d={day} send={send} flat />}
         </>
       ))}
       {screen === 'result' && last && <ResultView d={last.d} r={last.r} onNext={() => setScreen('month')} />}
