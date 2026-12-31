@@ -9,7 +9,7 @@ test('トップ: title・canonical・OGP・構造化データ・説明（JS な�
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('./');
-  await expect(page).toHaveTitle(/SES の仕事体験ゲーム/);
+  await expect(page).toHaveTitle(/SES エンジニアの仕事体験 3D ゲーム/);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', SITE);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${SITE}og.jpg`);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', SITE);
@@ -74,7 +74,7 @@ test('sitemap.xml・robots.txt・OGP 画像・manifest・アイコン・画面�
   expect((sm.match(/<url>/g) ?? []).length).toBe(ALL_PAGES.length + 2);
   const robots = await (await request.get('robots.txt')).text();
   expect(robots).toContain(`Sitemap: ${SITE}sitemap.xml`);
-  for (const f of ['og.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.svg', 'sw.js']) expect((await request.get(f)).status(), f).toBe(200);
+  for (const f of ['og.jpg', 'poster.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.svg', 'sw.js']) expect((await request.get(f)).status(), f).toBe(200);
   const manifest = await (await request.get('manifest.webmanifest')).json();
   expect(manifest.start_url).toBe('./');
 });

@@ -36,6 +36,12 @@ export const ping = () => (tone(880, 0, 0.16, 0.06), tone(1320, 0.09, 0.22, 0.05
 export const chime = () => [659, 523, 587, 392].forEach((f, i) => tone(f, i * 0.42, 0.6, 0.05, 'triangle'));
 export const done = () => (tone(660, 0, 0.14, 0.05), tone(990, 0.12, 0.3, 0.05));
 
+/** エレベーターの到着音 */
+export const ding = () => (tone(988, 0, 0.5, 0.05, 'triangle'), tone(784, 0.28, 0.8, 0.05, 'triangle'));
+/** 足音 */
+let foot = 0;
+export const step = () => tone((foot = 1 - foot) ? 92 : 78, 0, 0.07, 0.05, 'triangle');
+
 /** 電車の走行音・オフィスのざわめき（ノイズをこもらせたもの） */
 export function ambience(kind: 'train' | 'office' | 'room' | null): void {
   if (bed) {

@@ -23,7 +23,8 @@ export default defineConfig({
     locale: 'ja-JP',
     contextOptions: { reducedMotion: 'reduce' },
     timezoneId: 'Asia/Tokyo',
-    launchOptions: executablePath ? { executablePath } : {},
+    // GPU のない環境でも 3D（WebGL 2）が動くように、ソフトウェア描画を使う
+    launchOptions: { ...(executablePath ? { executablePath } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },
   projects: [
     { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },

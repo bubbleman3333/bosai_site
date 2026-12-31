@@ -36,8 +36,8 @@ describe('ページの定義', () => {
 
 describe('保存した値の読みこみ', () => {
   it('壊れた設定・記録・途中経過は使わない', () => {
-    expect(normalizeSettings({ pace: 'x', sound: false })).toEqual({ pace: 'calm', sound: false });
-    expect(normalizeSettings(null)).toEqual({ pace: 'calm', sound: true });
+    expect(normalizeSettings({ pace: 'x', sound: false })).toEqual({ pace: 'calm', sound: false, flat: false });
+    expect(normalizeSettings(null)).toEqual({ pace: 'calm', sound: true, flat: false });
     expect(normalizeRecords({ days: 3, best: 999, bestTitle: 1 })).toEqual({ days: 3, best: 100, bestTitle: '', maxLv: 0, maxMonth: 0 });
     const career = newCareer('mid', 'web');
     const day = dayOf(career, 1);
