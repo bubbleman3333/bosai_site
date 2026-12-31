@@ -1,6 +1,7 @@
 /** ページ側の画面。ゲーム本体は「出勤する」を押したときに読みこむ */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { clearAll, loadRecords, loadSave, type Records } from './lib/storage.ts';
+import { ENDS, END_IDS, NOTES, NOTE_IDS } from './sim/story.ts';
+import { clearAll, loadRecords, loadSave, loadStory, type Records } from './lib/storage.ts';
 import type { Tab } from './site.ts';
 import { AXES, AXIS_ORDER, PEOPLE, PERSON_ORDER, PROJECTS, PROJECT_ORDER } from './sim/people.ts';
 
@@ -75,8 +76,8 @@ function Stage({ onClose, resume }: { onClose: () => void; resume: boolean }) {
     <section class="stage" aria-label="ゲーム">
       <div class="stage-box"><img class="stage-img" src={`${import.meta.env.BASE_URL}poster.jpg`} width={1600} height={600} alt="ゲームの画面。窓の大きなオフィスに机が並び、同僚が PC に向かっている" /></div>
       <div class="stage-ui">
-        <button ref={btn} type="button" class="play-btn" onClick={play} disabled={state !== 'idle'} data-testid="play">{state === 'loading' ? '読みこみ中…' : resume ? 'つづきから出勤する' : '出勤する'}</button>
-        <p class="stage-note">一人称の 3D。無料・登録なし。1 日ぶん 10〜20 分ほど。音が出ます（ゲーム内でオフにできます）</p>
+        <button ref={btn} type="button" class="play-btn" onClick={play} disabled={state !== 'idle'} data-testid="play">{state === 'loading' ? '読みこみ中…' : resume ? 'つづきから遊ぶ' : '入社する'}</button>
+        <p class="stage-note">選ぶだけで進む 3D ストーリー。1 年ぶん 10 分ほど。無料・登録なし。音が出ます（ゲーム内でオフにできます）</p>
       </div>
       <p class="stage-msg" role="status" aria-live="polite">{error}</p>
     </section>
@@ -85,23 +86,19 @@ function Stage({ onClose, resume }: { onClose: () => void; resume: boolean }) {
 
 const How = () => (
   <>
-    <h2 class="panel-h">操作</h2>
-    <table class="keys"><tbody>
-      <tr><th scope="row">PC</th><td>W A S D で歩く・マウスで見まわす・Shift で早歩き・E で使う（矢印キーだけでも歩けます）</td></tr>
-      <tr><th scope="row">スマホ</th><td>左のスティックで歩く・画面をなぞって見まわす・ボタンで使う</td></tr>
-      <tr><th scope="row">近道</th><td>目印の前まで、歩かずに移る。3D を使わない表示も、はじめの画面で選べます</td></tr>
-    </tbody></table>
-    <h2 class="panel-h">1 日の流れ</h2>
+    <h2 class="panel-h">入社から 1 年</h2>
     <ol class="flow">
-      <li><b>朝</b>自宅で起き、アラームを止める。出社するなら、駅まで歩いて満員電車へ。家で働くなら、机へ。</li>
-      <li><b>8:38 客先のビル</b>入館証をかざしてゲートを通り、エレベーターでオフィスの階へ。</li>
-      <li><b>9:00 始業</b>自席に座って PC を開く。チャットに返事をしながら、チケットの仕事を進める。</li>
-      <li><b>9:30 朝会</b>会議室へ歩く。遅れている仕事を、どう報告するか。</li>
-      <li><b>12:00 昼休み</b>しっかり休むか、現場の人と話すか。</li>
-      <li><b>午後</b>仕様変更、AI への期待、営業からの連絡。割り込みは毎回変わる。</li>
-      <li><b>18:00 定時</b>帰るか、残るか。勤怠と日報を出して退勤。</li>
-      <li><b>月末</b>給与明細と、3 か月ごとの契約更新・評価面談。来月の動きを 1 つ決める。</li>
+      <li><b>選ぶ</b>セリフを 1 つ選ぶと、すぐに結果が出て次の場面へ。答えるまでの時間に限りがある場面もあります（オフにできます）。</li>
+      <li><b>返ってくる</b>前に選んだことが、何か月もあとに効いてきます。結末は {END_IDS.length} 通り。</li>
+      <li><b>見えてくる</b>業界の裏側ノートが {NOTE_IDS.length} 枚。身を守る方法もいっしょに載っています。</li>
+      <li><b>月末</b>給与明細。客先が払ったお金がどこへ行ったのかは、選び方しだいで見えてきます。</li>
     </ol>
+    <h2 class="panel-h">1 日をじっくり遊ぶ</h2>
+    <p>ゲーム中の「メニュー」から、出社してオフィスを歩き、チャットやチケットの仕事を 1 日ぶん進める遊び方にも切りかえられます。</p>
+    <table class="keys"><tbody>
+      <tr><th scope="row">PC</th><td>W A S D で歩く・マウスで見まわす・E で使う（矢印キーだけでも歩けます）</td></tr>
+      <tr><th scope="row">スマホ</th><td>左のスティックで歩く・画面をなぞって見まわす・ボタンで使う</td></tr>
+    </tbody></table>
     <h2 class="panel-h">行動の 5 つの軸</h2>
     <table class="keys"><tbody>{AXIS_ORDER.map((a) => <tr key={a}><th scope="row">{AXES[a].name}</th><td>{AXES[a].desc}</td></tr>)}</tbody></table>
   </>
@@ -146,6 +143,11 @@ function RecordsView({ r, onClear }: { r: Records; onClear: () => void }) {
   return (
     <>
       <h2 class="panel-h">記録</h2>
+      <table class="keys"><tbody>
+        <tr><th scope="row">見た結末</th><td>{r.ends.length} / {END_IDS.length}{r.ends.length > 0 && `（${r.ends.map((e) => ENDS[e].title).join('・')}）`}</td></tr>
+        <tr><th scope="row">裏側ノート</th><td>{r.notes.length} / {NOTE_IDS.length}{r.notes.length > 0 && `（${r.notes.map((n) => NOTES[n].title).join('・')}）`}</td></tr>
+      </tbody></table>
+      <h2 class="panel-h">1 日をじっくり</h2>
       {r.days ? (
         <table class="keys best"><tbody>
           <tr><th scope="row">働いた日</th><td>{r.days} 日</td></tr>
@@ -154,7 +156,7 @@ function RecordsView({ r, onClear }: { r: Records; onClear: () => void }) {
           <tr><th scope="row">いちばん長い勤続</th><td>{r.maxMonth} か月</td></tr>
         </tbody></table>
       ) : <p class="rec-empty">まだ記録がありません。1 日を終えると、ここに残ります。</p>}
-      {(r.days > 0 || loadSave()) && (ask
+      {(r.days > 0 || r.ends.length > 0 || loadStory() || loadSave()) && (ask
         ? <p role="alert">途中経過と記録をすべて消します。元にはもどせません。 <button type="button" class="btn btn-danger" onClick={() => { setAsk(false); onClear(); }}>消す</button> <button type="button" class="btn" onClick={() => setAsk(false)}>やめる</button></p>
         : <p><button type="button" class="btn" onClick={() => setAsk(true)}>途中経過と記録を消す</button></p>)}
       <p class="rec-note">この端末のブラウザにだけ保存しています。ほかの端末には引き継がれません。</p>
@@ -162,13 +164,18 @@ function RecordsView({ r, onClear }: { r: Records; onClear: () => void }) {
   );
 }
 
+const going = () => {
+  const s = loadStory();
+  return !!s && s.phase !== 'end' && s.log.length > 0;
+};
+
 export function App({ tab: tab0 }: { tab?: string }) {
   const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.id === tab0)?.id ?? 'how');
   const [rec, setRec] = useState(() => loadRecords());
-  const [resume, setResume] = useState(() => !!loadSave());
+  const [resume, setResume] = useState(going);
   const refresh = () => {
     setRec(loadRecords());
-    setResume(!!loadSave());
+    setResume(going());
   };
   const onKey = (e: KeyboardEvent) => {
     const i = TABS.findIndex((t) => t.id === tab);

@@ -11,6 +11,7 @@ import { loadRecords, loadSave, loadSettings, saveGame, saveRecords, saveSetting
 import { Art, sky } from './art.tsx';
 import { ambience, chime, done, ping, setSound } from './sound.ts';
 import { TaskView } from './tasks.tsx';
+import { StoryGame } from './story.tsx';
 import { World3D } from './world.tsx';
 import { has3D } from '../world/engine.ts';
 import './game.css';
@@ -323,6 +324,12 @@ function Month({ c, r, onGo, onExit }: { c: Career; r: Result; onGo: (c: Career)
   );
 }
 
+/** はじめはストーリー。「1 日をじっくり」はメニューから */
+function Root({ onExit }: { onExit: () => void }) {
+  const [long, setLong] = useState(false);
+  return long ? <Game onExit={onExit} /> : <StoryGame onExit={onExit} onLong={() => setLong(true)} />;
+}
+
 function Game({ onExit }: { onExit: () => void }) {
   const saved = useMemo(() => loadSave(), []);
   const [screen, setScreen] = useState<Screen>('setup');
@@ -388,7 +395,7 @@ function Game({ onExit }: { onExit: () => void }) {
       const x = settle(career, d);
       const rec = loadRecords();
       const better = x.result.score > rec.best;
-      saveRecords({ days: rec.days + 1, best: better ? x.result.score : rec.best, bestTitle: better ? x.result.title : rec.bestTitle, maxLv: Math.max(rec.maxLv, x.result.lvTo), maxMonth: Math.max(rec.maxMonth, d.month) });
+      saveRecords({ ...rec, days: rec.days + 1, best: better ? x.result.score : rec.best, bestTitle: better ? x.result.title : rec.bestTitle, maxLv: Math.max(rec.maxLv, x.result.lvTo), maxMonth: Math.max(rec.maxMonth, d.month) });
       setCareer(x.career);
       setLast({ d, r: x.result });
       setScreen(flat ? 'result' : 'after');
@@ -455,7 +462,7 @@ export function mountGame(onExit: () => void): { dispose: () => void } {
   el.setAttribute('aria-label', 'ゲーム');
   document.body.append(el);
   document.documentElement.classList.add('gb-lock');
-  render(<Game onExit={onExit} />, el);
+  render(<Root onExit={onExit} />, el);
   return {
     dispose: () => {
       render(null, el);

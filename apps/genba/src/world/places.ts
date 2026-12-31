@@ -6,7 +6,7 @@ import { CAST, Person, randomLook, type Look, type Pose } from './person.ts';
 import { asphalt, board, carpet, ceiling, facade, plaster, poster, screen, seeded, sign, stone, wood } from './textures.ts';
 import type { Place } from './route.ts';
 
-export type Cast = 'normal' | 'meeting' | 'visit' | 'lunch' | 'sales' | 'night';
+export type Cast = 'normal' | 'meeting' | 'visit' | 'lunch' | 'sales' | 'night' | 'story';
 export type Built = {
   group: Group;
   solids: Solid[];
@@ -414,8 +414,8 @@ function office(project: ProjectId): Built {
     meeting.visible = x === 'meeting';
     lunch.visible = x === 'lunch';
     salesG.visible = x === 'sales';
-    leader.group.visible = x !== 'meeting' && x !== 'visit';
-    member.group.visible = x !== 'meeting' && x !== 'lunch';
+    leader.group.visible = x !== 'meeting' && x !== 'visit' && x !== 'story';
+    member.group.visible = x !== 'meeting' && x !== 'lunch' && x !== 'story';
     const was = visitor.group.visible;
     visitor.group.visible = x === 'visit';
     if (x === 'visit' && !was) {

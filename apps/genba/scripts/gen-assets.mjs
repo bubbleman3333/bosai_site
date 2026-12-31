@@ -22,7 +22,7 @@ const og = (bg) => `<!doctype html><html><head><meta charset="utf-8"><style>
 h1{font-size:62px;line-height:1.35;margin:56px 0 20px}
 p{font-size:28px;line-height:1.6;margin:0;color:#cfe6ea}
 </style></head><body><img class="bg" src="${bg}"><div class="sh"></div><div class="l"><div class="brand"><img src="${svgUrl}">Genba</div>
-<h1>今日も、<br>客先に出社する。</h1><p>SES エンジニアの仕事体験 3D ゲーム<br>無料・ブラウザで遊べる</p></div></body></html>`;
+<h1>今日も、<br>客先に出社する。</h1><p>SES の裏側を体験する 3D ゲーム<br>無料・ブラウザで遊べる</p></div></body></html>`;
 
 const icon = (size, pad) => `<!doctype html><html><body style="margin:0;background:#0f2a31"><img src="${svgUrl}" style="display:block;width:${size - pad * 2}px;height:${size - pad * 2}px;margin:${pad}px"></body></html>`;
 
@@ -35,11 +35,13 @@ async function gameShot(browser, w, h) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     await page.goto(`http://localhost:${PORT}/bosai_site/genba/`);
     await page.getByTestId('play').click();
-    await page.getByRole('button', { name: '出勤する' }).last().click();
     await page.waitForFunction(() => window.__genba3d);
     await page.evaluate(() => {
       const g = window.__genba3d;
       g.adapt = () => {};
+      g.dolly = null;
+      g.built.cast('normal');
+      g.keptKey = '';
       g.level = 0;
       g.resize();
       g.load('office', 'bank', 600);
@@ -47,7 +49,7 @@ async function gameShot(browser, w, h) {
       g.yaw = 0.62;
       g.pitch = -0.1;
       g.setTarget(null, [], []);
-      document.querySelectorAll('.gb-3d > :not(canvas)').forEach((e) => (e.style.display = 'none'));
+      document.querySelectorAll('.gs > :not(canvas)').forEach((e) => (e.style.display = 'none'));
     });
     await page.waitForTimeout(2500);
     const buf = await page.locator('.gb-canvas').screenshot({ type: 'jpeg', quality: 82 });

@@ -4,9 +4,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { ProjectId } from '../sim/types.ts';
 import { sky } from '../ui/art.tsx';
 import { dropMaterials, type Spot } from './kit.ts';
-import { dropPeople } from './person.ts';
+import { CAST, dropPeople, Person } from './person.ts';
 import { build, dropPlace, type Built, type Cast } from './places.ts';
 import type { Place } from './route.ts';
+import type { ShotDef } from './shots.ts';
 import { dropTextures } from './textures.ts';
 
 const R = 0.24;
@@ -24,12 +25,18 @@ export type Hooks = {
   /** 目的地までの距離と、画面の向きから見た角度（右が正） */
   onGuide: (dist: number, angle: number) => void;
 };
+let can: boolean | null = null;
+/** 1 回だけ調べて、使った描画の場所はすぐ返す（作りすぎると、ゲームの画面のほうが消される） */
 export function has3D(): boolean {
+  if (can !== null) return can;
   try {
-    return !!document.createElement('canvas').getContext('webgl2');
+    const gl = document.createElement('canvas').getContext('webgl2');
+    can = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    can = false;
   }
+  return can;
 }
 
 export class World {
@@ -55,6 +62,11 @@ export class World {
   private control = false;
   private aim: { pos: Vector3; look: Vector3 } | null = null;
   /** 会話のとき、相手が箱の上に見えるように、画面の中心を上へずらす */
+  private dolly: { d: ShotDef; t: number } | null = null;
+  private readonly kept = new Map<string, Built>();
+  private readonly actors = new Map<string, Person>();
+  private keptKey = '';
+  private shotAt = 0;
   private lift = 0;
   private lifted = false;
   private wanted = false;
@@ -332,6 +344,35 @@ export class World {
       this.unlock();
     }
   }
+  /** ストーリーの場面。歩かずに、カメラが動いて見せる。作った場所は取っておき、切りかえを速くする */
+  shoot(s: ShotDef): void {
+    const key = `${s.place}:${s.project}`;
+    if (key !== this.keptKey) {
+      if (this.built) this.scene.remove(this.built.group);
+      const b = this.kept.get(key) ?? build(s.place, s.project);
+      this.kept.set(key, b);
+      this.built = b;
+      this.keptKey = key;
+      this.scene.add(b.group);
+      this.hands.visible = false;
+      this.mark.visible = false;
+    }
+    const b = this.built!;
+    b.cast?.('story');
+    for (const p of this.actors.values()) p.group.visible = false;
+    for (const a of s.people) {
+      const id = `${a.who}:${a.pose}`;
+      let p = this.actors.get(id);
+      if (!p) this.actors.set(id, (p = new Person(CAST[a.who], a.pose)));
+      p.group.position.set(a.x, 0, a.z);
+      p.group.rotation.y = a.ry;
+      p.group.visible = true;
+      this.scene.add(p.group);
+    }
+    this.setTime(s.t);
+    this.shotAt = performance.now();
+    this.dolly = { d: s, t: this.still ? 99 : 0 };
+  }
   talking(on: boolean): void {
     this.lifted = on;
   }
@@ -409,7 +450,8 @@ export class World {
     this.move(dt);
     b.update?.(this.t, dt, this.pos, this.still);
     for (const p of b.people) if (p.group.visible) p.update(this.t, dt, this.still);
-    this.seek();
+    for (const p of this.actors.values()) if (p.group.visible) p.update(this.t, dt, this.still);
+    if (!this.dolly) this.seek();
     // 目印
     const s = this.mark.visible ? this.spot(this.target!) : undefined;
     if (s) {
@@ -429,7 +471,16 @@ export class World {
   };
   private move(dt: number): void {
     const k = this.keys;
-    if (this.aim) {
+    if (this.dolly) {
+      const { d } = this.dolly;
+      this.dolly.t += Math.min(0.25, Math.max(dt, (performance.now() - this.shotAt) / 1000));
+      this.shotAt = performance.now();
+      const q = 1 - (1 - Math.min(1, this.dolly.t / (d.dur ?? 2.2))) ** 3;
+      this.pos.set(d.from[0], d.from[1], d.from[2]).lerp(new Vector3(...d.to), q);
+      const v = new Vector3(...d.look).sub(this.pos);
+      this.yaw = Math.atan2(-v.x, -v.z);
+      this.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z));
+    } else if (this.aim) {
       const q = 1 - Math.exp(-dt * 5.5);
       this.pos.lerp(this.aim.pos, q);
       const [y, p] = this.toward(this.aim.look);
@@ -459,7 +510,7 @@ export class World {
       this.pos.y += (EYE - this.pos.y) * Math.min(1, dt * 7);
     }
     this.cam.position.copy(this.pos);
-    if (!this.still && !this.aim) this.cam.position.y += Math.sin(this.bob * 2) * 0.014;
+    if (!this.still && !this.aim && !this.dolly) this.cam.position.y += Math.sin(this.bob * 2) * 0.014;
     if (!this.still && this.spot('strap')) this.cam.position.y += Math.sin(this.t * 7.3) * 0.004;
     this.cam.rotation.set(this.pitch, this.yaw, 0);
     const to = this.lifted ? 1 : 0;
@@ -505,6 +556,8 @@ export class World {
         this.r.shadowMap.needsUpdate = true;
       }
       this.resize();
+      // 大きさを変えると画面が消えるので、すぐに描き直す
+      this.r.render(this.scene, this.cam);
     }
   }
   private view(): void {
@@ -528,6 +581,8 @@ export class World {
     this.unlock();
     this.off.forEach((f) => f());
     if (this.built) dropPlace(this.built);
+    for (const b of this.kept.values()) dropPlace(b);
+    for (const p of this.actors.values()) p.group.traverse((o) => o instanceof Mesh && o.geometry.dispose());
     dropMaterials();
     dropPeople();
     dropTextures();
