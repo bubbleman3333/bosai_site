@@ -822,6 +822,20 @@ export const TOOLS: GuideTool[] = [
     ],
   },
   {
+    id: 'genba',
+    name: 'Genba',
+    label: 'IT エンジニア・SES の仕事体験ゲーム',
+    pages: [
+      { path: 'asobikata/', name: '遊び方' },
+      { path: 'ses/', name: 'SES とは' },
+      { path: 'ichinichi/', name: 'SES エンジニアの 1 日' },
+      { path: 'ai/', name: 'AI で仕事はどう変わったか' },
+      { path: 'level/', name: 'レベルと成長のしくみ' },
+      { path: 'kyuryo/', name: 'SES の給料が上がりにくい理由' },
+      { path: 'shigoto/', name: '仕事の種類と解き方' },
+    ],
+  },
+  {
     id: 'tools',
     name: 'Dougubako',
     label: '無料ツールの入口',

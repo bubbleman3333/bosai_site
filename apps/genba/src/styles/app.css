@@ -1,0 +1,189 @@
+/* Genba（げんば）のページ側の見た目。業務システムのような落ち着いた青緑。ゲームの画面は ui/game.css */
+:root {
+  color-scheme: light;
+  --bg: #eff3f2;
+  --surface: #ffffff;
+  --surface-2: #e2e9e8;
+  --ink: #17252a;
+  --muted: #4c5d61;
+  --line: #ccd7d6;
+  --edge: #83989a;
+  --track: #cdd9d8;
+  --accent: #0b6170;
+  --accent-2: #084c58;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8ecee;
+  --accent-text: #0b5a68;
+  --link: #0a5a68;
+  --focus: #b4480f;
+  --danger: #a8231c;
+  --warn-bg: #fff0cf;
+  --warn: #6b4300;
+  --shade: rgba(15, 28, 32, 0.72);
+  --radius: 10px;
+  --font: system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Mono', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101a1c;
+    --surface: #19262a;
+    --surface-2: #233438;
+    --ink: #e9f1f1;
+    --muted: #a7b9bc;
+    --line: #314549;
+    --edge: #68858b;
+    --track: #3a5055;
+    --accent: #6fcbd8;
+    --accent-2: #9bdde6;
+    --accent-ink: #06181c;
+    --accent-soft: #17414a;
+    --accent-text: #8fdbe6;
+    --link: #8fdbe6;
+    --focus: #ffb38a;
+    --danger: #ff9a90;
+    --warn-bg: #3a2e12;
+    --warn: #ffd58a;
+    --shade: rgba(3, 8, 10, 0.78);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+}
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+kbd {
+  font-family: var(--mono);
+  font-size: 0.78em;
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 5px;
+  margin-left: 6px;
+}
+img { max-width: 100%; height: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+.skip:focus { top: 8px; }
+
+/* ヘッダー */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  max-width: 1100px; margin: 0 auto; padding: 14px 16px 6px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand img { border-radius: 8px; }
+.brand-name { font-weight: 800; font-size: 22px; letter-spacing: 0.06em; }
+.brand-ja { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 0 10px; }
+.brand-tag { margin: 0; color: var(--muted); font-size: 14px; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.hero { padding: 8px 0 12px; }
+.hero h1 { font-size: clamp(22px, 4.2vw, 34px); line-height: 1.35; margin: 4px 0 6px; letter-spacing: 0.01em; }
+.lead { margin: 0; color: var(--muted); }
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0 0 4px; font-size: 14px; }
+.crumbs li + li::before { content: '›'; margin-right: 4px; color: var(--muted); }
+.crumbs [aria-current] { color: var(--muted); }
+.noscript { background: var(--warn-bg); color: var(--warn); padding: 12px; border-radius: 10px; }
+
+/* ゲームの入口 */
+.stage { margin: 4px 0 0; }
+.stage-box { position: relative; border-radius: var(--radius); overflow: hidden; background: #101a1c; }
+.stage-box .gb-art { display: block; width: 100%; height: auto; aspect-ratio: 8 / 3; }
+.stage-ui { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.play-btn { font: inherit; font-weight: 700; font-size: 20px; min-height: 56px; padding: 10px 36px; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+.play-btn:hover { background: var(--accent-2); }
+.play-btn:disabled { cursor: progress; opacity: 0.7; }
+.stage-note { margin: 0; font-size: 14px; color: var(--muted); }
+.stage-msg { margin: 8px 0 0; color: var(--danger); font-weight: 700; }
+.stage-msg:empty { display: none; }
+
+/* 説明のタブ */
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; border-bottom: 2px solid var(--line); margin-top: 22px; }
+.tab {
+  font: inherit; font-weight: 700; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent;
+  margin-bottom: -2px; padding: 10px 16px; min-height: 44px; cursor: pointer; white-space: nowrap; border-radius: 8px 8px 0 0;
+}
+.tab:hover { color: var(--ink); background: var(--surface-2); }
+.tab[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); }
+.panel { padding: 16px 0 4px; min-height: 360px; }
+.panel:focus-visible { outline-offset: 6px; }
+.panel-h { font-size: 18px; margin: 22px 0 8px; }
+.panel-h:first-child { margin-top: 0; }
+
+.btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 16px; min-height: 40px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn-danger { color: var(--danger); }
+.table-wrap { overflow-x: auto; }
+.keys { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); }
+.keys th, .keys td { text-align: left; padding: 8px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.keys thead th { border-top: 0; font-size: 13px; color: var(--muted); background: var(--surface-2); }
+.keys tbody th { white-space: nowrap; }
+.flow { margin: 0; padding-left: 1.5em; }
+.flow li { margin: 6px 0; }
+.flow b { margin-right: 8px; }
+.rec-note { font-size: 14px; color: var(--muted); }
+
+/* 説明（SEO） */
+.seo { padding: 24px 0 8px; display: grid; gap: 16px; }
+.seo-block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
+.seo-block h2 { margin: 0 0 8px; font-size: 19px; }
+.seo-block p { margin: 0 0 8px; }
+.seo-block p:last-child { margin-bottom: 0; }
+.howto { margin: 0; padding-left: 1.4em; }
+.faq { display: grid; gap: 6px; }
+.faq-item { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--bg); }
+.faq-item summary { cursor: pointer; font-weight: 700; padding: 10px 0; min-height: 44px; }
+.faq-item p { margin: 0 0 10px; }
+.related ul, .other-tools-list { margin: 0; padding-left: 1.2em; columns: 2 220px; }
+.related li, .other-tools-list li { margin: 2px 0; break-inside: avoid; }
+.other-tools-desc { display: block; font-size: 13px; color: var(--muted); }
+
+/* フッター */
+.site-footer { max-width: 1100px; margin: 24px auto 0; padding: 18px 16px 32px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.site-footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; }
+.site-footer a { display: inline-block; padding: 6px 0; }
+.other-tools { margin-bottom: 10px; }
+.other-tools-h { margin: 0 0 2px; font-weight: 700; color: var(--ink); }
+.copy { margin: 10px 0 0; }
+
+/* 規約 */
+.legal { max-width: 820px; padding-bottom: 24px; }
+.legal h1 { font-size: 26px; }
+.legal h2 { font-size: 19px; margin-top: 24px; }
+.legal .note { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 8px; }
+.legal .updated { color: var(--muted); margin-top: 24px; }
+
+@media (max-width: 640px) {
+  .keys tbody th { width: auto; white-space: normal; }
+  .keys th, .keys td { padding: 8px 10px; }
+}
+
+@media print {
+  .site-header, .stage, .tabs, .site-footer { display: none; }
+}
+
+/* ゲームの入口と説明のタブ（#app）は JS で描画される。描画前は下の説明文などを隠し、
+   入ったときに押し下げられる見た目のずれ（CLS）を防ぐ。
+   JS が読めなかったときのために 3 秒後には必ず表示する */
+@media (scripting: enabled) {
+  #app:not([data-mounted]) ~ * {
+    visibility: hidden;
+    animation: app-reveal 0s 3s forwards;
+  }
+}
+@keyframes app-reveal {
+  to {
+    visibility: visible;
+  }
+}
